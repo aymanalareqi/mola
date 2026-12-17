@@ -6,8 +6,13 @@ description: Build and maintain Mola's Filament 5 admin panel on Laravel 13 and 
 # Filament Admin
 
 - Start with [`AdminPanelProvider`](../../app/Providers/Filament/AdminPanelProvider.php) and the closest existing resource. Use the installed Filament version's generators and component APIs. Keep panel code under `app/Filament` and domain rules in the application's models, policies, and services. Verify APIs in `vendor/filament` or the [Filament 5 docs](https://filamentphp.com/docs/5.x).
-- Keep resource forms and infolists in `Schemas` and table definitions in `Tables` within each resource directory. Delegate to each class's `configure()` method from the resource.
 - The panel uses `App\Models\Admin` and the `admin` guard. Define Shield roles and permissions for that guard. Use Laravel policies for resource operations and authorize custom actions on the server. Preserve the super-admin protections in `AdminPolicy` and `RolePolicy` when changing account or role management.
+
+## Resource layouts
+
+- Keep forms and infolists in `Schemas` and table definitions in `Tables` within each resource directory. Delegate `form()`, `infolist()`, and `table()` to the corresponding class's `configure()` method.
+- Group related fields and read-only entries in Filament `Section` components with localized headings. Use matching headings and field order for shared information in create, edit, and view pages. Follow the [admin form](../../app/Filament/Resources/Admins/Schemas/AdminForm.php) and [admin infolist](../../app/Filament/Resources/Admins/Schemas/AdminInfolist.php) for full-width sections with two-column content.
+- For administrators, put the account fields and single **Roles** selector in **Admin Information**. Show that selector on create and edit, including for the super admin. Keep the reserved role selected through server-side validation. Put password entry in the create-only **Security** section and use the authorized password action for existing accounts. In the infolist, show account information and authenticator status as read-only entries.
 
 ## Panel language
 
@@ -22,5 +27,6 @@ description: Build and maintain Mola's Filament 5 admin panel on Laravel 13 and 
 
 ## Verification
 
+- When changing a resource form or infolist, open the relevant create, edit, and view pages. Check section headings, operation-specific fields, and saved selections through the normal resource actions.
 - Exercise the changed page or resource in each configured language, including an RTL language when available. For locale switching, verify the document direction, a subsequent Livewire request, and language persistence through navigation and validation errors.
 - For translated records, verify that editing one language preserves the others and that missing translations follow the intended fallback. Check resource permissions with users who should have and should lack access when authorization changes.
