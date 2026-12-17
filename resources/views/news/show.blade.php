@@ -1,16 +1,16 @@
-@use(Mcamara\LaravelLocalization\Facades\LaravelLocalization)
+@use(App\Support\PublicUrl)
 @use(Illuminate\Support\Facades\Storage)
 
 <x-site.layout :title="$article->title">
     <div class="site-container py-9">
-        <x-site.news-heading>
+        <x-site.page-heading>
             <x-slot:breadcrumb>
                 {{ __('website.navigation.media_center') }}
                 <span aria-hidden="true"> / </span>
-                <a href="{{ LaravelLocalization::localizeURL(route('news.index')) }}" class="rounded hover:underline focus-visible:outline-2 focus-visible:outline-site-red">{{ __('website.news.title') }}</a>
+                <a href="{{ PublicUrl::route('news.index') }}" class="rounded hover:underline focus-visible:outline-2 focus-visible:outline-site-red">{{ __('website.news.title') }}</a>
             </x-slot:breadcrumb>
             {{ $article->title }}
-        </x-site.news-heading>
+        </x-site.page-heading>
 
         <div @class(['mt-8 grid gap-6', 'lg:grid-cols-[minmax(0,900fr)_minmax(0,416fr)]' => $related->isNotEmpty()])>
             <article class="min-w-0 rounded-2xl border border-site-border px-4 pt-4 pb-6 sm:px-8">
@@ -22,7 +22,7 @@
                     @endif
                     <div class="leading-[1.85] wrap-break-word whitespace-pre-line text-site-muted">{{ $article->body }}</div>
                 </div>
-                <x-site.news-share :article="$article" />
+                <x-site.share-links :url="$article->publicUrl()" />
             </article>
 
             @if ($related->isNotEmpty())

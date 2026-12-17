@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Resources\Admins\AdminResource;
+use App\Filament\Resources\GazetteIssues\GazetteIssueResource;
 use App\Filament\Resources\HomeQuickLinks\HomeQuickLinkResource;
 use App\Filament\Resources\HomeSlides\HomeSlideResource;
 use App\Filament\Resources\News\NewsResource;
@@ -27,6 +28,7 @@ return [
             HomeSlideResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             HomeQuickLinkResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             NewsResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            GazetteIssueResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
         ],
         'exclude' => [AdminResource::class],
     ],

@@ -1,3 +1,5 @@
+@use(App\Support\PublicUrl)
+
 @php
     $groups = [
         'website.navigation.about_ministry' => ['website.navigation.ministry_overview', 'website.navigation.minister_message', 'website.navigation.sectors_departments', 'website.navigation.organizational_structure'],
@@ -23,7 +25,11 @@
                     <h2 class="mb-3 font-bold">{{ __($heading) }}</h2>
                     <ul class="space-y-2 text-sm text-site-on-dark">
                         @foreach ($items as $item)
-                            <li>{{ __($item) }}</li>
+                            @if ($item === 'website.navigation.official_gazette')
+                                <li><a href="{{ PublicUrl::route('gazette.index') }}" class="rounded hover:underline focus-visible:outline-2 focus-visible:outline-site-gold">{{ __($item) }}</a></li>
+                            @else
+                                <li>{{ __($item) }}</li>
+                            @endif
                         @endforeach
                     </ul>
                 </section>

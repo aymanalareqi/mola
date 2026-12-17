@@ -3,10 +3,10 @@
 namespace App\Models;
 
 use App\Enums\MediaPostStatus;
+use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use Spatie\Translatable\HasTranslations;
 
 #[Fillable(['type', 'title', 'summary', 'body', 'slug', 'cover_path', 'published_at', 'status'])]
@@ -45,7 +45,7 @@ class MediaPost extends Model
 
     public function publicUrl(): string
     {
-        return LaravelLocalization::localizeURL(route('news.show', ['slug' => $this->slug]));
+        return PublicUrl::route('news.show', ['slug' => $this->slug]);
     }
 
     protected function casts(): array

@@ -1,11 +1,14 @@
+@use(App\Support\PublicUrl)
 @use(Mcamara\LaravelLocalization\Facades\LaravelLocalization)
 
 @php
     $isArabic = app()->getLocale() === 'ar';
     $homeUrl = route('home', ['locale' => $isArabic ? null : app()->getLocale()]);
-    $newsUrl = LaravelLocalization::localizeURL(route('news.index'));
     $onHome = request()->routeIs('home');
-    $onNews = request()->routeIs('news.*');
+    $sectionRoutes = [
+        'website.navigation.official_gazette' => 'gazette',
+        'website.navigation.media_center' => 'news',
+    ];
     $sections = [
         'website.navigation.ministry',
         'website.navigation.legislation',
@@ -32,9 +35,10 @@
                     </a>
                 </li>
                 @foreach ($sections as $section)
-                    @if ($section === 'website.navigation.media_center')
+                    @if (isset($sectionRoutes[$section]))
+                        @php($active = request()->routeIs($sectionRoutes[$section].'.*'))
                         <li>
-                            <a href="{{ $newsUrl }}" @if ($onNews) aria-current="page" @endif @class(['relative py-3 focus-visible:outline-2 focus-visible:outline-site-gold', 'font-bold after:absolute after:start-1/2 after:top-full after:h-3 after:w-0.5 after:rounded-full after:bg-site-red' => $onNews])>{{ __($section) }}</a>
+                            <a href="{{ PublicUrl::route($sectionRoutes[$section].'.index') }}" @if ($active) aria-current="page" @endif @class(['relative py-3 focus-visible:outline-2 focus-visible:outline-site-gold', 'font-bold after:absolute after:start-1/2 after:top-full after:h-3 after:w-0.5 after:rounded-full after:bg-site-red' => $active])>{{ __($section) }}</a>
                         </li>
                     @else
                         <li>{{ __($section) }}</li>
@@ -66,8 +70,9 @@
                     <ul class="grid gap-1 sm:grid-cols-2">
                         <li><a href="{{ $homeUrl }}" @if ($onHome) aria-current="page" @endif @class(['block rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-site-red', 'bg-site-red/10 font-semibold text-site-red' => $onHome])>{{ __('website.navigation.home') }}</a></li>
                         @foreach ($sections as $section)
-                            @if ($section === 'website.navigation.media_center')
-                                <li><a href="{{ $newsUrl }}" @if ($onNews) aria-current="page" @endif @class(['block rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-site-red', 'bg-site-red/10 font-semibold text-site-red' => $onNews])>{{ __($section) }}</a></li>
+                            @if (isset($sectionRoutes[$section]))
+                                @php($active = request()->routeIs($sectionRoutes[$section].'.*'))
+                                <li><a href="{{ PublicUrl::route($sectionRoutes[$section].'.index') }}" @if ($active) aria-current="page" @endif @class(['block rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-site-red', 'bg-site-red/10 font-semibold text-site-red' => $active])>{{ __($section) }}</a></li>
                             @else
                                 <li class="px-3 py-2 text-site-muted">{{ __($section) }}</li>
                             @endif

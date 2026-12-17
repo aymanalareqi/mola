@@ -69,6 +69,7 @@ class HomeQuickLinkSeeder extends Seeder
                     'title' => $title,
                     'description' => $description,
                     'icon_path' => $iconPath,
+                    'target_url' => $id === 3 ? route('gazette.index', absolute: false) : null,
                     'is_active' => true,
                     'sort_order' => $id - 1,
                 ],

@@ -54,5 +54,11 @@
     "Status": "الحالة",
     "Draft": "مسودة",
     "Published": "منشور",
-    "Publication date": "تاريخ النشر"
+    "Publication date": "تاريخ النشر",
+    "Gazette issue": "عدد الجريدة الرسمية",
+    "Gazette issues": "أعداد الجريدة الرسمية",
+    "Issue information": "بيانات العدد",
+    "Issue number": "رقم العدد",
+    "Cover image": "صورة الغلاف",
+    "Issue PDF": "ملف العدد PDF"
 }

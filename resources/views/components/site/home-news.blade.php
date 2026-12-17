@@ -1,4 +1,4 @@
-@use(Mcamara\LaravelLocalization\Facades\LaravelLocalization)
+@use(App\Support\PublicUrl)
 @use(Illuminate\Support\Facades\Storage)
 @props(['news'])
 
@@ -11,7 +11,7 @@
                 <span class="h-9.5 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
                 {{ __('website.news.ministry_news') }}
             </h2>
-            <a href="{{ LaravelLocalization::localizeURL(route('news.index')) }}" class="inline-flex min-h-11 items-center gap-2.5 rounded font-medium text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
+            <a href="{{ PublicUrl::route('news.index') }}" class="inline-flex min-h-11 items-center gap-2.5 rounded font-medium text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
                 {{ __('website.news.view_all') }}
                 <img src="{{ asset('images/mola/site/quick-links/arrow.svg') }}" width="24" height="24" alt="" class="ltr:rotate-180">
             </a>

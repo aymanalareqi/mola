@@ -37,6 +37,16 @@
     "website.news.search": "ابحث في الأخبار",
     "website.news.search_button": "بحث",
     "website.news.empty": "لا توجد أخبار لعرضها.",
-    "website.news.share": "مشاركة عبر",
-    "website.news.share_on": "مشاركة عبر :platform"
+    "website.share": "مشاركة عبر",
+    "website.share_on": "مشاركة عبر :platform",
+    "website.gazette.archive": "أرشيف الأعداد",
+    "website.gazette.intro": "استعرض أعداد الجريدة الرسمية الصادرة عن وزارة الشؤون القانونية.",
+    "website.gazette.year": "سنة النشر",
+    "website.gazette.month": "الشهر",
+    "website.gazette.search": "ابحث عن العدد",
+    "website.gazette.empty": "لا توجد أعداد مطابقة.",
+    "website.gazette.issue_number": "رقم العدد: :number",
+    "website.gazette.issue_details": "تفاصيل العدد",
+    "website.gazette.issue_details_for": "تفاصيل :title",
+    "website.gazette.publication_date": "تاريخ النشر: :date"
 }

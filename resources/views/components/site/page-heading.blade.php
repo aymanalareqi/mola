@@ -1,6 +1,6 @@
 @props(['breadcrumb' => false])
 
-<header class="site-news-heading relative isolate overflow-hidden rounded-xl border border-site-border px-5 py-6 sm:px-9 sm:py-7.5">
+<header class="site-page-heading relative isolate overflow-hidden rounded-xl border border-site-border px-5 py-6 sm:px-9 sm:py-7.5">
     @if ($breadcrumb)
         <div class="mb-2.5 text-base text-site-muted">{{ $breadcrumb }}</div>
     @endif

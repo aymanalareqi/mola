@@ -37,6 +37,16 @@
     "website.news.search": "Search news",
     "website.news.search_button": "Search",
     "website.news.empty": "No news to display.",
-    "website.news.share": "Share via",
-    "website.news.share_on": "Share on :platform"
+    "website.share": "Share via",
+    "website.share_on": "Share on :platform",
+    "website.gazette.archive": "Issue archive",
+    "website.gazette.intro": "Browse issues of the Official Gazette published by the Ministry of Legal Affairs.",
+    "website.gazette.year": "Publication year",
+    "website.gazette.month": "Month",
+    "website.gazette.search": "Search issues",
+    "website.gazette.empty": "No matching issues.",
+    "website.gazette.issue_number": "Issue number: :number",
+    "website.gazette.issue_details": "Issue details",
+    "website.gazette.issue_details_for": "Details for :title",
+    "website.gazette.publication_date": "Published: :date"
 }

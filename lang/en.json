@@ -54,5 +54,11 @@
     "Status": "Status",
     "Draft": "Draft",
     "Published": "Published",
-    "Publication date": "Publication date"
+    "Publication date": "Publication date",
+    "Gazette issue": "Gazette issue",
+    "Gazette issues": "Gazette issues",
+    "Issue information": "Issue information",
+    "Issue number": "Issue number",
+    "Cover image": "Cover image",
+    "Issue PDF": "Issue PDF"
 }

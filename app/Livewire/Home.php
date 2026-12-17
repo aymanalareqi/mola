@@ -2,9 +2,11 @@
 
 namespace App\Livewire;
 
+use App\Models\GazetteIssue;
 use App\Models\HomeQuickLink;
 use App\Models\HomeSlide;
 use App\Models\MediaPost;
+use App\Support\PublicUrl;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
@@ -38,14 +40,19 @@ class Home extends Component
                 'title' => $link->title,
                 'description' => $link->description,
                 'iconUrl' => Storage::url($link->icon_path),
-                'url' => $this->safeUrl($link->target_url),
+                'url' => $link->target_url === route('gazette.index', absolute: false)
+                    ? PublicUrl::route('gazette.index')
+                    : $this->safeUrl($link->target_url),
             ])
             ->all();
 
         $news = MediaPost::query()->news()->published()->latestPublished()
             ->limit(4)->get(['id', 'slug', 'title', 'cover_path', 'published_at']);
 
-        return view('livewire.home', ['slides' => $slides, 'quickLinks' => $quickLinks, 'news' => $news]);
+        $gazetteIssues = GazetteIssue::query()->published()->latestPublished()
+            ->limit(3)->get(['id', 'slug', 'title', 'issue_number', 'published_on', 'cover_path']);
+
+        return view('livewire.home', ['slides' => $slides, 'quickLinks' => $quickLinks, 'news' => $news, 'gazetteIssues' => $gazetteIssues]);
     }
 
     private function safeUrl(?string $url): ?string
