@@ -6,7 +6,8 @@ description: Build and maintain Mola's Filament 5 admin panel on Laravel 13 and 
 # Filament Admin
 
 - Start with [`AdminPanelProvider`](../../app/Providers/Filament/AdminPanelProvider.php) and the closest existing resource. Use the installed Filament version's generators and component APIs. Keep panel code under `app/Filament` and domain rules in the application's models, policies, and services. Verify APIs in `vendor/filament` or the [Filament 5 docs](https://filamentphp.com/docs/5.x).
-- Use `FilamentUser::canAccessPanel()` with the application's admin permission before enabling production access. Use Laravel model policies for resource operations and authorize custom actions on the server. Filament's local access shortcut is for development.
+- Keep resource forms and infolists in `Schemas` and table definitions in `Tables` within each resource directory. Delegate to each class's `configure()` method from the resource.
+- The panel uses `App\Models\Admin` and the `admin` guard. Define Shield roles and permissions for that guard. Use Laravel policies for resource operations and authorize custom actions on the server. Preserve the super-admin protections in `AdminPolicy` and `RolePolicy` when changing account or role management.
 
 ## Panel language
 

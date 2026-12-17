@@ -2,6 +2,12 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Actions\UpdateProfilePassword;
+use App\Filament\Pages\Auth\EditProfile;
+use App\Filament\Pages\Auth\Login;
+use App\Models\Admin;
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -27,7 +33,15 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->authGuard(Admin::GUARD)
+            ->login(Login::class)
+            ->profile(EditProfile::class, isSimple: false)
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable(),
+            ])
+            ->userMenuItems([
+                'update-password' => fn () => UpdateProfilePassword::make(),
+            ])
             ->defaultThemeMode(ThemeMode::Light)
             ->brandName(fn (): string => __('Ministry of Legal Affairs'))
             ->brandLogo(fn (): string => asset('images/mola/logo-light.svg'))
@@ -50,6 +64,9 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 AccountWidget::class,
             ])
+            ->plugin(FilamentShieldPlugin::make()
+                ->navigationGroup(fn (): string => __('User & Roles Management'))
+                ->localizePermissionLabels())
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,
