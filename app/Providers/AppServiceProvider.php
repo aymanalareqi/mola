@@ -2,11 +2,14 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\SetPublicLocale;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,7 +18,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->callAfterResolving('translation.loader', function (Loader $loader): void {
+            $loader->addJsonPath(lang_path('website'));
+        });
     }
 
     /**
@@ -24,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        Livewire::addPersistentMiddleware(SetPublicLocale::class);
     }
 
     /**

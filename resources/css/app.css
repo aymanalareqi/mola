@@ -1,8 +1,82 @@
 @import 'tailwindcss';
+@import './site-fonts.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    --color-site-paper: #faf9f7;
+    --color-site-ink: #24272c;
+    --color-site-night: #17191d;
+    --color-site-on-dark: #cec8cd;
+    --color-site-gold: #b79355;
+    --color-site-gold-soft: #ede2cd;
+    --color-site-red: #c8102e;
+    --color-site-red-hover: #af0f28;
+}
+
+@utility site-container {
+    width: min(100% - 2.5rem, 83.75rem);
+    margin-inline: auto;
+
+    @variant sm {
+        width: min(100% - 4rem, 83.75rem);
+    }
+
+    @variant xl {
+        width: min(100% - 6.25rem, 83.75rem);
+    }
+}
+
+.site-intro {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(100deg, #110e12, #350d18 45%, #100d10);
+}
+
+.site-intro::before,
+.site-footer::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: url('../images/hero-pattern.svg') center top / cover no-repeat;
+    content: '';
+    opacity: 0.1;
+    pointer-events: none;
+}
+
+.site-footer {
+    position: relative;
+    isolation: isolate;
+}
+
+.site-footer::before {
+    background-image: url('../images/footer-pattern.svg');
+    background-position: center;
+}
+
+.site-hero-photo img,
+.site-hero-photo::before {
+    border-radius: 14% 12% 11% 12%;
+    clip-path: polygon(0 0, 92% 12%, 100% 100%, 0 100%);
+    clip-path: shape(from 0 9%, curve to 14% 1% with 0 1% / 6% 0%, line to 83% 10%, curve to 93% 20% with 91% 11% / 92% 13%, line to 100% 89%, curve to 88% 100% with 100% 97% / 95% 100%, hline to 12%, curve to 0 90% with 4% 100% / 0 97%, close);
+}
+
+.site-hero-photo img {
+    transform: rotate(-2deg) scale(0.98);
+}
+
+.site-hero-photo::before {
+    position: absolute;
+    z-index: -1;
+    inset: 5% 5% -3% -3%;
+    background-color: var(--color-site-gold-soft);
+    content: '';
+}
+
+@media (max-width: 639px) {
+    .site-hero-photo {
+        margin-inline: 0.5rem;
+    }
 }
