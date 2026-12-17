@@ -13,3 +13,10 @@ description: Build and maintain Mola's public website with Laravel Blade, Livewi
 - Read editorial content from the corresponding models in the [Figma data model](../../docs/figma-data-model.md). Render only records eligible for publication. Generate image URLs from disk-relative paths using the configured filesystem. Keep source photos rectangular and apply any Figma crop or rotation in CSS.
 - Use named routes for available pages. Render links and controls when their destinations or behavior exist. Keep interactive controls keyboard accessible, with translated accessible labels, visible focus styles, and appropriate empty states.
 - Verify changes with `npm run build` and the relevant Laravel or Livewire tests. Check the rendered page in both directions at desktop and mobile widths when changing layout or navigation.
+
+## Homepage Carousel
+
+- Fetch and order published slides in [the Home component](../../app/Livewire/Home.php) and render them in [the homepage view](../../resources/views/livewire/home.blade.php) on the initial response. Show the intro when there are no published slides. Initialize the carousel and render its controls only when at least two slides are available.
+- Use the existing Swiper setup in [the Vite entry point](../../resources/js/app.js). Keep the active index and all navigation in Swiper so autoplay, swipes, arrows, and pagination dots issue zero Livewire requests.
+- Keep the crossfade and five-second autoplay. Pause automatically on mouse hover, visible keyboard focus, or when the page is hidden. Suppress autoplay and transitions for reduced motion. Keep the controls to arrows and pagination dots and make inactive slide content inert.
+- Check Arabic RTL and English LTR, including the mirrored photo crop and arrow directions. Confirm in the browser that autoplay and manual navigation send zero Livewire requests.
