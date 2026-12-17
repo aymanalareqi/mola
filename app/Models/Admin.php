@@ -23,8 +23,6 @@ class Admin extends Authenticatable implements FilamentUser, HasAppAuthenticatio
 
     public const string SUPER_ADMIN_ROLE = 'super_admin';
 
-    public const string PANEL_ACCESS_PERMISSION = 'Access:AdminPanel';
-
     protected string $guard_name = self::GUARD;
 
     /** @return array<string, string> */

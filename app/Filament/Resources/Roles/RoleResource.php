@@ -26,7 +26,7 @@ class RoleResource extends ShieldRoleResource
     {
         $schema = parent::form($schema);
         $fields = $schema->getFlatFields(withHidden: true);
-        ($fields['guard_name'] ?? null)?->disabled();
+        ($fields['guard_name'] ?? null)?->default(Admin::GUARD)->hidden();
         ($fields['name'] ?? null)?->formatStateUsing(
             fn (?string $state, string $operation): ?string => $operation === 'view' && $state !== null
                 ? self::getRoleLabel($state)
@@ -39,6 +39,8 @@ class RoleResource extends ShieldRoleResource
     public static function table(Table $table): Table
     {
         $table = parent::table($table);
+        $table->getColumn('guard_name')?->hidden();
+
         $name = $table->getColumn('name');
 
         if ($name instanceof TextColumn) {

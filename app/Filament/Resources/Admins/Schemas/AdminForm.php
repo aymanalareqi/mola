@@ -8,16 +8,13 @@ use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rules\Unique;
-use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class AdminForm
@@ -92,23 +89,12 @@ class AdminForm
                     ->maxLength(255)
                     ->notIn([Admin::SUPER_ADMIN_ROLE])
                     ->unique(Role::class, 'name', modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('guard_name', Admin::GUARD)),
-                Toggle::make('panel_access')
-                    ->label(__('shield.access_admin_panel'))
-                    ->default(true),
             ])
             ->createOptionUsing(function (array $data): int|string {
                 Gate::forUser(Filament::auth()->user())->authorize('create', Role::class);
-                RoleResource::authorizeRoleChanges($data['name'], $data['panel_access'] ? [Admin::PANEL_ACCESS_PERMISSION] : []);
+                RoleResource::authorizeRoleChanges($data['name'], []);
 
-                return DB::transaction(function () use ($data): int|string {
-                    $role = Role::create(['name' => $data['name'], 'guard_name' => Admin::GUARD]);
-
-                    if ($data['panel_access']) {
-                        $role->givePermissionTo(Permission::findOrCreate(Admin::PANEL_ACCESS_PERMISSION, Admin::GUARD));
-                    }
-
-                    return $role->id;
-                });
+                return Role::create(['name' => $data['name'], 'guard_name' => Admin::GUARD])->id;
             });
     }
 }

@@ -24,9 +24,6 @@ return [
         ],
         'exclude' => [AdminResource::class],
     ],
-    'custom_permissions' => [
-        Admin::PANEL_ACCESS_PERMISSION => 'Access the admin panel',
-    ],
     'localization' => [
         'enabled' => true,
         'key' => 'shield',

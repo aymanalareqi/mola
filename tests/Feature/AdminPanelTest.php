@@ -9,6 +9,7 @@ use App\Filament\Resources\Admins\Pages\EditAdmin;
 use App\Filament\Resources\Admins\Pages\ListAdmins;
 use App\Filament\Resources\Admins\Pages\ViewAdmin;
 use App\Filament\Resources\Roles\Pages\CreateRole;
+use App\Filament\Resources\Roles\Pages\EditRole;
 use App\Filament\Resources\Roles\Pages\ListRoles;
 use App\Filament\Resources\Roles\Pages\ViewRole;
 use App\Filament\Resources\Roles\RoleResource;
@@ -197,14 +198,15 @@ it('creates and selects an admin role from the administrator form', function ():
         ->assertSee(__('Admin Information'))
         ->assertSee(__('Security'))
         ->fillForm(['name' => 'New administrator', 'user_name' => 'new-admin', 'email' => 'new@example.test', 'password' => 'new-test-password'])
-        ->callAction(TestAction::make('createOption')->schemaComponent('roles'), ['name' => 'Content editor', 'panel_access' => true]);
+        ->callAction(TestAction::make('createOption')->schemaComponent('roles'), ['name' => 'Content editor']);
 
     $role = Role::findByName('Content editor', Admin::GUARD);
     $page->assertFormSet(['roles' => [$role->id]])->call('create')->assertHasNoFormErrors();
 
     $admin = Admin::where('email', 'new@example.test')->firstOrFail();
     expect($admin->hasRole($role))->toBeTrue()
-        ->and($admin->canAccessPanel(Filament::getPanel('admin')))->toBeTrue();
+        ->and($role->permissions)->toBeEmpty()
+        ->and($admin->canAccessPanel(Filament::getPanel('admin')))->toBeFalse();
 });
 
 it('uses the tabbed profile and requires the current password in the user menu', function (): void {
@@ -269,43 +271,61 @@ it('lets a super admin change another administrator’s password through the res
 });
 
 it('allows delegated role management within the administrator’s own permissions', function (): void {
-    config()->set('filament-shield.custom_permissions.Access:Restricted', 'Restricted permission');
-    Permission::findOrCreate('Access:Restricted', Admin::GUARD);
+    config()->set('filament-shield.custom_permissions', [
+        'View:Reports' => 'View reports',
+        'View:RestrictedReport' => 'View restricted report',
+    ]);
+    Permission::findOrCreate('View:RestrictedReport', Admin::GUARD);
     $admin = Admin::create(['name' => 'Role manager', 'email' => 'roles@example.test', 'password' => 'roles-test-password']);
     $role = Role::findOrCreate('role_manager', Admin::GUARD);
-    $access = Permission::findOrCreate(Admin::PANEL_ACCESS_PERMISSION, Admin::GUARD);
-    $role->givePermissionTo($access, Permission::findOrCreate('ViewAny:Role', Admin::GUARD), Permission::findOrCreate('Create:Role', Admin::GUARD));
+    $reports = Permission::findOrCreate('View:Reports', Admin::GUARD);
+    $role->givePermissionTo(
+        $reports,
+        Permission::findOrCreate('ViewAny:Role', Admin::GUARD),
+        Permission::findOrCreate('Create:Role', Admin::GUARD),
+        Permission::findOrCreate('Update:Role', Admin::GUARD),
+    );
     $admin->assignRole($role);
     $this->actingAs($admin, Admin::GUARD);
 
     $this->get('/admin/shield/roles')->assertOk();
-    $this->get('/admin/shield/roles/create')->assertOk()->assertSee(__('shield.access_admin_panel'));
-    app()->setLocale('ar');
-    $this->get('/admin/shield/roles/create')->assertOk()->assertSee('الدخول إلى لوحة الإدارة');
+    $this->get('/admin/shield/roles/create')->assertOk();
 
     Livewire::test(CreateRole::class)
-        ->fillForm(['name' => 'limited_role', 'guard_name' => 'web', 'custom_permissions_tab' => [$access->name]])
+        ->assertFormFieldIsHidden('guard_name')
+        ->fillForm(['name' => 'limited_role', 'custom_permissions_tab' => [$reports->name]])
         ->call('create')
         ->assertHasNoFormErrors();
-    expect(Role::findByName('limited_role', Admin::GUARD)->hasPermissionTo($access))->toBeTrue();
+    $limitedRole = Role::findByName('limited_role', Admin::GUARD);
+    expect($limitedRole->hasPermissionTo($reports))->toBeTrue();
+
+    Livewire::test(EditRole::class, ['record' => $limitedRole->getRouteKey()])
+        ->assertFormFieldIsHidden('guard_name')
+        ->fillForm(['name' => 'updated_role', 'guard_name' => 'web'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+    expect($limitedRole->refresh()->guard_name)->toBe(Admin::GUARD)
+        ->and($limitedRole->name)->toBe('updated_role')
+        ->and($limitedRole->hasPermissionTo($reports))->toBeTrue();
 
     Livewire::test(CreateRole::class)
-        ->fillForm(['name' => 'forbidden_role', 'custom_permissions_tab' => ['Access:Restricted']])
+        ->fillForm(['name' => 'forbidden_role', 'custom_permissions_tab' => ['View:RestrictedReport']])
         ->call('create')
         ->assertForbidden();
     $this->assertDatabaseMissing('roles', ['name' => 'forbidden_role']);
 });
 
 it('shows every permission selected for the super admin role and uses saved selections for other roles', function (): void {
+    config()->set('filament-shield.custom_permissions.View:Reports', 'View reports');
     $admin = Admin::create(['name' => 'Owner', 'email' => 'owner@example.test', 'password' => 'owner-test-password']);
     $superRole = Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD);
     $admin->assignRole($superRole);
     $regularRole = Role::findOrCreate('regular_admin', Admin::GUARD);
-    $regularRole->givePermissionTo(Permission::findOrCreate(Admin::PANEL_ACCESS_PERMISSION, Admin::GUARD));
+    $regularRole->givePermissionTo(Permission::findOrCreate('View:Reports', Admin::GUARD));
     $this->actingAs($admin, Admin::GUARD);
 
     $page = Livewire::test(ViewRole::class, ['record' => $superRole->getRouteKey()])
-        ->assertFormSet(['select_all' => true, 'custom_permissions_tab' => [Admin::PANEL_ACCESS_PERMISSION]]);
+        ->assertFormSet(['select_all' => true, 'custom_permissions_tab' => ['View:Reports']]);
 
     $permissionLists = collect($page->instance()->form->getFlatFields())
         ->filter(fn ($field): bool => $field instanceof CheckboxList);
@@ -318,15 +338,17 @@ it('shows every permission selected for the super admin role and uses saved sele
     app()->setLocale('ar');
     $this->get('/admin/shield/roles')->assertOk()->assertSee('المسؤول العام');
     Livewire::test(ListRoles::class)
+        ->assertTableColumnHidden('guard_name')
         ->assertTableColumnFormattedStateSet('permissions_count', 'الكل', $superRole)
         ->assertTableColumnFormattedStateSet('permissions_count', 1, $regularRole);
     Livewire::test(ViewRole::class, ['record' => $superRole->getRouteKey()])
         ->assertSee('المسؤول العام')
+        ->assertFormFieldIsHidden('guard_name')
         ->assertFormSet(['name' => 'المسؤول العام', 'select_all' => true]);
     expect($superRole->refresh()->name)->toBe(Admin::SUPER_ADMIN_ROLE);
 
     Livewire::test(ViewRole::class, ['record' => $regularRole->getRouteKey()])
-        ->assertFormSet(['select_all' => false, 'custom_permissions_tab' => [Admin::PANEL_ACCESS_PERMISSION]]);
+        ->assertFormSet(['select_all' => false, 'custom_permissions_tab' => ['View:Reports']]);
 });
 
 it('verifies the second factor for enrolled admins', function (bool $useRecoveryCode): void {

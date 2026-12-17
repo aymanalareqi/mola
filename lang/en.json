@@ -23,6 +23,5 @@
     "New Password": "New Password",
     "Confirm New Password": "Confirm New Password",
     "Password updated successfully": "Password updated successfully",
-    "Password changed successfully": "Password changed successfully",
-    "shield.access_admin_panel": "Access the admin panel"
+    "Password changed successfully": "Password changed successfully"
 }

@@ -23,6 +23,5 @@
     "New Password": "كلمة المرور الجديدة",
     "Confirm New Password": "تأكيد كلمة المرور الجديدة",
     "Password updated successfully": "تم تحديث كلمة المرور بنجاح",
-    "Password changed successfully": "تم تغيير كلمة المرور بنجاح",
-    "shield.access_admin_panel": "الدخول إلى لوحة الإدارة"
+    "Password changed successfully": "تم تغيير كلمة المرور بنجاح"
 }
