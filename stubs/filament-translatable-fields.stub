@@ -1,0 +1,28 @@
+<?php
+
+namespace Filament\Forms\Components {
+    use Closure;
+    use Filament\Schemas\Components\Tabs;
+
+    /** @method ($translatable is false ? $this : Tabs) translatable(bool $translatable = true, array<array-key, string>|Closure|null $customLocales = null, (Closure(Field, string): mixed)|null $configure = null) */
+    class Field {}
+}
+
+namespace Filament\Infolists\Components {
+    use Closure;
+    use Filament\Schemas\Components\Tabs;
+
+    /** @method ($condition is true ? Tabs : $this|Tabs) translatable(bool|Closure $condition = true, array<array-key, string>|Closure|null $customLocales = null) */
+    class Entry {}
+}
+
+namespace Filament\Tables\Columns {
+    use Closure;
+
+    /** @method $this translatable(bool $translatable = true, array<array-key, string>|Closure|null $customLocales = null) */
+    class Column {}
+}
+
+namespace Filament\Schemas\Components {
+    class Tabs {}
+}
