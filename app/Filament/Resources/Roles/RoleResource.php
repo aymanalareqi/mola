@@ -57,7 +57,21 @@ class RoleResource extends ShieldRoleResource
                 : $state);
         }
 
-        return $table;
+        return $table
+            ->modifyQueryUsing(function (Builder $query): Builder {
+                // Spatie resolves the users relationship from the guard on the query model.
+                $query->getModel()->setAttribute('guard_name', Admin::GUARD);
+
+                return $query->withCount('users as admins_count');
+            })
+            ->pushColumns([
+                TextColumn::make('admins_count')
+                    ->label(__('Admin count'))
+                    ->badge()
+                    ->color('primary')
+                    ->numeric()
+                    ->sortable(),
+            ]);
     }
 
     public static function getRecordTitle(?Model $record): string|Htmlable|null

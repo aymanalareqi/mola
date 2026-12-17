@@ -324,7 +324,10 @@ it('shows every permission selected for the super admin role and uses saved sele
     $superRole = Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD);
     $admin->assignRole($superRole);
     $regularRole = Role::findOrCreate('regular_admin', Admin::GUARD);
+    $emptyRole = Role::findOrCreate('unassigned_role', Admin::GUARD);
     $regularRole->givePermissionTo(Permission::findOrCreate('View:Reports', Admin::GUARD));
+    $admin->assignRole($regularRole);
+    Admin::create(['name' => 'Editor', 'email' => 'editor@example.test', 'password' => 'editor-test-password'])->assignRole($regularRole);
     $this->actingAs($admin, Admin::GUARD);
 
     $page = Livewire::test(ViewRole::class, ['record' => $superRole->getRouteKey()])
@@ -343,7 +346,12 @@ it('shows every permission selected for the super admin role and uses saved sele
     Livewire::test(ListRoles::class)
         ->assertTableColumnHidden('guard_name')
         ->assertTableColumnFormattedStateSet('permissions_count', 'الكل', $superRole)
-        ->assertTableColumnFormattedStateSet('permissions_count', 1, $regularRole);
+        ->assertTableColumnFormattedStateSet('permissions_count', 1, $regularRole)
+        ->assertTableColumnStateSet('admins_count', 1, $superRole)
+        ->assertTableColumnStateSet('admins_count', 2, $regularRole)
+        ->assertTableColumnStateSet('admins_count', 0, $emptyRole)
+        ->sortTable('admins_count', 'desc')
+        ->assertCanSeeTableRecords([$regularRole, $superRole, $emptyRole], inOrder: true);
     Livewire::test(ViewRole::class, ['record' => $superRole->getRouteKey()])
         ->assertSee('المسؤول العام')
         ->assertFormFieldIsHidden('guard_name')
