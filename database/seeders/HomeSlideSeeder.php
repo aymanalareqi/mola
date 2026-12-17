@@ -16,7 +16,7 @@ class HomeSlideSeeder extends Seeder
             return;
         }
 
-        $filename = 'home-slide-legal-platform.png';
+        $filename = 'home-slide-legal-platform.webp';
         $imagePath = Storage::putFileAs(
             'home-slides',
             new File(__DIR__.'/assets/'.$filename),
