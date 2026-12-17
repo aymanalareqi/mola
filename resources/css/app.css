@@ -107,6 +107,23 @@
     transform: scaleX(-1);
 }
 
+.site-carousel-viewport .swiper-slide {
+    height: auto;
+}
+
+.site-carousel-dot {
+    @apply grid h-11 min-w-7 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-site-red;
+}
+
+.site-carousel-dot::before {
+    @apply h-1.5 w-2.5 rounded-full bg-site-muted/40;
+    content: '';
+}
+
+.site-carousel-dot.is-active::before {
+    @apply w-7 bg-site-red;
+}
+
 .site-hero-chevron {
     width: 7.293px;
     height: 13.5px;

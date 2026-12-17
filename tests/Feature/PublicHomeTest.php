@@ -12,6 +12,7 @@ it('renders the public layout in Arabic and English', function (): void {
     $this->get('/')
         ->assertOk()
         ->assertSee('lang="ar" dir="rtl"', false)
+        ->assertDontSee('data-homepage-carousel', false)
         ->assertSee('hreflang="en" href="'.url('/en').'"', false)
         ->assertSee(Livewire::getUpdateUri(), false)
         ->assertSeeText('نحو بيئة قانونية أكثر وضوحًا ووصولٍ أسهل');
@@ -31,7 +32,7 @@ it('redirects the Arabic language prefix to the canonical homepage and rejects u
     $this->get('/fr')->assertNotFound();
 });
 
-it('keeps the public locale on Livewire updates and only shows active slides in order', function (): void {
+it('renders all published slides in order on the initial response', function (): void {
     foreach ([
         ['ar' => 'المسودة', 'en' => 'Unpublished slide', 'order' => 0, 'active' => false],
         ['ar' => 'الثاني', 'en' => 'Second public slide', 'order' => 2, 'active' => true],
@@ -45,27 +46,20 @@ it('keeps the public locale on Livewire updates and only shows active slides in 
         ]);
     }
 
-    $page = $this->get('/en')
+    $this->get('/en')
         ->assertOk()
-        ->assertSeeText('First public slide')
+        ->assertSeeTextInOrder(['First public slide', 'Second public slide'])
         ->assertSee(Storage::url('home-slides/example.webp'))
+        ->assertSee('data-homepage-carousel', false)
         ->assertSee('aria-label="Select a slide"', false)
+        ->assertSee('data-slide-label="Go to slide :number"', false)
         ->assertSee('aria-label="Next slide"', false)
-        ->assertDontSeeText('Second public slide')
+        ->assertDontSee('Pause slideshow')
         ->assertDontSeeText('Unpublished slide');
 
-    preg_match('/wire:snapshot="([^"]+)"/', (string) $page->getContent(), $matches);
-    app()->setLocale('ar');
-
-    $this->postJson(Livewire::getUpdateUri(), [
-        'components' => [[
-            'snapshot' => html_entity_decode($matches[1], ENT_QUOTES),
-            'updates' => [],
-            'calls' => [['path' => '', 'method' => 'moveSlide', 'params' => [1]]],
-        ]],
-    ], ['X-Livewire' => 'true'])
+    $this->get('/')
         ->assertOk()
-        ->assertJsonPath('components.0.effects.html', fn (string $html): bool => str_contains($html, 'Second public slide')
-            && ! str_contains($html, 'Unpublished slide')
-            && str_contains($html, 'aria-label="Go to slide 2"'));
+        ->assertSeeTextInOrder(['الأول', 'الثاني'])
+        ->assertSee('data-slide-label="الانتقال إلى السلايد :number"', false)
+        ->assertDontSeeText('المسودة');
 });
