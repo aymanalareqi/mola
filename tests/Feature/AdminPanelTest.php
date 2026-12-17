@@ -97,7 +97,10 @@ it('authenticates the promoted admin and reserves account and role management fo
 
     app()->setLocale('ar');
     app()->forgetInstance(NavigationManager::class);
-    $this->get('/admin/admins')->assertOk()->assertSee('إدارة المستخدمين والأدوار');
+    $this->get('/admin/admins')
+        ->assertOk()
+        ->assertSee('إدارة المستخدمين والأدوار')
+        ->assertSee('مشرفو النظام');
     $this->get("/admin/admins/{$admin->getRouteKey()}")
         ->assertOk()
         ->assertSee(__('Admin Information'))
