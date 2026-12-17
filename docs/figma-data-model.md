@@ -1,0 +1,108 @@
+# Ministry of Legal Affairs Website Data Model
+
+This is a proposed Laravel data model based on the ministry website's Figma screens. Each table identifies what the design shows, which content columns store translations, and which fields or relationships support the feature. Prototype overlays such as search results and the photo viewer reuse the underlying content records. [Figma website screens](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=2-2)
+
+## Field and translation conventions
+
+- Give each attribute listed under **Translatable JSON columns** its own Laravel migration column using `$table->json('field_name')`. Each column holds translations keyed by locale, for example `{"ar":"دليل الخدمات","en":"Service Guide"}`. Use `nullable()` when the entire field is optional.
+- On the corresponding Eloquent models, use Spatie's `HasTranslations` trait and list the JSON attributes in `$translatable`. Register `FilamentTranslatableFieldsPlugin` from `alareqi/filament-translatable-fields` on the admin panel for `ar` and `en`. Apply `->translatable()` to the corresponding Filament form fields and, where used, table columns and infolist entries. Sharqiah locks `v2.0.15`, whose installed manifest declares support for Filament 5 and Laravel 13. [Alareqi package](https://github.com/aymanalareqi/filament-translatable-fields) · [Spatie JSON column setup](https://spatie.be/docs/laravel-translatable/v6/installation-setup)
+- Keep UI labels and fixed enum labels in Laravel's `lang/ar.json` and `lang/en.json`. Use shared scalar columns for keys, slugs, reference numbers, dates, prices, file references, and foreign keys. Keep names and messages supplied by visitors in the submitted language. A field such as `phone_numbers` may use a JSON list for structure, independent of the locale-keyed translation maps.
+- Define required languages and display fallbacks for each feature before implementing it. Preserve saved translations during partial edits. Apply search and sort to the selected JSON locale and any agreed fallback at the query level so results and pagination stay consistent.
+- Use `id`, `created_at`, and `updated_at` for regular tables. Add `sort_order` where editors control display order and a stable `slug` where a record has its own public URL. Store document numbers and article references as strings to preserve leading zeros and suffixes. Use numeric years for filters, derived from a date when one is available. Use `date` for document dates and `datetime` for publication and transaction timestamps.
+- Use `MediaAsset` for reusable files, with `disk`, `path`, `original_name`, `mime_type`, `size_bytes`, and `visibility`. Store localized captions and alt text on the record that uses the asset. Keep paid Gazette files private and authorize downloads after payment is verified.
+- Use `status` and `published_at` where editorial content needs a draft and publication workflow. Derive values such as photo counts and the weekday from the underlying records.
+
+## Homepage and shared website content
+
+| Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
+| --- | --- | --- | --- |
+| `HomeSlide` | Hero headline, introduction, image, call-to-action label, and slide navigation. | `title`, `summary`, `action_label` | `image_id`, `action_url` or an internal page reference, `sort_order`, `is_active`. |
+| `HomeQuickLink` | Quick-link title, description, icon, and order. | `title`, `description` | `icon`, `target_url` or a section reference, `sort_order`, `is_active`. |
+| `HomeIndicator` | Indicator value and label beneath a shared heading and introduction. | `label` | `value`, `sort_order`. Derive figures from their source where appropriate or store approved editorial values. Store the shared heading and introduction in `SiteSettings`. |
+| `AwarenessMessage` | Awareness message title, summary, and details link. | `title`, `summary` | `target_url` or `content_page_id`, `sort_order`, `is_active`. |
+| `SiteSettings` | Ministry name, logo, footer introduction, and shared homepage headings. | `site_name`, `footer_summary`, `section_title`, `section_description` | A single settings record with `logo_id`. Use `ContactDetails` for contact information. |
+| `MenuItem` | Link label, destination, and header or footer grouping. | `label` | For links managed in the admin panel, use `location`, `parent_id`, `target_url`, `sort_order`, `is_active`. Keep fixed navigation in configuration. |
+
+Homepage news and publication cards reuse their respective models. Use `is_featured` or editorial ordering to choose displayed records. Search and slide navigation operate on the existing content. [Full homepage](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=380-4475) · [Alternate hero frame](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=846-8969)
+
+## Ministry and organizational structure
+
+| Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
+| --- | --- | --- | --- |
+| `ContentPage` | Ministry overview, vision, mission, values, Minister's message, and Gazette introduction, objectives, and responsibilities. | `title`, `summary` | `key`, `slug`, and publication fields. Link the Minister's message to the published profile if the two need to change together. |
+| `ContentPageSection` | Individual value titles and descriptions, text blocks, and introductory media. | `title`, `body` | `content_page_id`, `kind`, `media_id`, `sort_order`. Use ordered sections for repeated blocks. |
+| `MinisterProfile` | Name, position, portrait, and summary. | `full_name`, `title`, `summary` | `portrait_id`, `is_current`. |
+| `MinisterBiographySection` | Biographical details, qualifications, experience, consultations, contributions, and training. | `heading`, `body` | `minister_profile_id`, `sort_order`. Use the approved biography text. Separate birth date or place only if editorial requirements call for dedicated fields. |
+| `MinistryMandate` | Ordered, numbered statements of the ministry's responsibilities. | `body` | `number`, `sort_order`, optional `is_active`. |
+| `OrganizationUnit` | The Minister, council, office, sectors, departments, and branches shown as a hierarchy. | `name`, `description` when a unit has a detail page | `parent_id`, `unit_type`, `sort_order`. The self-referencing relationship builds the hierarchy. The design shows a navigation link for sectors and departments, with most of the available detail in the organizational chart. |
+
+[Ministry overview](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=152-352) · [Minister's message](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=161-553) · [Minister's biography](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=397-5560) · [Ministry mandates](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=167-900) · [Organizational chart](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=174-1381)
+
+## Legislation, the Constitution, and the legal reader
+
+| Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
+| --- | --- | --- | --- |
+| `LegalDocument` | Document title and type, law or regulation number, issuing authority, issue year, summary, structured text, and PDF. Covers the Constitution, laws, regulations, decisions, agreements, and treaties. | `title`, `summary` | `slug`, `document_type_id`, `issuing_organization_id`, `document_number` and `issued_year` where applicable, optional `issued_on`, `pdf_id`, `status`, `published_at`. Text is stored in related articles. |
+| `LegalDocumentType` | Types such as law, executive regulation, decision, agreement, treaty, and memorandum of understanding. | `name` for editable types | `key`, optional `parent_id`, `sort_order`. If types are fixed, use an enum with UI translations. Confirm the final grouping for regional and bilateral agreements and Yemen-specific decisions. |
+| `Organization` | Issuing authorities, agreement parties, and organizations associated with library items. | `name`, optional `short_name` | Optional shared `slug` when an organization has a page and `organization_type` when classification is needed. |
+| `LegalSection` | Parts and chapters, their numbers and headings, and the order used in the reader and table of contents. | `title` | `legal_document_id`, `parent_id`, `section_type`, `number`, `sort_order`. The self-reference supports nested parts and chapters. |
+| `LegalArticle` | Article number, optional heading, body, and previous and next links. | `title`, `body` | `legal_document_id`, optional `legal_section_id`, `number`, `sort_order`. Build the table of contents and links from these fields. Choose uniqueness constraints that reflect each document's numbering. |
+| `TreatyDetails` | Year of signing, subject area, ratification status, and parties. | `subject` | `legal_document_id`, `signed_year`, optional `signed_on`, `ratification_status`. Use a shared status value and translate its display label. |
+| `TreatyParty` | Named parties to an agreement. | — | `legal_document_id`, `organization_id`, and optional `sort_order`. Party names come from the related organization. |
+| `LegalDocumentRelation` | A regulation example references the law it implements. | — | For editable document links, use `source_document_id`, `target_document_id`, `relation_type`. Confirm official relationship types and amendment metadata. |
+
+Authority, type, and year filters use the document fields. The reader searches by article number or keywords using the document and article records. Printing, sharing, and copying use published content. [Constitution reader](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=179-2809) · [Table of contents](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=212-2046) · [Laws](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=212-2338) · [Law details](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=216-2810) · [Regulation details](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=224-2090) · [Agreements and treaties](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=224-2296) · [Agreement details](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=224-2567)
+
+## Official Gazette and paid downloads
+
+| Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
+| --- | --- | --- | --- |
+| `GazetteIssue` | Issue number, title, publication date, description, cover, download, and a special-issue label in Publications. | `title`, `description` | `issue_number`, `slug`, `published_on`, `cover_id`, `pdf_id`, optional `issue_type`, `download_price_minor`, `currency_code`. Reuse the issue record in the archive and publications. |
+| `GazettePurchase` | The purchase dialog requires full name, email, and payment method and displays the issue title and price. The success screen shows an invoice sent by email with access to the download. | — | `gazette_issue_id`, `buyer_name`, `buyer_email`, `payment_method`, `amount_minor`, `currency_code`, `status`, `paid_at`, `invoice_reference`, `invoice_sent_at`. Snapshot the price at purchase and verify payment before issuing the invoice or download link. |
+| `GazettePaymentAttempt` | Payment method selection and a prototype success state. | — | If the gateway supports retries, use `gazette_purchase_id`, `provider`, `provider_reference`, and `status` for separate attempts. Confirm gateway-specific methods, failure and refund states, and download link duration. |
+
+The Figma price is sample content. The final price, payment methods, and download access come from approved system data. Legal documents can be linked to their Gazette issue once the source of those associations is confirmed. [Gazette introduction](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=320-3620) · [Issue archive](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=433-6084) · [Issue details](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=437-6884) · [Purchase fields](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=626-10105) · [Payment success and invoice](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=626-10551)
+
+## Publications and legal library
+
+| Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
+| --- | --- | --- | --- |
+| `Publication` | Title, publication type, cover or image, and download. The design includes research, statistics, legal guides and bulletins, and an archive. | `title`, `summary` | `slug`, `publication_type`, `cover_id`, `file_id`, `published_at`, `status`, optional `is_featured`. The archive queries the same records and Gazette issues use `GazetteIssue`. The statistics frame has an empty state, so its data structure depends on the material to be published. |
+| `LibraryItem` | Reference title, description, cover, category, publication year, organization, and optional download. The search field mentions title, author, or subject. | `title`, `summary`, `author_name`, `subject` | `cover_id`, `library_category_id`, `organization_id`, `publication_year`, optional `file_id`, `status`. Introduce an author relationship if editors need reusable author records. |
+| `LibraryCategory` | Legal book, reference book, academic journal, and institutional reference filters. | `name` | `key`, `sort_order`. Search results and unavailable downloads use existing library records. |
+
+[Research](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=264-4728) · [Statistics](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=276-3345) · [Guides and bulletins](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=278-3614) · [Publication archive](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=276-2955) · [Legal library](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=320-3902) · [Library categories](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=614-8244) · [Unavailable download](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=614-8138)
+
+## Media center
+
+| Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
+| --- | --- | --- | --- |
+| `MediaPost` | News, events, and press releases with titles, dates, images for news and events, and article text or release summaries. | `title`, `summary`, `body` | `type`, `slug`, `cover_id`, `published_at`, `status`, `is_featured`. Add `event_starts_at` if approved scheduling requirements call for a separate event date. |
+| `GalleryAlbum` | Album title, cover, date, description, and photo count. | `title`, `description` | `slug`, `cover_id`, `published_at`, `status`, optional `media_post_id` for a related article or event. Calculate the photo count from album membership. |
+| `GalleryPhoto` | Ordered album photos and the photo viewer. | `alt_text`, `caption` where available | `gallery_album_id`, `media_asset_id`, `sort_order`. The current photo and viewer state belong to the interface. |
+| `GalleryVideo` | Video title, thumbnail, publication date, description, and player. | `title`, `description` | `slug`, `thumbnail_id`, `video_asset_id` or `video_url`, optional `duration_seconds`, `published_at`, `status`, optional `media_post_id`. Playback and buffering belong to the player. |
+
+[News](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=327-3743) · [News details](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=344-4806) · [Events](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=359-5816) · [Press releases](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=372-7403) · [Photo gallery](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=359-5441) · [Album details](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=418-7330) · [Video gallery](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=368-7054) · [Video details](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=421-7618)
+
+## Electronic services and contact
+
+| Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
+| --- | --- | --- | --- |
+| `ElectronicService` | Service title, directory summary, detail text, image, and a request button. Examples include document certification, draft-law review, and a navigation link for legal consultation. | `title`, `summary`, `body` | `slug`, `image_id`, `sort_order`, `status`, optional `request_url` for an approved external destination. Confirm the submission workflow and fields before defining `ServiceRequest` for an internal flow. |
+| `ContactMessage` | Required full name, email, subject, and message, plus an optional phone number. | — | `full_name`, `email`, `subject`, optional `phone`, `message`. Add `status` and `handled_at` if messages will be managed in the panel. |
+| `ContactDetails` | Address, map link, phone numbers, email, and office hours. | `address`, `working_hours` when stored as descriptive text | `map_url`, `phone_numbers`, `email`. |
+| `SocialLink` | Social media links displayed with the contact information. | — | `platform`, `url`, `sort_order`, `is_active`. Translate a platform label in the UI if needed. |
+
+[Service directory](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=239-3175) · [Service details and request button](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=447-5940) · [Contact form and details](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=372-7887)
+
+## Decisions to confirm before implementation
+
+| Area | Decision to confirm |
+| --- | --- |
+| Services | Who receives requests, the forms and attachments required for each service, and whether legal consultation is its own service or a type of inquiry. |
+| Official Gazette | Payment provider, available methods, issue pricing, invoice handling, and access rules after payment. |
+| Legal content | Source of official files, final document types, amendment metadata, links to issues of publication, and whether the Constitution needs edition history. |
+| Publications | What the statistics page will publish, which materials are managed in the panel, and the library's file and download-link policy. |
+| Editorial workflow and languages | Which fields are required in Arabic and English, public fallback rules, and which pages and navigation items are managed in the panel. |
+
+Use the existing `Admin` accounts and Shield roles for panel users. The contact and issue purchase screens accept visitor details directly, so each can have independent submissions if the approved workflow does not require a visitor account.

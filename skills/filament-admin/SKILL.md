@@ -23,7 +23,8 @@ description: Build and maintain Mola's Filament 5 admin panel on Laravel 13 and 
 
 ## Translated records
 
-- Choose the record's editing locale independently of the panel language. Reuse an existing translation model or package if the project adopts one. Define required languages and display fallback explicitly. Preserve other translations on partial edits and never save fallback text into a missing translation implicitly.
+- Store localized content in per-attribute JSON columns with Spatie `HasTranslations`. Use `alareqi/filament-translatable-fields` for the corresponding Filament fields, following the column inventory and locale conventions in the [Figma data model](../../docs/figma-data-model.md).
+- Choose the record's editing locale independently of the panel language. Define required languages and display fallback explicitly. Preserve other translations on partial edits and never save fallback text into a missing translation implicitly.
 - If a feature searches, sorts, filters, or exports translated values, define the locale and fallback for those operations explicitly. Use a database query against the chosen representation for search, sorting, and filtering so pagination matches the displayed results.
 
 ## Verification
