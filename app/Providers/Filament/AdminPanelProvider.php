@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -11,7 +12,6 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -28,8 +28,18 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->defaultThemeMode(ThemeMode::Light)
+            ->brandName(fn (): string => __('Ministry of Legal Affairs'))
+            ->brandLogo(fn (): string => asset('images/mola/logo-light.svg'))
+            ->darkModeBrandLogo(fn (): string => asset('images/mola/logo-dark.svg'))
+            ->brandLogoHeight('2.5rem')
+            ->favicon(fn (): string => asset('images/mola/emblem.svg'))
+            ->font('IBM Plex Sans Arabic')
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => array_replace(Color::hex('#C8102E'), [
+                    500 => '#D11C38',
+                    600 => '#C8102E',
+                ]),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -39,7 +49,6 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
             ])
             ->middleware([
                 DisableBladeIconComponents::class,
