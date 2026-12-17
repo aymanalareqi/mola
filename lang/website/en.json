@@ -5,6 +5,8 @@
     "website.navigation.about_ministry": "About the Ministry",
     "website.navigation.ministry_overview": "Ministry Overview",
     "website.navigation.minister_message": "Message from the Minister",
+    "website.navigation.minister_biography": "Minister’s Biography",
+    "website.navigation.ministry_mandates": "Ministry Responsibilities",
     "website.navigation.sectors_departments": "Sectors and Departments",
     "website.navigation.organizational_structure": "Organizational Structure",
     "website.navigation.legislation": "Legislation",
@@ -48,5 +50,7 @@
     "website.gazette.issue_number": "Issue number: :number",
     "website.gazette.issue_details": "Issue details",
     "website.gazette.issue_details_for": "Details for :title",
-    "website.gazette.publication_date": "Published: :date"
+    "website.gazette.publication_date": "Published: :date",
+    "website.ministry.sections": "Sections",
+    "website.ministry.values": "Our values"
 }

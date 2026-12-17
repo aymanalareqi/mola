@@ -5,6 +5,8 @@
     "website.navigation.about_ministry": "عن الوزارة",
     "website.navigation.ministry_overview": "نبذة عن الوزارة",
     "website.navigation.minister_message": "كلمة معالي الوزير",
+    "website.navigation.minister_biography": "السيرة الذاتية للوزير",
+    "website.navigation.ministry_mandates": "اختصاصات الوزارة",
     "website.navigation.sectors_departments": "القطاعات والإدارات",
     "website.navigation.organizational_structure": "الهيكل التنظيمي",
     "website.navigation.legislation": "التشريعات",
@@ -48,5 +50,7 @@
     "website.gazette.issue_number": "رقم العدد: :number",
     "website.gazette.issue_details": "تفاصيل العدد",
     "website.gazette.issue_details_for": "تفاصيل :title",
-    "website.gazette.publication_date": "تاريخ النشر: :date"
+    "website.gazette.publication_date": "تاريخ النشر: :date",
+    "website.ministry.sections": "الأقسام",
+    "website.ministry.values": "قيمنا"
 }

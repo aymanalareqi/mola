@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\MinistryPage;
 use App\Http\Controllers\GazetteController;
+use App\Http\Controllers\MinistryOverviewController;
 use App\Http\Controllers\NewsController;
 use App\Http\Middleware\SetPublicLocale;
 use App\Livewire\Home;
@@ -19,6 +21,13 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
     Route::get('/gazette/{slug}', [GazetteController::class, 'show'])->name('gazette.show');
     Route::get('/{locale}/gazette', [GazetteController::class, 'index'])->whereIn('locale', $locales)->name('gazette.localized.index');
     Route::get('/{locale}/gazette/{slug}', [GazetteController::class, 'show'])->whereIn('locale', $locales)->name('gazette.localized.show');
+
+    foreach (MinistryPage::cases() as $page) {
+        Route::get('/ministry'.$page->path(), MinistryOverviewController::class)
+            ->defaults('page', $page->value)->name('ministry.'.$page->routeSuffix());
+        Route::get('/{locale}/ministry'.$page->path(), MinistryOverviewController::class)
+            ->whereIn('locale', $locales)->defaults('page', $page->value)->name('ministry.localized.'.$page->routeSuffix());
+    }
 });
 
 Route::livewire('/{locale?}', Home::class)

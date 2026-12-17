@@ -1,6 +1,13 @@
 @use(App\Support\PublicUrl)
 
 @php
+    $links = [
+        'website.navigation.ministry_overview' => 'ministry.index',
+        'website.navigation.minister_message' => 'ministry.message',
+        'website.navigation.sectors_departments' => 'ministry.departments',
+        'website.navigation.organizational_structure' => 'ministry.organization',
+        'website.navigation.official_gazette' => 'gazette.index',
+    ];
     $groups = [
         'website.navigation.about_ministry' => ['website.navigation.ministry_overview', 'website.navigation.minister_message', 'website.navigation.sectors_departments', 'website.navigation.organizational_structure'],
         'website.navigation.legal_content' => ['website.navigation.legislation', 'website.navigation.official_gazette', 'website.navigation.legal_library', 'website.navigation.publications'],
@@ -25,8 +32,8 @@
                     <h2 class="mb-3 font-bold">{{ __($heading) }}</h2>
                     <ul class="space-y-2 text-sm text-site-on-dark">
                         @foreach ($items as $item)
-                            @if ($item === 'website.navigation.official_gazette')
-                                <li><a href="{{ PublicUrl::route('gazette.index') }}" class="rounded hover:underline focus-visible:outline-2 focus-visible:outline-site-gold">{{ __($item) }}</a></li>
+                            @if (isset($links[$item]))
+                                <li><a href="{{ PublicUrl::route($links[$item]) }}" class="rounded hover:underline focus-visible:outline-2 focus-visible:outline-site-gold">{{ __($item) }}</a></li>
                             @else
                                 <li>{{ __($item) }}</li>
                             @endif

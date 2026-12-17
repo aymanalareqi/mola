@@ -6,6 +6,7 @@
     $homeUrl = route('home', ['locale' => $isArabic ? null : app()->getLocale()]);
     $onHome = request()->routeIs('home');
     $sectionRoutes = [
+        'website.navigation.ministry' => 'ministry',
         'website.navigation.official_gazette' => 'gazette',
         'website.navigation.media_center' => 'news',
     ];

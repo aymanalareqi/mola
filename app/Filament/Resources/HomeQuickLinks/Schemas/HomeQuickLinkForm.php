@@ -2,19 +2,14 @@
 
 namespace App\Filament\Resources\HomeQuickLinks\Schemas;
 
-use enshrined\svgSanitize\Sanitizer;
+use App\Filament\Forms\Components\SvgUpload;
 use Filament\Forms\Components\Field;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use RuntimeException;
 
 class HomeQuickLinkForm
 {
@@ -33,33 +28,10 @@ class HomeQuickLinkForm
                         ->label(__('Description'))
                         ->maxLength(500)
                         ->translatable(),
-                    FileUpload::make('icon_path')
+                    SvgUpload::make('icon_path')
                         ->label(__('Icon'))
                         ->directory('home-quick-links')
-                        ->visibility('public')
-                        ->acceptedFileTypes(['image/svg+xml'])
-                        ->maxSize(256)
                         ->preventFilePathTampering()
-                        ->saveUploadedFileUsing(static function (FileUpload $component, TemporaryUploadedFile $file): string {
-                            $sanitizer = new Sanitizer;
-                            $sanitizer->removeRemoteReferences(true);
-                            $contents = $file->get();
-                            $svg = is_string($contents) ? $sanitizer->sanitize($contents) : false;
-
-                            if ($svg === false || $svg === '') {
-                                throw ValidationException::withMessages([
-                                    $component->getStatePath() => __('Upload a valid SVG image.'),
-                                ]);
-                            }
-
-                            $path = $component->getDirectory().'/'.Str::ulid().'.svg';
-
-                            if (! $component->getDisk()->put($path, $svg, $component->getVisibility())) {
-                                throw new RuntimeException('Unable to store the Quick Access icon.');
-                            }
-
-                            return $path;
-                        })
                         ->required(),
                     TextInput::make('target_url')
                         ->label(__('Destination URL'))

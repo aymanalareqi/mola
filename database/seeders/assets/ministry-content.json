@@ -1,0 +1,211 @@
+{
+    "Message": {
+        "title": {
+            "ar": "كلمة معالي الوزير",
+            "en": "Message from the Minister"
+        },
+        "blocks": [
+            {
+                "layout": "portrait",
+                "title": {
+                    "ar": "كلمة معالي الوزير",
+                    "en": "Message from the Minister"
+                },
+                "image": "content-pages/ministry/minister.webp",
+                "body": {
+                    "ar": "الحمد لله، والصلاة والسلام على رسول الله، وعلى آله وصحبه أجمعين.\n\nيسرّني أن أرحب بكم في الموقع الإلكتروني لوزارة الشؤون القانونية، الذي نأمل أن يكون نافذة معرفية ومؤسسية تسهم في تسهيل الوصول إلى التشريعات والمعلومات القانونية، وتعزيز التواصل مع الجهات الحكومية والباحثين والمهتمين بالشأن القانوني.\n\nإن ترسيخ سيادة القانون وتعزيز الشرعية الدستورية يمثلان ركيزة أساسية لبناء دولة المؤسسات، وصون الحقوق، وحماية المصالح العامة. ومن هذا المنطلق، تضطلع وزارة الشؤون القانونية بمسؤولياتها في إعداد وصياغة ومراجعة مشروعات التشريعات، وإبداء الرأي والفتوى القانونية، وتمثيل الدولة في قضاياها، والعمل على تطوير المنظومة التشريعية بما يواكب المتطلبات الوطنية.\n\nكما نؤكد أهمية الارتقاء بجودة الصياغة التشريعية، وتوحيد المصطلحات القانونية، وتعزيز التنسيق والتكامل بين الجهات الحكومية، إلى جانب الاهتمام بتأهيل الكوادر القانونية ونشر الوعي القانوني، بما يسهم في رفع كفاءة الأداء المؤسسي وحسن تطبيق القانون.\n\nونتطلع إلى أن يسهم هذا الموقع في إتاحة التشريعات والجريدة الرسمية والإصدارات القانونية بصورة منظمة وواضحة، وأن يشكل مرجعًا موثوقًا يدعم الباحثين والمختصين ويسهّل وصول المستفيدين إلى المعلومات والخدمات المتاحة.\n\nوختامًا، نجدد التأكيد على أهمية العمل المؤسسي والتعاون المشترك في خدمة العدالة وتعزيز سيادة القانون وحماية حقوق الدولة ومصالحها.\n\nنسأل الله العلي القدير أن يوفقنا جميعًا لما فيه خير وطننا وشعبنا.\n\nوالسلام عليكم ورحمة الله وبركاته.\n\nمعالي وزير الشؤون القانونية\nالجمهورية اليمنية",
+                    "en": "In the name of God. May peace and blessings be upon His Messenger.\n\nWelcome to the Ministry of Legal Affairs website. We hope it makes legislation and legal information easier to find and strengthens communication with government bodies, researchers, and everyone interested in legal affairs.\n\nThe rule of law and constitutional legitimacy are essential to protecting rights and the public interest. The ministry drafts and reviews legislation, provides legal opinions, and represents the state in legal proceedings.\n\nWe are committed to clearer legislative drafting, consistent terminology, coordination across government, and developing legal expertise. We hope this site provides a reliable reference for legislation, the Official Gazette, and legal publications.\n\nThank you for supporting our work to uphold justice and the rule of law.\n\nMinister of Legal Affairs\nRepublic of Yemen"
+                }
+            }
+        ]
+    },
+    "Biography": {
+        "title": {
+            "ar": "السيرة الذاتية للوزير",
+            "en": "Minister’s Biography"
+        },
+        "blocks": [
+            {
+                "layout": "biography",
+                "title": {
+                    "ar": "السيرة الذاتية للوزير",
+                    "en": "Minister’s Biography"
+                },
+                "body": {
+                    "ar": "القاضي/ إشراق فضل عبدالله محمد ثابت المقطري\n\nقاضية وخبيرة قانونية في القانون الدولي وحقوق الإنسان.",
+                    "en": "Judge Ishraq Fadhl Abdullah Mohammed Thabet Al-Maqtari.\n\nA judge, lawyer, trainer, and legal consultant with experience in national legislation, international humanitarian law, human rights, and international criminal law."
+                },
+                "items": [
+                    {
+                        "title": {
+                            "ar": "البيانات الشخصية",
+                            "en": "Personal information"
+                        },
+                        "body": {
+                            "ar": "الاسم: إشراق فضل عبدالله محمد ثابت المقطري\nتاريخ ومحل الميلاد: 16/12/1975م – محافظة لحج – مديرية المقاطر",
+                            "en": "Name: Ishraq Fadhl Abdullah Mohammed Thabet Al-Maqtari. Born in Al-Maqatira district, Lahj Governorate, on 16 December 1975."
+                        }
+                    },
+                    {
+                        "title": {
+                            "ar": "المؤهلات العلمية",
+                            "en": "Education"
+                        },
+                        "body": {
+                            "ar": "▪️تمهيدي دكتوراه في القانون الدولي العام – جامعة تعز (2020–2021)\n▪️ماجستير في القانون الدولي – جامعة أسيوط – 2009\n▪️ليسانس شريعة وقانون – جامعة صنعاء – اليمن (1997–1998)\n▪️دبلوم إدارة أعمال – المعهد الوطني للعلوم الإدارية",
+                            "en": "Doctoral preparatory studies in public international law at Taiz University (2020–2021).\nMaster’s in international law, Assiut University (2009).\nBachelor’s in Sharia and Law, Sana’a University (1997–1998).\nDiploma in business administration, National Institute of Administrative Sciences."
+                        }
+                    },
+                    {
+                        "title": {
+                            "ar": "الوظائف والأعمال التي شغلتها",
+                            "en": "Professional experience"
+                        },
+                        "body": {
+                            "ar": "1- قاضٍ للتحقيق في ادعاءات انتهاكات حقوق الإنسان – اللجنة الوطنية للتحقيق – منذ سبتمبر 2015 وحتى الوقت الحالي.\n2- استشاري لدى المفوضية السامية لحقوق الانسان منذ نوفمبر 2014 وحتى أغسطس 2015.\n3- مدير مشروع الحماية القانونية والمناصرة للنساء (في 6 محافظات يمنية) مع اتحاد نساء اليمن بدعم من منظمة اكسفام من عام 2005 الى عام 2009\n4- مدير الدائرة القانونية لدى اتحاد نساء اليمن فرع تعز - من عام 1999 وحتى عام 2019م\n5- مدير الشئون الإدارية والقانونية في فرع المؤسسة العامة للإذاعة والتلفزيون محافظة تعز - من اكتوبر 1999 الى يونيو 2011م\n6- معدة وكاتبه برامج قانونية عامة وفي حقوق الانسان وحقوق النساء خاصة في إذاعة محافظة تعز الحكومية وفي صحف الجمهورية، والثورة، والثوري، الأمناء، اليمانية، والمرأة، وصحيفة شركاء وعدد من الصحف المتخصصة بالمرأة والطفل ودور الشرطة في الحماية منذ عام 1998 وحتى 2015م.",
+                            "en": "Her work has included investigating alleged human rights violations for the National Commission of Inquiry, consulting for the UN Human Rights Office, managing women’s legal protection and advocacy projects, leading legal and administrative teams in Taiz, and producing legal and human rights media."
+                        }
+                    },
+                    {
+                        "title": {
+                            "ar": "الأعمال الأخرى",
+                            "en": "Other work"
+                        },
+                        "body": {
+                            "ar": "1- منسق اليمن في معهد جنيف لحقوق الانسان - سويسرا - منذ 2009 وحتى الوقت الحالي.\n2- مدربة محلية وإقليمية في المجالات التالية: الاليات الوطنية والاقليمية والدولية لحماية لحقوق الانسان، اليات حماية حقوق النساء الوطنية والدولية، اليات حماية حقوق الطفل منذ العام 2009.\n3- مدربة في المناصرة وكسب التأييد منذ العام 2007\n4- ناشطة في مجال حماية حقوق النساء (التشريع والممارسة والرصد والتقارير) منذ 1998.\n5- استشارية قانونية وعضو مجلس أمناء في عدد من منظمات المجتمع المدني المحلية منها: المرصد اليمني لحقوق الانسان، مؤسسة الحق (سيئون)، مؤسسة وجود للأمن الانساني (عدن)، منظمة الطفولة الأمنة (تعز)، مؤسسة تمكين (صنعاء)، مؤسسة تعمير (تعز)، مركز القانون الدولي الإنساني، مركز التأهيل والعون القانوني (عدن)، مؤسسة دفاع للحقوق والحريات(عدن) ومنظمة نشطاء للتنمية وحقوق الانسان (تعز)، منظمة الشباب التقدمي (صنعاء)، المركز الانساني للتنمية (تعز)، استشارية قانونية الجمعية اليمنية للهلال الأحمر (تعز).\n6- الاشراف وتقديم الدعم الفني والقانوني لعدد 35 محامي ومحامية في فروع اتحاد نساء اليمن: تعز- عدن- ابين- سيئون- المكلا - الحديدة - الأمانة.\n7- مسئول فريق الرصد في المرصد اليمني لحقوق الإنسان في محافظات (تعز، أبين، عدن، لحج، الضالع، حضرموت، شبوة، الحديدة، خلال الفترة من 2007 وحتى 2009.\n8- مسؤول شبكة المرأة في منظمة العفو الدولية في اليمن 2000- 2003\n9- مدرب معتمد مع عدد من المنظمات المحلية والدولية:",
+                            "en": "Her other work includes coordinating with the Geneva Institute for Human Rights, training on human rights and advocacy, advising civil society organizations, and supporting legal teams and monitoring networks."
+                        }
+                    },
+                    {
+                        "title": {
+                            "ar": "المشاركات الكتابية والاستشارات",
+                            "en": "Publications and consultations"
+                        },
+                        "body": {
+                            "ar": "1- كتابة وعرض ورقة عمل للمفوضية السامية لحقوق الانسان حول انشاء محكمة حقوق انسان في اليمن في إطار تحقيق العدالة الانتقالية - يناير 2025.\n2- المشاركة في قراءة ومراجعة قرار مجلس حقوق الانسان الصادر في أكتوبر 2021 حول حقوق الانسان والعدالة الانتقالية كخبير إقليمي - المغرب - 2023.\n3- المشاركة في كتابة عدد (10) تقارير دورية سنوية صادرة عن اللجنة الوطنية للتحقيق في ادعاءات انتهاكات حقوق الانسان حول وضع حقوق الانسان ونتائج التحقيقات في الانتهاكات، والتي صدرت للأعوام من 2015- 2021م\n4- إعداد التقارير السنوية والشهرية لمنظمة أوكسفام عبر مشروع الحماية القانونية والمناصرة، بهدف تحليل الوضع القانوني والحقوقي للنساء خلال الفترة 2007–2015م.\n5- عمل دراسة قانونية حول آليات الحماية القانونية الوطنية وتأثير النظم السياسية والاجتماعية على تشريعات الحماية في اليمن مع منتدى الشقائق (دراسة بعنوان الحماية تمكين) - يوليو 2014.\n6- اعداد دليل تدريبي لمقدمي الخدمات الصحية والشرطة حول آليات الحماية الصحية والقانونية للمعنفات لصالح برنامج الأمم المتحدة الانمائي وجمعية رعاية الأسرة اليمنية مايو 2014.\n7- عمل دليل مصغر عبارة عن كتيب ارشادي للراصدين حول الرصد والتوثيق مع الشبكة اليمنية لحقوق الانسان مارس 2014.\n8- ورقة عمل مقدمة للمؤتمر الاقليمي لدول الخليج واليمن حول المرأة والقضاء في الكويت المنفذ من مركز السلام وجمعية الخريجين في الكويت وبدعم من السفارة الهولندية في الكويت - فبراير 2014.\n9- ورقة عمل حول أوضاع النساء في اليمن بعد ثورات الربيع العربي إلى الشبكة الاقليمية لحقوق الانسان في اليمن والخليج في عمان - فبراير 2013\n10- ورقة عمل حول وضع حقوق المرأة والطفل في اليمن في عام 2012 بعنوان (مزيد من التهميش والاقصاء) مقدمة الى الشبكة اليمنية لحقوق الانسان - صحفيات بلاقيود - يناير 2013.\n11- ورقة عمل بعنوان (المرأة في اليمن فرص وتحديات النهوض) يونيو 2013.\n12- ورقة عمل مقدمة للمفوضية السامية لحقوق الانسان في تونس بالتعاون مع معهد جنيف حول: التمييز بين النص والممارسة ضد النساء في اليمن تم تسليمها للمقرر الخاص المعني بالتمييز في النص والممارسة في مجلس حقوق الانسان - تونس - ديسمبر 2013.\n13- ورقة عمل حول الاخفاء القسري باليمن مقدمة للمركز القانوني اليمني.\n14- ورقة عمل مقدمة لمؤسسة وستمنستر للديمقراطية (البريطانية) ومؤسسة تمكين في اليمن حول الوضع التشريعي للعنف ضد النساء في اليمن - الأردن - اكتوبر 2009\n15- المشاركة في إعداد تقرير الظل الخاص باتفاقية السيداو والعنف الموجه ضد النساء مع عدد من المنظمات النسوية في اليمن.\n16- كتابة ورقة عمل حول ظاهرة الألغام في اليمن والتكييف القانوني - مايو 2018 لدى اللجنة الوطنية للتحقيق في ادعاءات انتهاكات حقوق الانسان.\n17- كتابة ورقة عمل حول ظاهرة الاغتيالات انتهاك للحق في الحياة والأمن مع مؤسسة دفاع للحقوق والحريات - ابريل 2018.\n18- مشاركات مختلفة بأوراق عمل مع عدد من المنظمات حول القوانين التمييزية ضد النساء - معوقات عمل النساء - تعليم الفتاة - الاحتجاز الغير قانوني للنساء - الحقوق السياسية للمرأة - التشريعات اليمنية ودورها في الحد من الفساد - آليات الحماية الدولية لحقوق الإنسان - آليات الحماية الإقليمية لحقوق الإنسان.",
+                            "en": "Her publications and advisory work cover transitional justice, human rights reporting, legal protection for women and children, enforced disappearance, and the legal aspects of landmines and attacks on the right to life."
+                        }
+                    },
+                    {
+                        "title": {
+                            "ar": "التدريب الوطني والإقليمي",
+                            "en": "National and regional training"
+                        },
+                        "body": {
+                            "ar": "1- تدريب محققي النيابة العامة وعدد من القضاة حول خصوصية محاكمة مرتكبي انتهاكات حقوق الإنسان – نوفمبر 2018.\n2- إدارة جلسات العدالة الانتقالية وحقوق الإنسان في القمة النسوية للأعوام 2020 – 2024.\n3- تدريب ومتابعة إنشاء لجان حماية النساء لعدد 45 فاعلة – عدن – مارس 2025.\n4- تدريب عدد 150 محامي ومحامية ومساعد قضائي في مجال إنفاذ القانون ضمن برنامج الوصول الشامل للعدالة الذي أقامه undp – ديسمبر 2024 – عدن.\n5- المشاركة كمدربة إقليمية مع مركز المعلومات والتأهيل لحقوق الإنسان لليمن والخليج في كلا من قطر والبحرين واليمن حول آليات الحماية الدولية لحقوق الإنسان ومناهضة التعذيب ومناهضة العنف ضد المرأة. (بمشاركة نشطاء حقوق الإنسان من الدول العربية).",
+                            "en": "She has trained prosecutors, judges and lawyers on human rights and law enforcement, led sessions on transitional justice, and supported the establishment of women’s protection committees."
+                        }
+                    }
+                ]
+            },
+            {
+                "layout": "gallery",
+                "title": {
+                    "ar": "صور من أعمال الوزارة",
+                    "en": "Ministry photographs"
+                },
+                "photos": [
+                    "content-pages/ministry/meeting-table.webp",
+                    "content-pages/ministry/meeting.webp",
+                    "content-pages/ministry/meeting-council.webp",
+                    "content-pages/ministry/meeting-table.webp"
+                ]
+            }
+        ]
+    },
+    "Mandates": {
+        "title": {
+            "ar": "اختصاصات الوزارة",
+            "en": "Ministry Responsibilities"
+        },
+        "blocks": [
+            {
+                "layout": "numbered",
+                "title": {
+                    "ar": "اختصاصات الوزارة",
+                    "en": "Ministry Responsibilities"
+                },
+                "body": {
+                    "ar": "القيام بمهام ومسئوليات الانابة القانونية عن الدولة في جميع قضايا الدولة بكافة شخصياتها الاعتبارية العامة امام الجهات القضائية وهيئات التحكيم اليمنية والاجنبية.\nالفصل في الخلافات والمنازعات الناشئة بين الاجهزة والمؤسسات والشركات العامة والجهات الاخرى عن طريق الافتاء والتحكيم الحكومي وفقا لاحكام القانون.\nابداء المشورة القانونية لكافة اجهزة وهيئات الدولة ووحدات القطاع العام والمختلط بشان اي مسالة او نص او قاعدة قانونية وفقا لاحكام اللائحة الخاصة بذلك.\nاعداد وصياغة مشاريع التشريعات التي تتولى الحكومة اعدادها بالتنسيق مع الجهات المعنية تمهيدا لعرضها على مجلسي الوزراء والنواب بحسب الحال واستكمال اجراءات اصدارها.\nدراسة ومراجعة جميع مشاريع التشريعات المعدة من قبل الوزارات والمصالح والاجهزة الحكومية ووحدات القطاعين العام والمختلط من حيث الشكل والموضوع بما في ذلك مشاريع الاتفاقيات والمعاهدات والتي تكون الدولة او ايا من هذه الاجهزة طرفا فيها.\nدراسة ومراجعة جميع التشريعات والانظمة النافذة والعمل على تنقيحها وتطويرها بما يتمشى ومتطلبات برامج التنمية في جميع المجالات وذلك بالتنسيق مع الجهات المعنية.\nاجراء المسح الميداني والتقييم الدوري لمستوى الاداء في تطبيق القوانين واللوائح والانظمة النافذة ولمعرفة مدى ملاءمتها للتطبيق والاساليب والوسائل التي تكفل الاداء المتميز اقتراح التدابير والاجراءات الكفيلة بازالة مظاهر السلوك السلبي المتعلقة بهذا الجانب وتقديم تقارير بذلك الى رئيس مجلس الوزراء.",
+                    "en": "Represent the state and its public legal entities in cases before Yemeni and foreign courts and arbitration bodies.\nResolve disputes between government bodies and public entities through legal opinions and government arbitration in accordance with the law.\nProvide legal advice to government bodies and public and mixed-sector entities.\nDraft government legislation in coordination with the relevant bodies and prepare it for submission to the Cabinet or Parliament.\nReview draft legislation, agreements, and treaties prepared by public and mixed-sector entities in form and substance.\nReview and develop legislation and regulations in force in coordination with the relevant bodies and in line with development needs.\nAssess the implementation of laws and regulations, recommend improvements, and report findings to the Prime Minister."
+                }
+            }
+        ]
+    },
+    "Organization": {
+        "title": {
+            "ar": "الهيكل التنظيمي",
+            "en": "Organizational Structure"
+        },
+        "blocks": [
+            {
+                "layout": "organization",
+                "title": {
+                    "ar": "الهيكل التنظيمي",
+                    "en": "Organizational Structure"
+                },
+                "body": {
+                    "ar": "الوزير\nمجلس الوزارة\nمكتب الوزير",
+                    "en": "Minister\nMinistry Council\nMinister’s Office"
+                },
+                "items": [
+                    {
+                        "title": {
+                            "ar": "الإفتاء والتشريع",
+                            "en": "Legal Opinions and Legislation"
+                        },
+                        "body": {
+                            "ar": "التشريع\nالإفتاء\nالاتفاقيات والمعاهدات والعقود",
+                            "en": "Legislation\nLegal opinions\nAgreements, treaties, and contracts"
+                        }
+                    },
+                    {
+                        "title": {
+                            "ar": "قضايا الدولة",
+                            "en": "State Litigation"
+                        },
+                        "body": {
+                            "ar": "قضايا الدولة\nالمنازعات الخارجية\nالتحكيم الحكومي",
+                            "en": "State cases\nExternal disputes\nGovernment arbitration"
+                        }
+                    },
+                    {
+                        "title": {
+                            "ar": "الجريدة الرسمية والبحوث",
+                            "en": "Official Gazette and Research"
+                        },
+                        "body": {
+                            "ar": "الجريدة الرسمية\nالإصدار والتوثيق\nالبحوث والمعلومات",
+                            "en": "Official Gazette\nPublishing and documentation\nResearch and information"
+                        }
+                    },
+                    {
+                        "title": {
+                            "ar": "الرقابة والتوعية القانونية",
+                            "en": "Legal Oversight and Awareness"
+                        },
+                        "body": {
+                            "ar": "الرقابة القانونية\nالتوعية القانونية\nالفروع",
+                            "en": "Legal oversight\nLegal awareness\nBranches"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "Departments": {
+        "title": {
+            "ar": "القطاعات والإدارات",
+            "en": "Sectors and Departments"
+        },
+        "blocks": [
+            {
+                "layout": "empty",
+                "title": {
+                    "ar": "المحتوى غير متوفر",
+                    "en": "Content is not available"
+                }
+            }
+        ]
+    }
+}

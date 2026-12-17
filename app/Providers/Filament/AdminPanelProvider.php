@@ -45,6 +45,7 @@ class AdminPanelProvider extends PanelProvider
                 'update-password' => fn () => UpdateProfilePassword::make(),
             ])
             ->defaultThemeMode(ThemeMode::Light)
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->brandName(fn (): string => __('Ministry of Legal Affairs'))
             ->brandLogo(fn (): string => asset('images/mola/logo-light.svg'))
             ->darkModeBrandLogo(fn (): string => asset('images/mola/logo-dark.svg'))

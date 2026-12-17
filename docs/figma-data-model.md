@@ -29,8 +29,7 @@ Homepage news and publication cards reuse their respective models. Use `is_featu
 
 | Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
 | --- | --- | --- | --- |
-| `ContentPage` | Ministry overview, vision, mission, values, Minister's message, and Gazette introduction, objectives, and responsibilities. | `title`, `summary` | `key`, `slug`, and publication fields. Link the Minister's message to the published profile if the two need to change together. |
-| `ContentPageSection` | Individual value titles and descriptions, text blocks, and introductory media. | `title`, `body` | `content_page_id`, `kind`, `media_path`, `sort_order`. Use ordered sections for repeated blocks. |
+| `ContentPage` | Ministry overview, vision, mission, values, Minister's message, biography, responsibilities, organization, and departments. | `title`, `summary`; localized text within each Mason brick | `slug`, `is_active`, and Mason's ordered `content` JSON document. Editors manage all six Ministry routes in the same Filament resource. |
 | `MinisterProfile` | Name, position, portrait, and summary. | `full_name`, `title`, `summary` | `portrait_path`, `is_current`. |
 | `MinisterBiographySection` | Biographical details, qualifications, experience, consultations, contributions, and training. | `heading`, `body` | `minister_profile_id`, `sort_order`. Use the approved biography text. Separate birth date or place only if editorial requirements call for dedicated fields. |
 | `MinistryMandate` | Ordered, numbered statements of the ministry's responsibilities. | `body` | `number`, `sort_order`, optional `is_active`. |
