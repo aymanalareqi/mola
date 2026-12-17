@@ -18,7 +18,7 @@
 <header class="relative z-10">
     <div class="site-container flex min-h-23 items-center justify-between gap-4 min-[1320px]:min-h-27">
         <a href="{{ $homeUrl }}" class="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold">
-            <img src="{{ asset('images/mola/logo-dark.svg') }}" alt="{{ __('website.brand.name') }}" class="h-8 w-auto min-[380px]:h-10 sm:h-12">
+            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="{{ __('website.brand.name') }}" class="h-9 w-auto min-[380px]:h-11 sm:h-13">
         </a>
 
         <nav aria-label="{{ __('website.navigation.main') }}" class="hidden min-[1320px]:block">
@@ -29,7 +29,7 @@
                     </a>
                 </li>
                 @foreach ($sections as $section)
-                    <li class="text-site-on-dark">{{ __($section) }}</li>
+                    <li>{{ __($section) }}</li>
                 @endforeach
             </ul>
         </nav>
@@ -45,19 +45,19 @@
             </a>
 
             <details class="min-[1320px]:hidden">
-                <summary class="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-white/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold [&::-webkit-details-marker]:hidden">
+                <summary class="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-site-border text-site-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red [&::-webkit-details-marker]:hidden">
                     <span class="sr-only">{{ __('website.navigation.main') }}</span>
                     <span aria-hidden="true" class="grid gap-1.25">
-                        <span class="block h-px w-4 bg-white"></span>
-                        <span class="block h-px w-4 bg-white"></span>
-                        <span class="block h-px w-4 bg-white"></span>
+                        <span class="block h-px w-4 bg-current"></span>
+                        <span class="block h-px w-4 bg-current"></span>
+                        <span class="block h-px w-4 bg-current"></span>
                     </span>
                 </summary>
-                <nav aria-label="{{ __('website.navigation.main') }}" class="absolute inset-x-4 top-full z-10 rounded-xl border border-white/15 bg-site-night p-4 shadow-xl sm:inset-x-8">
+                <nav aria-label="{{ __('website.navigation.main') }}" class="absolute inset-x-4 top-full z-10 rounded-xl border border-site-border bg-white p-4 shadow-xl sm:inset-x-8">
                     <ul class="grid gap-1 sm:grid-cols-2">
-                        <li><a href="{{ $homeUrl }}" aria-current="page" class="block rounded-md bg-white/10 px-3 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-site-gold">{{ __('website.navigation.home') }}</a></li>
+                        <li><a href="{{ $homeUrl }}" aria-current="page" class="block rounded-md bg-site-red/10 px-3 py-2 font-semibold text-site-red focus-visible:outline-2 focus-visible:outline-site-red">{{ __('website.navigation.home') }}</a></li>
                         @foreach ($sections as $section)
-                            <li class="px-3 py-2 text-site-on-dark">{{ __($section) }}</li>
+                            <li class="px-3 py-2 text-site-muted">{{ __($section) }}</li>
                         @endforeach
                     </ul>
                 </nav>

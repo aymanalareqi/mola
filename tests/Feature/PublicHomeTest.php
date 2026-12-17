@@ -49,6 +49,8 @@ it('keeps the public locale on Livewire updates and only shows active slides in 
         ->assertOk()
         ->assertSeeText('First public slide')
         ->assertSee(Storage::url('home-slides/example.webp'))
+        ->assertSee('aria-label="Select a slide"', false)
+        ->assertSee('aria-label="Next slide"', false)
         ->assertDontSeeText('Second public slide')
         ->assertDontSeeText('Unpublished slide');
 
@@ -64,5 +66,6 @@ it('keeps the public locale on Livewire updates and only shows active slides in 
     ], ['X-Livewire' => 'true'])
         ->assertOk()
         ->assertJsonPath('components.0.effects.html', fn (string $html): bool => str_contains($html, 'Second public slide')
-            && ! str_contains($html, 'Unpublished slide'));
+            && ! str_contains($html, 'Unpublished slide')
+            && str_contains($html, 'aria-label="Go to slide 2"'));
 });

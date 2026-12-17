@@ -43,7 +43,7 @@ class HomeSlideSeeder extends Seeder
             'action_url' => null,
             'image_path' => $imagePath,
             'sort_order' => 0,
-            'is_active' => false,
+            'is_active' => true,
         ]);
     }
 }

@@ -8,10 +8,11 @@
     --font-sans: 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
     --color-site-paper: #faf9f7;
     --color-site-ink: #24272c;
+    --color-site-muted: #676b70;
+    --color-site-border: #dddad4;
     --color-site-night: #17191d;
     --color-site-on-dark: #cec8cd;
     --color-site-gold: #b79355;
-    --color-site-gold-soft: #ede2cd;
     --color-site-red: #c8102e;
     --color-site-red-hover: #af0f28;
 }
@@ -29,18 +30,31 @@
     }
 }
 
-.site-intro {
-    position: relative;
-    isolation: isolate;
-    background: linear-gradient(100deg, #110e12, #350d18 45%, #100d10);
+.site-intro-background {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+    pointer-events: none;
 }
 
-.site-intro::before,
+.site-intro-background::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100cqh, 56.25cqw);
+    aspect-ratio: 9 / 16;
+    transform: translate(-50%, -50%) rotate(90deg);
+    background: url('../images/homepage-background.webp') center / cover no-repeat;
+    content: '';
+}
+
 .site-footer::before {
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: url('../images/site-pattern.svg') center top / cover no-repeat;
+    background: url('../images/site-pattern.svg') center / cover no-repeat;
     content: '';
     opacity: 0.1;
     pointer-events: none;
@@ -49,10 +63,6 @@
 .site-footer {
     position: relative;
     isolation: isolate;
-}
-
-.site-footer::before {
-    background-position: center;
 }
 
 .site-hero-photo img,
@@ -70,8 +80,15 @@
     position: absolute;
     z-index: -1;
     inset: 5% 5% -3% -3%;
-    background-color: var(--color-site-gold-soft);
+    background-color: var(--color-site-red);
     content: '';
+}
+
+.site-hero-chevron {
+    width: 7.293px;
+    height: 13.5px;
+    background: var(--color-site-red);
+    mask: url('../images/homepage-chevron.svg') center / contain no-repeat;
 }
 
 @media (max-width: 639px) {
