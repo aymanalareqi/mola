@@ -36,5 +36,13 @@
     "Button URL": "رابط الزر",
     "Image": "الصورة",
     "Sort order": "ترتيب العرض",
-    "Active": "نشطة"
+    "Active": "نشطة",
+    "Quick link": "رابط سريع",
+    "Quick links": "روابط الوصول السريع",
+    "Quick link content": "محتوى الرابط",
+    "Quick link settings": "إعدادات الرابط",
+    "Description": "الوصف",
+    "Icon": "الأيقونة",
+    "Destination URL": "رابط الوجهة",
+    "Upload a valid SVG image.": "ارفع صورة SVG صالحة."
 }

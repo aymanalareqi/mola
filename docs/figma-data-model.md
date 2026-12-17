@@ -17,7 +17,7 @@ This is a proposed Laravel data model based on the ministry website's Figma scre
 | Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
 | --- | --- | --- | --- |
 | `HomeSlide` | Hero headline, introduction, image, call-to-action label, and slide navigation. | `title`, `summary`, `action_label` | `image_path`, `action_url` or an internal page reference, `sort_order`, `is_active`. |
-| `HomeQuickLink` | Quick-link title, description, icon, and order. | `title`, `description` | `icon`, `target_url` or a section reference, `sort_order`, `is_active`. |
+| `HomeQuickLink` | Quick-link title, description, uploaded SVG icon, order, and a dark card style on hover. [Quick access](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=380-4817) | `title`, `description` | `icon_path` on the uploads disk, nullable `target_url`, `sort_order`, `is_active`. Sample cards use fixed IDs 1–4. |
 | `HomeIndicator` | Indicator value and label beneath a shared heading and introduction. | `label` | `value`, `sort_order`. Derive figures from their source where appropriate or store approved editorial values. Store the shared heading and introduction in `SiteSettings`. |
 | `AwarenessMessage` | Awareness message title, summary, and details link. | `title`, `summary` | `target_url` or `content_page_id`, `sort_order`, `is_active`. |
 | `SiteSettings` | Ministry name, logo, footer introduction, and shared homepage headings. | `site_name`, `footer_summary`, `section_title`, `section_description` | A single settings record with `logo_path`. Use `ContactDetails` for contact information. |

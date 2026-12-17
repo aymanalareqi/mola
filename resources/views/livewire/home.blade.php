@@ -1,74 +1,84 @@
-@php($hasCarousel = count($slides) > 1)
+<div class="flex flex-1 flex-col">
+    <div class="relative isolate flex flex-1 flex-col">
+        <div class="site-intro-background" aria-hidden="true"></div>
 
-<section
-    class="site-container flex flex-1 flex-col justify-center py-10 sm:py-14 lg:max-w-310 lg:py-13"
-    @if ($hasCarousel)
-        data-homepage-carousel
-        aria-label="{{ __('website.home.carousel') }}"
-    @else
-        aria-labelledby="hero-title"
-    @endif
->
-    <div @if ($hasCarousel) class="swiper site-carousel-viewport w-full" data-carousel-viewport @endif>
-        <div @if ($hasCarousel) class="swiper-wrapper" @endif>
-            @foreach ($slides ?: [null] as $slide)
-                @php($imageUrl = $slide['imageUrl'] ?? null)
-                @php($heading = $loop->first ? 'h1' : 'h2')
+        @php($hasCarousel = count($slides) > 1)
 
-                <div
-                    @if ($hasCarousel) class="swiper-slide" @endif
-                    @if (! $loop->first) inert aria-hidden="true" @endif
-                >
-                    <div @class(['grid h-full w-full items-center gap-y-8', 'lg:grid-cols-2 lg:gap-x-16 xl:gap-x-28' => $imageUrl])>
-                        <div @class(['mx-auto text-center' => ! $imageUrl])>
-                            <{{ $heading }} @if ($loop->first) id="hero-title" @endif class="max-w-145 text-4xl leading-tight font-bold text-pretty break-words sm:text-5xl lg:text-[3.625rem] rtl:leading-[1.45]">
-                                {{ ($slide['title'] ?? null) ?: __('website.home.intro_title') }}
-                            </{{ $heading }}>
-                            <p @class(['mt-5 max-w-125 text-base leading-relaxed text-site-muted sm:text-xl rtl:leading-[1.65]', 'mx-auto' => ! $imageUrl])>
-                                {{ ($slide['summary'] ?? null) ?: __('website.home.intro_summary') }}
-                            </p>
+        <section
+            class="site-container flex flex-1 flex-col justify-center py-10 sm:py-14 lg:max-w-310 lg:py-13"
+            @if ($hasCarousel)
+                data-homepage-carousel
+                aria-label="{{ __('website.home.carousel') }}"
+            @else
+                aria-labelledby="hero-title"
+            @endif
+        >
+            <div @if ($hasCarousel) class="swiper site-carousel-viewport w-full" data-carousel-viewport @endif>
+                <div @if ($hasCarousel) class="swiper-wrapper" @endif>
+                    @foreach ($slides ?: [null] as $slide)
+                        @php($imageUrl = $slide['imageUrl'] ?? null)
+                        @php($heading = $loop->first ? 'h1' : 'h2')
 
-                            @if (! empty($slide['actionUrl']) && ! empty($slide['actionLabel']))
-                                <a href="{{ $slide['actionUrl'] }}" class="mt-7 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-site-red px-7 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
-                                    {{ $slide['actionLabel'] }}
-                                    <img src="{{ asset('images/mola/site/external-link.svg') }}" alt="" width="24" height="24">
-                                </a>
-                            @endif
-                        </div>
+                        <div
+                            @if ($hasCarousel) class="swiper-slide" @endif
+                            @if (! $loop->first) inert aria-hidden="true" @endif
+                        >
+                            <div @class(['grid h-full w-full items-center gap-y-8', 'lg:grid-cols-2 lg:gap-x-16 xl:gap-x-28' => $imageUrl])>
+                                <div @class(['mx-auto text-center' => ! $imageUrl])>
+                                    <{{ $heading }} @if ($loop->first) id="hero-title" @endif class="max-w-145 text-4xl leading-tight font-bold text-pretty break-words sm:text-5xl lg:text-[3.625rem] rtl:leading-[1.45]">
+                                        {{ ($slide['title'] ?? null) ?: __('website.home.intro_title') }}
+                                    </{{ $heading }}>
+                                    <p @class(['mt-5 max-w-125 text-base leading-relaxed text-site-muted sm:text-xl rtl:leading-[1.65]', 'mx-auto' => ! $imageUrl])>
+                                        {{ ($slide['summary'] ?? null) ?: __('website.home.intro_summary') }}
+                                    </p>
 
-                        @if ($imageUrl)
-                            <div class="mx-auto w-full max-w-[455px] lg:mx-0 lg:justify-self-end">
-                                <div class="site-hero-photo relative isolate mb-3">
-                                    <div class="site-hero-photo-crop">
-                                        <img src="{{ $imageUrl }}" alt="" @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif width="1116" height="1410">
-                                    </div>
+                                    @if (! empty($slide['actionUrl']) && ! empty($slide['actionLabel']))
+                                        <a href="{{ $slide['actionUrl'] }}" class="mt-7 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-site-red px-7 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
+                                            {{ $slide['actionLabel'] }}
+                                            <img src="{{ asset('images/mola/site/external-link.svg') }}" alt="" width="24" height="24">
+                                        </a>
+                                    @endif
                                 </div>
+
+                                @if ($imageUrl)
+                                    <div class="mx-auto w-full max-w-[455px] lg:mx-0 lg:justify-self-end">
+                                        <div class="site-hero-photo relative isolate mb-3">
+                                            <div class="site-hero-photo-crop">
+                                                <img src="{{ $imageUrl }}" alt="" @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif width="1116" height="1410">
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
                             </div>
-                        @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            @if ($hasCarousel)
+                <div class="mt-5 flex w-full flex-wrap items-center justify-between gap-4 lg:grid lg:grid-cols-2 lg:gap-x-16 xl:gap-x-28">
+                    <div
+                        class="flex flex-wrap items-center gap-1"
+                        data-carousel-pagination
+                        data-slide-label="{{ __('website.home.go_to_slide') }}"
+                        aria-label="{{ __('website.home.select_slide') }}"
+                        role="group"
+                    ></div>
+
+                    <div class="flex justify-center gap-2.5 lg:w-full lg:max-w-[455px] lg:justify-self-end">
+                        <button type="button" data-carousel-prev aria-label="{{ __('website.home.previous_slide') }}" class="grid size-11 cursor-pointer place-items-center rounded-full border border-site-border hover:bg-site-red/10 focus-visible:outline-2 focus-visible:outline-site-red">
+                            <span aria-hidden="true" class="site-hero-chevron ltr:rotate-180"></span>
+                        </button>
+                        <button type="button" data-carousel-next aria-label="{{ __('website.home.next_slide') }}" class="grid size-11 cursor-pointer place-items-center rounded-full border border-site-border hover:bg-site-red/10 focus-visible:outline-2 focus-visible:outline-site-red">
+                            <span aria-hidden="true" class="site-hero-chevron rtl:rotate-180"></span>
+                        </button>
                     </div>
                 </div>
-            @endforeach
-        </div>
+            @endif
+        </section>
     </div>
 
-    @if ($hasCarousel)
-        <div class="mt-5 flex w-full flex-wrap items-center justify-between gap-4 lg:grid lg:grid-cols-2 lg:gap-x-16 xl:gap-x-28">
-            <div
-                class="flex flex-wrap items-center gap-1"
-                data-carousel-pagination
-                data-slide-label="{{ __('website.home.go_to_slide') }}"
-                aria-label="{{ __('website.home.select_slide') }}"
-                role="group"
-            ></div>
-
-            <div class="flex justify-center gap-2.5 lg:w-full lg:max-w-[455px] lg:justify-self-end">
-                <button type="button" data-carousel-prev aria-label="{{ __('website.home.previous_slide') }}" class="grid size-11 cursor-pointer place-items-center rounded-full border border-site-border hover:bg-site-red/10 focus-visible:outline-2 focus-visible:outline-site-red">
-                    <span aria-hidden="true" class="site-hero-chevron ltr:rotate-180"></span>
-                </button>
-                <button type="button" data-carousel-next aria-label="{{ __('website.home.next_slide') }}" class="grid size-11 cursor-pointer place-items-center rounded-full border border-site-border hover:bg-site-red/10 focus-visible:outline-2 focus-visible:outline-site-red">
-                    <span aria-hidden="true" class="site-hero-chevron rtl:rotate-180"></span>
-                </button>
-            </div>
-        </div>
+    @if ($quickLinks !== [])
+        <x-site.quick-links :links="$quickLinks" />
     @endif
-</section>
+</div>

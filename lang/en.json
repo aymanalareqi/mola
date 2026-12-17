@@ -36,5 +36,13 @@
     "Button URL": "Button URL",
     "Image": "Image",
     "Sort order": "Sort order",
-    "Active": "Active"
+    "Active": "Active",
+    "Quick link": "Quick link",
+    "Quick links": "Quick links",
+    "Quick link content": "Quick link content",
+    "Quick link settings": "Quick link settings",
+    "Description": "Description",
+    "Icon": "Icon",
+    "Destination URL": "Destination URL",
+    "Upload a valid SVG image.": "Upload a valid SVG image."
 }

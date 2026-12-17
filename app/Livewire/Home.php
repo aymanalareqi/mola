@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\HomeQuickLink;
 use App\Models\HomeSlide;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
@@ -22,15 +23,28 @@ class Home extends Component
                 'title' => $slide->title,
                 'summary' => $slide->summary,
                 'imageUrl' => Storage::url($slide->image_path),
-                'actionUrl' => $this->safeActionUrl($slide->action_url),
+                'actionUrl' => $this->safeUrl($slide->action_url),
                 'actionLabel' => $slide->action_label,
             ])
             ->all();
 
-        return view('livewire.home', ['slides' => $slides]);
+        $quickLinks = HomeQuickLink::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (HomeQuickLink $link): array => [
+                'title' => $link->title,
+                'description' => $link->description,
+                'iconUrl' => Storage::url($link->icon_path),
+                'url' => $this->safeUrl($link->target_url),
+            ])
+            ->all();
+
+        return view('livewire.home', ['slides' => $slides, 'quickLinks' => $quickLinks]);
     }
 
-    private function safeActionUrl(?string $url): ?string
+    private function safeUrl(?string $url): ?string
     {
         if ($url === null) {
             return null;

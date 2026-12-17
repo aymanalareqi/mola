@@ -18,11 +18,7 @@
             {{ __('website.navigation.skip_to_content') }}
         </a>
 
-        <div class="relative isolate flex flex-1 flex-col bg-white">
-            @if (request()->routeIs('home'))
-                <div class="site-intro-background" aria-hidden="true"></div>
-            @endif
-
+        <div class="relative isolate flex flex-1 flex-col bg-white [--site-header-height:92px] min-[1320px]:[--site-header-height:108px]">
             <x-site.header />
 
             <main id="main-content" class="relative z-0 flex flex-1 flex-col" tabindex="-1">

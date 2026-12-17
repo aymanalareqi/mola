@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Resources\Admins\AdminResource;
+use App\Filament\Resources\HomeQuickLinks\HomeQuickLinkResource;
 use App\Filament\Resources\HomeSlides\HomeSlideResource;
 use App\Filament\Resources\Roles\RoleResource;
 use App\Models\Admin;
@@ -23,6 +24,7 @@ return [
         'manage' => [
             RoleResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             HomeSlideResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            HomeQuickLinkResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
         ],
         'exclude' => [AdminResource::class],
     ],
