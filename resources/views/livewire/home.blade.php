@@ -19,9 +19,11 @@
         </div>
 
         @if ($imageUrl)
-            <div class="mx-auto w-full max-w-[26.5rem] lg:mx-0 lg:justify-self-end">
+            <div class="mx-auto w-full max-w-[455px] lg:mx-0 lg:justify-self-end">
                 <div class="site-hero-photo relative isolate mb-3" wire:key="hero-photo-{{ $slide?->id }}">
-                    <img src="{{ $imageUrl }}" alt="" fetchpriority="high" width="1116" height="1410" class="aspect-[1116/1410] w-full object-cover">
+                    <div class="site-hero-photo-crop">
+                        <img src="{{ $imageUrl }}" alt="" fetchpriority="high" width="1116" height="1410">
+                    </div>
                 </div>
             </div>
         @endif
@@ -37,7 +39,7 @@
                 @endfor
             </div>
 
-            <div class="flex justify-center gap-2.5 lg:w-full lg:max-w-[26.5rem] lg:justify-self-end">
+            <div class="flex justify-center gap-2.5 lg:w-full lg:max-w-[455px] lg:justify-self-end">
                 <button type="button" wire:click="moveSlide(-1)" aria-label="{{ __('website.home.previous_slide') }}" class="grid size-11 cursor-pointer place-items-center rounded-full border border-site-border hover:bg-site-red/10 focus-visible:outline-2 focus-visible:outline-site-red">
                     <span aria-hidden="true" class="site-hero-chevron ltr:rotate-180"></span>
                 </button>

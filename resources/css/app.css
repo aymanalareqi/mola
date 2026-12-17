@@ -65,23 +65,46 @@
     isolation: isolate;
 }
 
-.site-hero-photo img,
-.site-hero-photo::before {
-    border-radius: 14% 12% 11% 12%;
-    clip-path: polygon(0 0, 92% 12%, 100% 100%, 0 100%);
-    clip-path: shape(from 0 9%, curve to 14% 1% with 0 1% / 6% 0%, line to 83% 10%, curve to 93% 20% with 91% 11% / 92% 13%, line to 100% 89%, curve to 88% 100% with 100% 97% / 95% 100%, hline to 12%, curve to 0 90% with 4% 100% / 0 97%, close);
+/* Figma 846:8976 uses a 455 × 569 frame and offsets the two matching outlines by 23px. */
+.site-hero-photo {
+    aspect-ratio: 455 / 569;
 }
 
-.site-hero-photo img {
-    transform: rotate(-2deg) scale(0.98);
-}
-
-.site-hero-photo::before {
+.site-hero-photo::before,
+.site-hero-photo-crop {
     position: absolute;
+    width: 93.034%;
+    height: 92.954%;
+    mask: url('../images/homepage-slide-outline.svg') center / contain no-repeat;
+}
+
+.site-hero-photo::before {
     z-index: -1;
-    inset: 5% 5% -3% -3%;
+    bottom: 0;
+    left: 0;
     background-color: var(--color-site-red);
     content: '';
+}
+
+.site-hero-photo-crop {
+    bottom: 4.042%;
+    left: 5.055%;
+}
+
+/* The image fills the 432 × 546 layer before the outline trims its top and right edges. */
+.site-hero-photo-crop img {
+    position: absolute;
+    top: -3.232%;
+    left: 0;
+    width: 102.054%;
+    max-width: none;
+    height: 103.232%;
+    object-fit: cover;
+}
+
+.site-hero-photo:dir(ltr),
+.site-hero-photo:dir(ltr) img {
+    transform: scaleX(-1);
 }
 
 .site-hero-chevron {
