@@ -24,5 +24,17 @@
     "New Password": "New Password",
     "Confirm New Password": "Confirm New Password",
     "Password updated successfully": "Password updated successfully",
-    "Password changed successfully": "Password changed successfully"
+    "Password changed successfully": "Password changed successfully",
+    "Home slide": "Home slide",
+    "Home slides": "Home slides",
+    "Content Management": "Content Management",
+    "Slide content": "Slide content",
+    "Slide settings": "Slide settings",
+    "Title": "Title",
+    "Summary": "Summary",
+    "Button label": "Button label",
+    "Button URL": "Button URL",
+    "Image": "Image",
+    "Sort order": "Sort order",
+    "Active": "Active"
 }

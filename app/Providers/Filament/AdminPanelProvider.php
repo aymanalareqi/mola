@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Alareqi\FilamentTranslatableFields\FilamentTranslatableFieldsPlugin;
 use App\Enums\AdminNavigationGroup;
 use App\Filament\Actions\UpdateProfilePassword;
 use App\Filament\Pages\Auth\EditProfile;
@@ -65,6 +66,10 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 AccountWidget::class,
             ])
+            ->plugin(FilamentTranslatableFieldsPlugin::make()->supportedLocales([
+                'ar' => 'العربية',
+                'en' => 'English',
+            ]))
             ->plugin(FilamentShieldPlugin::make()
                 ->navigationGroup(AdminNavigationGroup::UsersRoles)
                 ->localizePermissionLabels())
