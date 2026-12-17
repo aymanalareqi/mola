@@ -44,5 +44,15 @@
     "Description": "Description",
     "Icon": "Icon",
     "Destination URL": "Destination URL",
-    "Upload a valid SVG image.": "Upload a valid SVG image."
+    "Upload a valid SVG image.": "Upload a valid SVG image.",
+    "News article": "News article",
+    "News": "News",
+    "News content": "News content",
+    "Slug": "Slug",
+    "Article body": "Article body",
+    "Publication": "Publication",
+    "Status": "Status",
+    "Draft": "Draft",
+    "Published": "Published",
+    "Publication date": "Publication date"
 }

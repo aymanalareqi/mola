@@ -81,4 +81,8 @@
     @if ($quickLinks !== [])
         <x-site.quick-links :links="$quickLinks" />
     @endif
+
+    @if ($news->isNotEmpty())
+        <x-site.home-news :news="$news" />
+    @endif
 </div>

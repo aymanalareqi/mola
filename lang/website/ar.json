@@ -28,5 +28,15 @@
     "website.home.intro_summary": "منصة رسمية للتشريعات والخدمات القانونية والجريدة الرسمية، تعزز الوصول إلى المعرفة القانونية ومصادرها المعتمدة.",
     "website.footer.description": "وزارة الشؤون القانونية إحدى وزارات حكومة الجمهورية اليمنية، وهي الجهة المختصة بالشأن القانوني والتشريعي للدولة.",
     "website.footer.copyright": "© وزارة الشؤون القانونية — الجمهورية اليمنية",
-    "website.home.quick_links": "الوصول السريع"
+    "website.home.quick_links": "الوصول السريع",
+    "website.news.ministry_news": "أخبار الوزارة",
+    "website.news.title": "الأخبار",
+    "website.news.intro": "أحدث أخبار الوزارة",
+    "website.news.view_all": "عرض الكل",
+    "website.news.related": "المزيد من الأخبار",
+    "website.news.search": "ابحث في الأخبار",
+    "website.news.search_button": "بحث",
+    "website.news.empty": "لا توجد أخبار لعرضها.",
+    "website.news.share": "مشاركة عبر",
+    "website.news.share_on": "مشاركة عبر :platform"
 }

@@ -1,0 +1,21 @@
+@props(['article'])
+
+@php
+    $url = rawurlencode($article->publicUrl());
+    $channels = [
+        'facebook' => ['Facebook', "https://www.facebook.com/sharer/sharer.php?u={$url}"],
+        'telegram' => ['Telegram', "https://t.me/share/url?url={$url}"],
+        'linkedin' => ['LinkedIn', "https://www.linkedin.com/sharing/share-offsite/?url={$url}"],
+        'whatsapp' => ['WhatsApp', "https://wa.me/?text={$url}"],
+        'x' => ['X', "https://twitter.com/intent/tweet?url={$url}"],
+    ];
+@endphp
+
+<div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+    <span class="text-sm font-medium text-site-night">{{ __('website.news.share') }}</span>
+    @foreach ($channels as $icon => [$platform, $link])
+        <a href="{{ $link }}" target="_blank" rel="noopener noreferrer" aria-label="{{ __('website.news.share_on', ['platform' => $platform]) }}" class="grid size-9 place-items-center rounded-[10px] bg-[#ede2cd] hover:bg-site-gold/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
+            <img src="{{ asset('images/mola/site/news/'.$icon.'.svg') }}" alt="">
+        </a>
+    @endforeach
+</div>

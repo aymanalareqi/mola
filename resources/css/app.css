@@ -137,3 +137,27 @@
         margin-inline: 0.5rem;
     }
 }
+
+.site-news-heading {
+    background: linear-gradient(to right, var(--color-site-gold), #fcf0db 50%, white);
+
+    &:dir(ltr) {
+        background: linear-gradient(to left, var(--color-site-gold), #fcf0db 50%, white);
+    }
+}
+
+.site-news-heading::before {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: min(50%, 40rem);
+    background: url('../images/site-pattern.svg') center / cover no-repeat;
+    mask-image: linear-gradient(to right, black, transparent);
+    opacity: 0.28;
+    content: '';
+}
+
+.site-news-heading:dir(ltr)::before {
+    mask-image: linear-gradient(to left, black, transparent);
+}

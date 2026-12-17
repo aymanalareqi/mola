@@ -5,7 +5,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ __('website.brand.name') }}</title>
+        <title>{{ isset($title) ? $title.' | '.__('website.brand.name') : __('website.brand.name') }}</title>
         <link rel="icon" type="image/svg+xml" href="{{ asset('images/mola/emblem.svg') }}">
         @foreach (LaravelLocalization::getSupportedLanguagesKeys() as $locale)
             <link rel="alternate" hreflang="{{ $locale }}" href="{{ LaravelLocalization::getLocalizedURL($locale === 'ar' ? false : $locale, request()->url(), [], true) }}">

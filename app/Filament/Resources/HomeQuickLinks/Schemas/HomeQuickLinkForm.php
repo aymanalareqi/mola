@@ -43,7 +43,8 @@ class HomeQuickLinkForm
                         ->saveUploadedFileUsing(static function (FileUpload $component, TemporaryUploadedFile $file): string {
                             $sanitizer = new Sanitizer;
                             $sanitizer->removeRemoteReferences(true);
-                            $svg = $sanitizer->sanitize($file->get());
+                            $contents = $file->get();
+                            $svg = is_string($contents) ? $sanitizer->sanitize($contents) : false;
 
                             if ($svg === false || $svg === '') {
                                 throw ValidationException::withMessages([

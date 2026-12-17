@@ -28,5 +28,15 @@
     "website.home.intro_summary": "An official platform for legislation, legal services, and the Official Gazette, improving access to legal information and its authoritative sources.",
     "website.footer.description": "The Ministry of Legal Affairs is responsible for the legal and legislative affairs of the Republic of Yemen.",
     "website.footer.copyright": "© Ministry of Legal Affairs — Republic of Yemen",
-    "website.home.quick_links": "Quick access"
+    "website.home.quick_links": "Quick access",
+    "website.news.ministry_news": "Ministry news",
+    "website.news.title": "News",
+    "website.news.intro": "The latest news from the ministry",
+    "website.news.view_all": "View all",
+    "website.news.related": "More news",
+    "website.news.search": "Search news",
+    "website.news.search_button": "Search",
+    "website.news.empty": "No news to display.",
+    "website.news.share": "Share via",
+    "website.news.share_on": "Share on :platform"
 }

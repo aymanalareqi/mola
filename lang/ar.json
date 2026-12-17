@@ -44,5 +44,15 @@
     "Description": "الوصف",
     "Icon": "الأيقونة",
     "Destination URL": "رابط الوجهة",
-    "Upload a valid SVG image.": "ارفع صورة SVG صالحة."
+    "Upload a valid SVG image.": "ارفع صورة SVG صالحة.",
+    "News article": "خبر",
+    "News": "الأخبار",
+    "News content": "محتوى الخبر",
+    "Slug": "الاسم المستعار للرابط",
+    "Article body": "نص الخبر",
+    "Publication": "النشر",
+    "Status": "الحالة",
+    "Draft": "مسودة",
+    "Published": "منشور",
+    "Publication date": "تاريخ النشر"
 }

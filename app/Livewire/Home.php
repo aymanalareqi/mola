@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\HomeQuickLink;
 use App\Models\HomeSlide;
+use App\Models\MediaPost;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
@@ -41,7 +42,10 @@ class Home extends Component
             ])
             ->all();
 
-        return view('livewire.home', ['slides' => $slides, 'quickLinks' => $quickLinks]);
+        $news = MediaPost::query()->news()->published()->latestPublished()
+            ->limit(4)->get(['id', 'slug', 'title', 'cover_path', 'published_at']);
+
+        return view('livewire.home', ['slides' => $slides, 'quickLinks' => $quickLinks, 'news' => $news]);
     }
 
     private function safeUrl(?string $url): ?string

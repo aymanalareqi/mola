@@ -3,6 +3,9 @@
 @php
     $isArabic = app()->getLocale() === 'ar';
     $homeUrl = route('home', ['locale' => $isArabic ? null : app()->getLocale()]);
+    $newsUrl = LaravelLocalization::localizeURL(route('news.index'));
+    $onHome = request()->routeIs('home');
+    $onNews = request()->routeIs('news.*');
     $sections = [
         'website.navigation.ministry',
         'website.navigation.legislation',
@@ -24,12 +27,18 @@
         <nav aria-label="{{ __('website.navigation.main') }}" class="hidden min-[1320px]:block">
             <ul class="flex items-center gap-3.5 whitespace-nowrap text-base rtl:text-lg">
                 <li>
-                    <a href="{{ $homeUrl }}" aria-current="page" class="relative py-3 font-bold after:absolute after:start-1/2 after:top-full after:h-3 after:w-0.5 after:rounded-full after:bg-site-red focus-visible:outline-2 focus-visible:outline-site-gold">
+                    <a href="{{ $homeUrl }}" @if ($onHome) aria-current="page" @endif @class(['relative py-3 focus-visible:outline-2 focus-visible:outline-site-gold', 'font-bold after:absolute after:start-1/2 after:top-full after:h-3 after:w-0.5 after:rounded-full after:bg-site-red' => $onHome])>
                         {{ __('website.navigation.home') }}
                     </a>
                 </li>
                 @foreach ($sections as $section)
-                    <li>{{ __($section) }}</li>
+                    @if ($section === 'website.navigation.media_center')
+                        <li>
+                            <a href="{{ $newsUrl }}" @if ($onNews) aria-current="page" @endif @class(['relative py-3 focus-visible:outline-2 focus-visible:outline-site-gold', 'font-bold after:absolute after:start-1/2 after:top-full after:h-3 after:w-0.5 after:rounded-full after:bg-site-red' => $onNews])>{{ __($section) }}</a>
+                        </li>
+                    @else
+                        <li>{{ __($section) }}</li>
+                    @endif
                 @endforeach
             </ul>
         </nav>
@@ -55,9 +64,13 @@
                 </summary>
                 <nav aria-label="{{ __('website.navigation.main') }}" class="absolute inset-x-4 top-full z-10 rounded-xl border border-site-border bg-white p-4 shadow-xl sm:inset-x-8">
                     <ul class="grid gap-1 sm:grid-cols-2">
-                        <li><a href="{{ $homeUrl }}" aria-current="page" class="block rounded-md bg-site-red/10 px-3 py-2 font-semibold text-site-red focus-visible:outline-2 focus-visible:outline-site-red">{{ __('website.navigation.home') }}</a></li>
+                        <li><a href="{{ $homeUrl }}" @if ($onHome) aria-current="page" @endif @class(['block rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-site-red', 'bg-site-red/10 font-semibold text-site-red' => $onHome])>{{ __('website.navigation.home') }}</a></li>
                         @foreach ($sections as $section)
-                            <li class="px-3 py-2 text-site-muted">{{ __($section) }}</li>
+                            @if ($section === 'website.navigation.media_center')
+                                <li><a href="{{ $newsUrl }}" @if ($onNews) aria-current="page" @endif @class(['block rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-site-red', 'bg-site-red/10 font-semibold text-site-red' => $onNews])>{{ __($section) }}</a></li>
+                            @else
+                                <li class="px-3 py-2 text-site-muted">{{ __($section) }}</li>
+                            @endif
                         @endforeach
                     </ul>
                 </nav>
