@@ -126,15 +126,23 @@
             @case('portrait')
                 <div @class(['grid min-w-0 items-start gap-4', 'md:grid-cols-[minmax(0,31%)_minmax(0,1fr)]' => $image])>
                     @if ($image)
-                        <figure class="relative isolate mx-auto w-full max-w-[310px] pb-3 ps-3">
-                            <img src="{{ asset('images/mola/site/ministry/portrait-backing.svg') }}" alt="" class="absolute start-0 bottom-0 -z-10 max-h-full max-w-full">
-                            <img src="{{ $image }}" alt="" loading="lazy" @class([
-                                'block aspect-[293/372] w-full rounded-[33px] object-cover',
-                                '-scale-x-100' => ($settings['image'] ?? null) === 'content-pages/ministry/minister.webp',
-                            ])>
+                        <figure class="relative mx-auto aspect-[310/387.67] w-full max-w-[310px] ltr:-scale-x-100">
+                            <img src="{{ asset('images/mola/site/ministry/portrait-backing.svg') }}" alt="" class="absolute right-0 bottom-0 w-[93.03%]">
+                            <div class="absolute top-0 left-0 w-[94.4%] mask-(--portrait-mask) mask-no-repeat [mask-size:100%_100%]"
+                                style="--portrait-mask: url('{{ asset('images/mola/site/ministry/portrait-mask.svg') }}')">
+                                <img src="{{ $image }}" alt="" loading="lazy" @class([
+                                    'block aspect-[292.624/372] w-full object-cover',
+                                    'rtl:-scale-x-100' => ($settings['image'] ?? null) === 'content-pages/ministry/minister.webp',
+                                    'ltr:-scale-x-100' => ($settings['image'] ?? null) !== 'content-pages/ministry/minister.webp',
+                                ])>
+                            </div>
                         </figure>
                     @endif
-                    <p class="min-w-0 text-lg leading-[1.8] font-medium wrap-break-word whitespace-pre-line text-site-ink md:text-xl md:rtl:text-justify">{{ $body }}</p>
+                    <div class="min-w-0 space-y-3 text-lg leading-[1.8] font-medium wrap-break-word text-site-ink md:text-xl md:rtl:text-justify">
+                        @foreach (preg_split('/(?:\R[ \t]*){2,}/u', $body, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $paragraph)
+                            <p class="whitespace-pre-line">{{ $paragraph }}</p>
+                        @endforeach
+                    </div>
                 </div>
                 @break
             @default

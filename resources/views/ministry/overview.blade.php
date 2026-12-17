@@ -1,10 +1,14 @@
 @use(App\Enums\MinistryPage)
+@use(App\Mason\Ministry\PortraitSection)
 @use(App\Mason\MinistrySection)
 @use(App\Support\PublicUrl)
 
 @php
     $blocks = $page->masonContent();
     $isMessage = $kind === MinistryPage::Message;
+    $hasMessagePortrait = $isMessage && collect($blocks)->contains(fn (array $block): bool =>
+        ($block['attrs']['id'] ?? null) === PortraitSection::getId()
+            && filled($block['attrs']['config']['image'] ?? null));
     $content = mason($blocks, MinistrySection::bricks(), ['inMessageCard' => $isMessage]);
 @endphp
 
@@ -25,9 +29,7 @@
                     <article class="grid min-w-0 gap-4 rounded-2xl border border-site-border bg-white p-5 sm:p-[34px]">
                         {!! $content->toUnsafeHtml() !!}
 
-                        <div @class(['md:ps-[calc(31%+1rem)]' => collect($blocks)->contains(fn ($block) =>
-                            ($block['attrs']['id'] ?? null) === 'ministry-portrait'
-                                && filled($block['attrs']['config']['image'] ?? null))])>
+                        <div @class(['md:ps-[calc(31%+1rem)]' => $hasMessagePortrait])>
                             <x-site.share-links :url="PublicUrl::route('ministry.message')" align-start />
                         </div>
                     </article>
