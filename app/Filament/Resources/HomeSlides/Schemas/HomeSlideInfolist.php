@@ -18,7 +18,7 @@ class HomeSlideInfolist
                 ->schema([
                     TextEntry::make('title')->label(__('Title'))->translatable(),
                     TextEntry::make('summary')->label(__('Summary'))->translatable(),
-                    ImageEntry::make('image_path')->label(__('Image'))->disk('public')->visibility('public'),
+                    ImageEntry::make('image_path')->label(__('Image'))->visibility('public'),
                     TextEntry::make('action_label')->label(__('Button label'))->translatable(),
                     TextEntry::make('action_url')->label(__('Button URL'))->placeholder('—'),
                 ]),

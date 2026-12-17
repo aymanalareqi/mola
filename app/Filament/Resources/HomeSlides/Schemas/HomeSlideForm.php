@@ -29,7 +29,6 @@ class HomeSlideForm
                         ->translatable(),
                     FileUpload::make('image_path')
                         ->label(__('Image'))
-                        ->disk('public')
                         ->directory('home-slides')
                         ->visibility('public')
                         ->image()

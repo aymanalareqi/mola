@@ -28,7 +28,7 @@ beforeEach(function (): void {
 
 it('creates and edits a bilingual home slide without replacing its existing image', function (): void {
     auth(Admin::GUARD)->user()->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
-    Storage::fake('public');
+    Storage::fake();
 
     Livewire::test(CreateHomeSlide::class)
         ->fillForm([
@@ -49,7 +49,7 @@ it('creates and edits a bilingual home slide without replacing its existing imag
         ->and($slide->getTranslation('action_label', 'ar'))->toBe('استكشف')
         ->and($slide->is_active)->toBeFalse();
     expect($imagePath)->toStartWith('home-slides/');
-    Storage::disk('public')->assertExists($imagePath);
+    Storage::assertExists($imagePath);
 
     Livewire::test(EditHomeSlide::class, ['record' => $slide->getRouteKey()])
         ->assertFormSet(['title.ar' => 'خدمات الوزارة', 'title.en' => 'Ministry services'])
