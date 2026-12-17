@@ -17,7 +17,7 @@ description: Build and maintain Mola's Filament 5 admin panel on Laravel 13 and 
 ## Panel language
 
 - Define sidebar groups as cases in [`AdminNavigationGroup`](../../app/Enums/AdminNavigationGroup.php), with localized labels from `HasLabel::getLabel()`. Assign cases directly to resources, pages, and plugins. Filament resolves their labels in the current locale and orders groups by case order.
-- Put application-owned UI copy in Laravel JSON translation files under `lang/<locale>.json`. Use the English source text as the key in `__()` and provide values for every configured panel language. Set explicit translated singular and plural resource labels when the inferred names are unsuitable. Include navigation groups, actions, notifications, filters, validation attributes, and export headers where present. Reuse Filament's built-in strings and override only the keys that need a project-specific translation.
+- Put application-owned UI copy in Laravel JSON translation files under `lang/<locale>.json`. Use the English source text as the key in `__()` and provide values for every configured panel language. When renaming a resource, review both the singular and plural labels so navigation, list headings, and create actions use consistent terminology. Include navigation groups, actions, notifications, filters, validation attributes, and export headers where present. Reuse Filament's built-in strings and override only the keys that need a project-specific translation.
 - When adding language selection, use one supported-locale list and a deterministic fallback. Validate selections against the list and persist the chosen locale in the session, or in the admin's preference when account-level persistence is required. Set the locale after the session starts and before rendering. Register the locale middleware as persistent in the panel so Livewire updates resolve strings in the same language. Use a full page refresh after switching so the document language and direction update. See [panel configuration](https://filamentphp.com/docs/5.x/panel-configuration).
 - Use Filament's direction handling and logical spacing and alignment in custom Blade and CSS. Format display dates and numbers in the active locale while preserving the underlying stored values and stable identifiers.
 
@@ -26,6 +26,12 @@ description: Build and maintain Mola's Filament 5 admin panel on Laravel 13 and 
 - Store localized content in per-attribute JSON columns with Spatie `HasTranslations`. Use `alareqi/filament-translatable-fields` for the corresponding Filament fields, following the column inventory and locale conventions in the [Figma data model](../../docs/figma-data-model.md).
 - Choose the record's editing locale independently of the panel language. Define required languages and display fallback explicitly. Preserve other translations on partial edits and never save fallback text into a missing translation implicitly.
 - If a feature searches, sorts, filters, or exports translated values, define the locale and fallback for those operations explicitly. Use a database query against the chosen representation for search, sorting, and filtering so pagination matches the displayed results.
+
+## Uploads and sample content
+
+- Laravel and Filament share `FILESYSTEM_DISK=uploads`. The disk uses `storage/app/uploads` and is exposed at `/uploads` via `php artisan storage:link`. Store disk-relative paths such as `image_path` on the owning record. Use the same disk for the form, table, infolist, and seeder. Set an explicit private disk for protected attachments.
+- For Figma sample images, use the original rectangular artwork, keep crop and rotation in the frontend, and use WebP for photographic assets. Bundle seed images locally and write seeders so reruns preserve records edited in the admin panel.
+- When the user confirms a migration has only run locally, fold requested schema revisions into the original migration and reconcile the local migration history while preserving existing data.
 
 ## Verification
 
