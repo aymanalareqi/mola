@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Admins;
 
+use App\Enums\AdminNavigationGroup;
 use App\Filament\Resources\Admins\Pages\CreateAdmin;
 use App\Filament\Resources\Admins\Pages\EditAdmin;
 use App\Filament\Resources\Admins\Pages\ListAdmins;
@@ -15,12 +16,15 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class AdminResource extends Resource
 {
     protected static ?string $model = Admin::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
+
+    protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::UsersRoles;
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -32,11 +36,6 @@ class AdminResource extends Resource
     public static function getPluralModelLabel(): string
     {
         return __('Administrators');
-    }
-
-    public static function getNavigationGroup(): string
-    {
-        return __('User & Roles Management');
     }
 
     public static function form(Schema $schema): Schema

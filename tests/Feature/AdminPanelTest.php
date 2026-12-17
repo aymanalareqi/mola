@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\AdminNavigationGroup;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Resources\Admins\AdminResource;
 use App\Filament\Resources\Admins\Pages\CreateAdmin;
 use App\Filament\Resources\Admins\Pages\EditAdmin;
 use App\Filament\Resources\Admins\Pages\ListAdmins;
@@ -9,6 +11,7 @@ use App\Filament\Resources\Admins\Pages\ViewAdmin;
 use App\Filament\Resources\Roles\Pages\CreateRole;
 use App\Filament\Resources\Roles\Pages\ListRoles;
 use App\Filament\Resources\Roles\Pages\ViewRole;
+use App\Filament\Resources\Roles\RoleResource;
 use App\Models\Admin;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
@@ -16,6 +19,7 @@ use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Livewire\Topbar;
+use Filament\Navigation\NavigationManager;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -87,14 +91,21 @@ it('authenticates the promoted admin and reserves account and role management fo
     $this->artisan('shield:super-admin', ['--panel' => 'admin', '--user' => $admin->getKey()])
         ->assertSuccessful();
     $this->actingAs($admin->refresh(), 'admin');
-    $this->get('/admin/admins')->assertOk();
+    expect(AdminResource::getNavigationGroup())->toBe(AdminNavigationGroup::UsersRoles)
+        ->and(RoleResource::getNavigationGroup())->toBe(AdminNavigationGroup::UsersRoles);
+
+    app()->setLocale('ar');
+    app()->forgetInstance(NavigationManager::class);
+    $this->get('/admin/admins')->assertOk()->assertSee('إدارة المستخدمين والأدوار');
     $this->get("/admin/admins/{$admin->getRouteKey()}")
         ->assertOk()
         ->assertSee(__('Admin Information'))
         ->assertSee($admin->email)
         ->assertSee(__('Authenticator app enabled'))
         ->assertDontSee($admin->password);
-    $this->get('/admin/shield/roles')->assertOk();
+    app()->setLocale('en');
+    app()->forgetInstance(NavigationManager::class);
+    $this->get('/admin/shield/roles')->assertOk()->assertSee('User & Roles Management');
     $superRole = Role::findByName(Admin::SUPER_ADMIN_ROLE, Admin::GUARD);
     $this->get("/admin/shield/roles/{$superRole->id}/edit")->assertForbidden();
 });

@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Enums\AdminNavigationGroup;
 use App\Filament\Actions\UpdateProfilePassword;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\Login;
@@ -65,7 +66,7 @@ class AdminPanelProvider extends PanelProvider
                 AccountWidget::class,
             ])
             ->plugin(FilamentShieldPlugin::make()
-                ->navigationGroup(fn (): string => __('User & Roles Management'))
+                ->navigationGroup(AdminNavigationGroup::UsersRoles)
                 ->localizePermissionLabels())
             ->middleware([
                 DisableBladeIconComponents::class,
