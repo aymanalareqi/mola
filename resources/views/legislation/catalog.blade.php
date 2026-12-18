@@ -7,7 +7,8 @@
     $indexUrl = PublicUrl::route($routePrefix.'.index');
     $isAgreement = $catalog === LegalCatalog::Agreements;
     $yearLabel = __($isAgreement ? 'website.agreements.year' : 'website.laws.year');
-    $fieldClass = 'h-12 w-full min-w-0 rounded-lg border border-site-border bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-site-red';
+    $fieldClass = 'w-full min-w-0 border border-site-border bg-white focus-visible:outline-2 focus-visible:outline-site-red';
+    $fieldClass .= $isAgreement ? ' h-[50px] rounded-[9px] px-4 text-base' : ' h-12 rounded-lg px-3 text-sm';
 @endphp
 
 <x-site.layout :title="$catalogLabel">
@@ -21,13 +22,21 @@
             @include('legislation.navigation')
 
             <div class="grid min-w-0 gap-4">
-                <section class="rounded-2xl border border-site-border bg-white p-5 sm:p-8" aria-labelledby="catalog-heading">
-                    <h2 id="catalog-heading" class="flex items-center gap-3 border-b border-site-border pb-5 text-2xl font-semibold text-site-night">
+                <section @class(['rounded-2xl border border-site-border bg-white p-5', 'sm:p-[34px]' => $isAgreement, 'sm:p-8' => ! $isAgreement]) aria-labelledby="catalog-heading">
+                    <h2 id="catalog-heading" @class([
+                        'flex items-center gap-3 border-b border-site-border text-2xl font-semibold text-site-night',
+                        'pb-6' => $isAgreement,
+                        'pb-5' => ! $isAgreement,
+                    ])>
                         <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
                         {{ $catalogLabel }}
                     </h2>
 
-                    <form action="{{ $indexUrl }}" method="get" role="search" class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_7rem]">
+                    <form action="{{ $indexUrl }}" method="get" role="search" @class([
+                        'mt-4 grid gap-3 sm:grid-cols-2',
+                        'xl:gap-4 xl:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,10rem))_7rem]' => $isAgreement,
+                        'xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_7rem]' => ! $isAgreement,
+                    ])>
                         @if ($isAgreement && $category !== null)
                             <input type="hidden" name="category" value="{{ $category }}">
                         @endif
@@ -66,7 +75,11 @@
                             </select>
                             <img src="{{ asset('images/mola/site/gazette/chevron.svg') }}" alt="" class="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2">
                         </label>
-                        <button type="submit" class="h-12 rounded-lg bg-site-red px-8 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
+                        <button type="submit" @class([
+                            'bg-site-red px-5 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red',
+                            'h-[50px] rounded-[10px]' => $isAgreement,
+                            'h-12 rounded-lg' => ! $isAgreement,
+                        ])>
                             {{ __('website.news.search_button') }}
                         </button>
                     </form>
@@ -77,18 +90,38 @@
                     @endif
                 </section>
 
-                <div class="grid grid-cols-1 gap-4 rounded-2xl border border-site-border bg-white p-5 sm:grid-cols-2 sm:p-6 xl:grid-cols-3">
+                <div @class([
+                    'grid grid-cols-1 gap-x-4 border border-site-border bg-white p-5 sm:grid-cols-2 sm:p-6 xl:grid-cols-3',
+                    'gap-y-6 rounded-[14px]' => $isAgreement,
+                    'gap-y-4 rounded-2xl' => ! $isAgreement,
+                ])>
                     @forelse ($documents as $document)
-                        <article class="flex min-w-0 flex-col rounded-2xl border border-site-border bg-white px-4 py-5">
-                            <div class="flex grow flex-col px-2">
-                                <p class="text-sm text-site-red">{{ $document->{$typeRelationship}?->name }}</p>
-                                <h3 class="mt-4 text-lg leading-relaxed font-semibold wrap-break-word text-site-night">{{ $document->title }}</h3>
+                        <article @class([
+                            'relative flex min-w-0 flex-col rounded-2xl border border-site-border bg-white px-4',
+                            'py-6 xl:min-h-[262px]' => $isAgreement,
+                            'py-5' => ! $isAgreement,
+                        ])>
+                            <div @class(['flex grow flex-col', 'px-2' => ! $isAgreement])>
+                                <p @class(['text-sm leading-[22px] text-site-red', 'font-medium' => $isAgreement])>{{ $document->{$typeRelationship}?->name }}</p>
+                                <h3 @class([
+                                    'mt-4 font-semibold wrap-break-word text-site-night',
+                                    'text-[22px] leading-[34px]' => $isAgreement,
+                                    'text-lg leading-relaxed' => ! $isAgreement,
+                                ])>{{ $document->title }}</h3>
                                 @if ($document->summary)
-                                    <p class="mt-2 mb-4 line-clamp-3 text-sm leading-relaxed wrap-break-word text-site-muted">{{ $document->summary }}</p>
+                                    <p @class([
+                                        'mb-4 line-clamp-3 wrap-break-word text-site-muted',
+                                        'mt-2.5 text-base leading-normal' => $isAgreement,
+                                        'mt-2 text-sm leading-relaxed' => ! $isAgreement,
+                                    ])>{{ $document->summary }}</p>
                                 @endif
                             </div>
 
-                            <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 px-2 pb-3 text-sm text-site-muted">
+                            <div @class([
+                                'mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm leading-[22px] text-site-muted',
+                                'pb-2.5' => $isAgreement,
+                                'px-2 pb-3' => ! $isAgreement,
+                            ])>
                                 @if ($document->document_number)
                                     <span>{{ __('website.laws.number_value', ['number' => $document->document_number]) }}</span>
                                     <span aria-hidden="true">•</span>
@@ -102,7 +135,11 @@
 
                             <a href="{{ PublicUrl::route($routePrefix.'.show', ['slug' => $document->slug]) }}"
                                 aria-label="{{ __('website.laws.details_for', ['title' => $document->title]) }}"
-                                class="flex min-h-12 items-center justify-center gap-3 border-t border-site-border text-sm font-semibold text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-site-red">
+                                @class([
+                                    'flex items-center justify-center border-t border-site-border text-sm font-semibold text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-site-red',
+                                    'gap-2.5 pt-2.5 leading-6 after:absolute after:inset-0' => $isAgreement,
+                                    'min-h-12 gap-3' => ! $isAgreement,
+                                ])>
                                 {{ __('website.laws.details') }}
                                 <img src="{{ asset('images/mola/site/legislation/arrow.svg') }}" alt="" class="ltr:rotate-180">
                             </a>
@@ -112,7 +149,11 @@
                     @endforelse
                 </div>
 
-                {{ $documents->links() }}
+                @if ($isAgreement)
+                    {{ $documents->onEachSide(1)->links('legislation.agreements-pagination') }}
+                @else
+                    {{ $documents->links() }}
+                @endif
             </div>
         </div>
     </div>

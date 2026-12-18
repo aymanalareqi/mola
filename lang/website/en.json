@@ -111,5 +111,11 @@
     "website.agreements.empty": "No matching agreements.",
     "website.agreements.ratification_pending": "Pending ratification",
     "website.agreements.ratification_ratified": "Ratified",
-    "website.agreements.ratification_not_ratified": "Not ratified"
+    "website.agreements.ratification_not_ratified": "Not ratified",
+    "website.agreements.pagination": "Agreement pages",
+    "website.agreements.previous_page": "Previous page",
+    "website.agreements.next_page": "Next page",
+    "website.agreements.page_number": "Page :number",
+    "website.agreements.toggle_categories": "Show or hide agreement categories",
+    "website.agreements.share": "Share via:"
 }

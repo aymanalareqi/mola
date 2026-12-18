@@ -111,5 +111,11 @@
     "website.agreements.empty": "لا توجد اتفاقيات مطابقة.",
     "website.agreements.ratification_pending": "بانتظار التصديق",
     "website.agreements.ratification_ratified": "مصدّق عليها",
-    "website.agreements.ratification_not_ratified": "غير مصدّق عليها"
+    "website.agreements.ratification_not_ratified": "غير مصدّق عليها",
+    "website.agreements.pagination": "صفحات الاتفاقيات",
+    "website.agreements.previous_page": "الصفحة السابقة",
+    "website.agreements.next_page": "الصفحة التالية",
+    "website.agreements.page_number": "الصفحة :number",
+    "website.agreements.toggle_categories": "عرض تصنيفات الاتفاقيات أو إخفاؤها",
+    "website.agreements.share": "مشاركة عبر:"
 }

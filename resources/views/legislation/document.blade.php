@@ -49,8 +49,16 @@
             {{ $document->title }}
         </x-site.page-heading>
 
-        <section class="rounded-2xl border border-site-border bg-white p-5 sm:p-8 print:border-0 print:p-0" aria-labelledby="law-information">
-            <h2 id="law-information" class="flex items-center gap-3 border-b border-site-border pb-6 text-xl font-semibold text-site-night">
+        <section @class([
+            'rounded-2xl border border-site-border bg-white p-5 print:border-0 print:p-0',
+            'sm:p-[34px]' => $isAgreement,
+            'sm:p-8' => ! $isAgreement,
+        ]) aria-labelledby="law-information">
+            <h2 id="law-information" @class([
+                'flex items-center gap-3 border-b border-site-border pb-6 font-semibold text-site-night',
+                'text-2xl' => $isAgreement,
+                'text-xl' => ! $isAgreement,
+            ])>
                 <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
                 {{ __($catalog === LegalCatalog::Laws ? 'website.laws.information' : 'website.regulations.information') }}
             </h2>
@@ -58,25 +66,33 @@
             <div class="mt-5 flex flex-wrap items-center justify-between gap-6">
                 <dl @class([
                     'grid min-w-0 grid-cols-2 gap-x-8 gap-y-4',
-                    'w-full wrap-break-word sm:grid-cols-3 lg:w-auto lg:flex-1 xl:grid-cols-6' => $isAgreement,
+                    'w-full wrap-break-word sm:grid-cols-3 lg:w-auto lg:flex-1 xl:flex xl:flex-wrap xl:gap-x-11' => $isAgreement,
                     'sm:grid-cols-4 lg:gap-x-20' => ! $isAgreement,
                 ])>
                     @foreach ($details as $label => $value)
-                        <div>
-                            <dt class="text-sm text-site-muted">{{ __($label) }}</dt>
-                            <dd class="mt-2 font-semibold text-site-night">{{ $value }}</dd>
+                        <div @class(['min-w-0', 'xl:max-w-[32ch]' => $isAgreement])>
+                            <dt @class(['text-site-muted', 'text-base font-medium' => $isAgreement, 'text-sm' => ! $isAgreement])>{{ __($label) }}</dt>
+                            <dd @class(['font-semibold text-site-night', 'mt-2.5 text-lg' => $isAgreement, 'mt-2' => ! $isAgreement])>{{ $value }}</dd>
                         </div>
                     @endforeach
                 </dl>
 
-                <div x-data class="flex shrink-0 flex-wrap gap-2.5 print:hidden">
+                <div x-data class="flex max-w-full shrink-0 flex-wrap gap-2.5 print:hidden">
                     <button type="button" x-on:click="window.print()"
-                        class="min-h-12 rounded-lg border border-site-night px-6 text-sm font-semibold text-site-night hover:bg-site-paper focus-visible:outline-2 focus-visible:outline-site-red">
+                        @class([
+                            'min-h-12 border border-site-night px-5 font-semibold text-site-night hover:bg-site-paper focus-visible:outline-2 focus-visible:outline-site-red',
+                            'min-w-28 rounded-[10px] text-base' => $isAgreement,
+                            'rounded-lg text-sm' => ! $isAgreement,
+                        ])>
                         {{ __('website.legislation.print') }}
                     </button>
                     @if ($hasPdf)
                         <a href="{{ PublicUrl::route($routePrefix.'.pdf', ['slug' => $document->slug]) }}"
-                            class="inline-flex min-h-12 items-center rounded-lg border border-site-red px-5 text-sm font-semibold text-site-red hover:bg-site-red/5 focus-visible:outline-2 focus-visible:outline-site-red">
+                            @class([
+                                'inline-flex min-h-12 items-center justify-center border border-site-red px-5 font-semibold text-site-red hover:bg-site-red/5 focus-visible:outline-2 focus-visible:outline-site-red',
+                                'min-w-28 rounded-[10px] text-base' => $isAgreement,
+                                'rounded-lg text-sm' => ! $isAgreement,
+                            ])>
                             {{ __('website.legislation.pdf') }}
                         </a>
                     @endif
@@ -84,13 +100,21 @@
             </div>
         </section>
 
-        <article class="rounded-2xl border border-site-border bg-white p-5 sm:p-6 print:border-0 print:p-0" aria-labelledby="law-content">
-            <h2 id="law-content" class="flex items-center gap-3 border-b border-site-border pb-6 text-xl font-semibold text-site-night">
+        <article @class([
+            'border border-site-border bg-white p-5 sm:p-6 print:border-0 print:p-0',
+            'rounded-[14px]' => $isAgreement,
+            'rounded-2xl' => ! $isAgreement,
+        ]) aria-labelledby="law-content">
+            <h2 id="law-content" @class([
+                'flex items-center gap-3 border-b border-site-border pb-6 font-semibold text-site-night',
+                'text-2xl' => $isAgreement,
+                'text-xl' => ! $isAgreement,
+            ])>
                 <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
                 {{ __($catalog === LegalCatalog::Laws ? 'website.laws.content' : 'website.regulations.content') }}
             </h2>
 
-            @if (($isRegulation || $isAgreement) && $document->summary)
+            @if (($isRegulation || ($isAgreement && $document->sections->isEmpty())) && $document->summary)
                 <p class="mt-5 leading-relaxed wrap-break-word whitespace-pre-line">{{ $document->summary }}</p>
             @endif
 
@@ -111,11 +135,19 @@
 
             @forelse ($document->sections as $section)
                 <section class="mt-6 wrap-break-word">
-                    <h3 class="text-xl font-semibold text-site-red print:break-after-avoid">{{ $section->title }}</h3>
-                    <div class="mt-2 divide-y divide-site-border/60">
+                    <h3 @class([
+                        'font-semibold text-site-red print:break-after-avoid',
+                        'text-[22px]' => $isAgreement,
+                        'text-xl' => ! $isAgreement,
+                    ])>{{ $section->title }}</h3>
+                    <div @class(['divide-y', 'mt-8 divide-[#f2f1ee]' => $isAgreement, 'mt-2 divide-site-border/60' => ! $isAgreement])>
                         @forelse ($section->articles as $article)
-                            <section id="article-{{ $article->id }}" class="scroll-mt-4 py-5 print:break-inside-avoid">
-                                <h4 class="font-semibold text-site-night">
+                            <section id="article-{{ $article->id }}" @class([
+                                'scroll-mt-4 print:break-inside-avoid',
+                                'py-6 first:pt-0 last:pb-0' => $isAgreement,
+                                'py-5' => ! $isAgreement,
+                            ])>
+                                <h4 @class(['font-semibold text-site-night', 'text-xl' => $isAgreement])>
                                     @if ($isAgreement && $article->title)
                                         {{ $article->title }}
                                     @else
@@ -125,7 +157,11 @@
                                         @endif
                                     @endif
                                 </h4>
-                                <p class="mt-2 leading-relaxed whitespace-pre-line">{{ $article->body }}</p>
+                                <p @class([
+                                    'whitespace-pre-line',
+                                    'mt-2.5 text-lg leading-normal' => $isAgreement,
+                                    'mt-2 leading-relaxed' => ! $isAgreement,
+                                ])>{{ $article->body }}</p>
                             </section>
                         @empty
                             <p class="py-5 text-site-muted">{{ __('website.legislation.empty') }}</p>
@@ -139,7 +175,8 @@
             @endforelse
 
             <div class="print:hidden">
-                <x-site.share-links :url="PublicUrl::route($routePrefix.'.show', ['slug' => $document->slug])" />
+                <x-site.share-links :url="PublicUrl::route($routePrefix.'.show', ['slug' => $document->slug])"
+                    :label="$isAgreement ? __('website.agreements.share') : null" />
             </div>
         </article>
     </div>
