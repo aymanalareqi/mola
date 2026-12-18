@@ -36,6 +36,11 @@ class LawResource extends Resource
 
     protected static LegalCatalog $catalog = LegalCatalog::Laws;
 
+    public static function getCatalog(): LegalCatalog
+    {
+        return static::$catalog;
+    }
+
     public static function getModelLabel(): string
     {
         return __('Law');

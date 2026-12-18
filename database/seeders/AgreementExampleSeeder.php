@@ -2,10 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Enums\LegalCatalog;
 use App\Enums\RatificationStatus;
-use App\Models\AgreementCategory;
-use App\Models\AgreementType;
 use App\Models\LegalDocument;
+use App\Models\LegislationCategory;
+use App\Models\LegislationDocumentType;
 use App\Models\Organization;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -60,14 +61,15 @@ class AgreementExampleSeeder extends Seeder
                     continue;
                 }
 
-                $category = AgreementCategory::where('name->ar', $example['category'])->firstOrFail();
-                $type = AgreementType::firstOrCreate(['name->ar' => $example['type']['ar']], ['name' => $example['type']]);
+                $category = LegislationCategory::query()->where('catalog', LegalCatalog::Agreements->value)->where('name->ar', $example['category'])->firstOrFail();
+                $type = LegislationDocumentType::firstOrCreate(['catalog' => LegalCatalog::Agreements->value, 'name->ar' => $example['type']['ar']], ['name' => $example['type']]);
                 unset($example['category'], $example['type']);
 
                 $agreement = LegalDocument::create([
                     ...$example,
-                    'agreement_category_id' => $category->id,
-                    'agreement_type_id' => $type->id,
+                    'catalog' => LegalCatalog::Agreements,
+                    'category_id' => $category->id,
+                    'document_type_id' => $type->id,
                     'issuing_organization_id' => $council->id,
                     'is_active' => true,
                 ]);

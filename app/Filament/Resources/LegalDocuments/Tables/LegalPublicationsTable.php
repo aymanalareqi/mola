@@ -3,10 +3,10 @@
 namespace App\Filament\Resources\LegalDocuments\Tables;
 
 use App\Enums\LegalCatalog;
-use App\Models\LawCategory;
 use App\Models\LegalDocument;
+use App\Models\LegislationCategory;
+use App\Models\LegislationDocumentType;
 use App\Models\Organization;
-use App\Models\RegulationType;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
@@ -14,6 +14,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class LegalPublicationsTable
 {
@@ -34,8 +35,8 @@ class LegalPublicationsTable
             ->defaultSort('issued_year', 'desc')
             ->filters([
                 SelectFilter::make($catalog->categoryColumn())->label($categoryLabel)
-                    ->relationship($catalog->categoryRelationship(), 'name')
-                    ->getOptionLabelFromRecordUsing(fn (LawCategory|RegulationType $record): string => $record->name),
+                    ->relationship($catalog->categoryRelationship(), 'name', modifyQueryUsing: fn (Builder $query): Builder => $query->where('catalog', $catalog->value))
+                    ->getOptionLabelFromRecordUsing(fn (LegislationCategory|LegislationDocumentType $record): string => $record->name),
                 SelectFilter::make('issuing_organization_id')->label(__('Issuing authority'))
                     ->relationship('issuingOrganization', 'name')
                     ->getOptionLabelFromRecordUsing(fn (Organization $record): string => $record->name),

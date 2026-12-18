@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\LawCategory;
+use App\Enums\LegalCatalog;
 use App\Models\LegalDocument;
+use App\Models\LegislationCategory;
 use App\Models\Organization;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -51,13 +52,14 @@ class LawExampleSeeder extends Seeder
             ];
 
             foreach ($examples as $example) {
-                $category = LawCategory::firstOrCreate(['name->ar' => $example['category']['ar']], ['name' => $example['category']]);
+                $category = LegislationCategory::firstOrCreate(['catalog' => LegalCatalog::Laws->value, 'name->ar' => $example['category']['ar']], ['name' => $example['category']]);
                 $slug = $example['slug'];
                 unset($example['category'], $example['slug']);
 
                 $law = LegalDocument::firstOrCreate(['slug' => $slug], [
                     ...$example,
-                    'law_category_id' => $category->id,
+                    'catalog' => LegalCatalog::Laws,
+                    'category_id' => $category->id,
                     'is_active' => true,
                 ]);
 

@@ -26,6 +26,8 @@ class AdminResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::UsersRoles;
 
+    protected static ?int $navigationSort = 10;
+
     protected static ?string $recordTitleAttribute = 'name';
 
     public static function getModelLabel(): string

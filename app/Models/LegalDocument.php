@@ -14,9 +14,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
 #[Fillable([
-    'slug', 'title', 'summary', 'pdf_path', 'is_active', 'law_category_id', 'document_number', 'issued_year',
-    'issuing_organization_id', 'regulation_type_id', 'implemented_law_id',
-    'agreement_category_id', 'agreement_type_id', 'signed_year', 'subject', 'ratification_status',
+    'slug', 'title', 'summary', 'pdf_path', 'is_active', 'catalog', 'category_id', 'document_type_id', 'document_number', 'issued_year',
+    'issuing_organization_id', 'implemented_law_id',
+    'signed_year', 'subject', 'ratification_status',
 ])]
 class LegalDocument extends Model
 {
@@ -44,34 +44,22 @@ class LegalDocument extends Model
         return $this->belongsTo(Organization::class, 'issuing_organization_id');
     }
 
-    /** @return BelongsTo<LawCategory, $this> */
-    public function lawCategory(): BelongsTo
+    /** @return BelongsTo<LegislationCategory, $this> */
+    public function category(): BelongsTo
     {
-        return $this->belongsTo(LawCategory::class);
+        return $this->belongsTo(LegislationCategory::class);
     }
 
-    /** @return BelongsTo<RegulationType, $this> */
-    public function regulationType(): BelongsTo
+    /** @return BelongsTo<LegislationDocumentType, $this> */
+    public function documentType(): BelongsTo
     {
-        return $this->belongsTo(RegulationType::class);
+        return $this->belongsTo(LegislationDocumentType::class);
     }
 
     /** @return BelongsTo<LegalDocument, $this> */
     public function implementedLaw(): BelongsTo
     {
         return $this->belongsTo(self::class, 'implemented_law_id');
-    }
-
-    /** @return BelongsTo<AgreementCategory, $this> */
-    public function agreementCategory(): BelongsTo
-    {
-        return $this->belongsTo(AgreementCategory::class);
-    }
-
-    /** @return BelongsTo<AgreementType, $this> */
-    public function agreementType(): BelongsTo
-    {
-        return $this->belongsTo(AgreementType::class);
     }
 
     /** @return BelongsToMany<Organization, $this> */
@@ -91,20 +79,16 @@ class LegalDocument extends Model
     #[Scope]
     protected function inCatalog(Builder $query, LegalCatalog $catalog): void
     {
-        $query->where('slug', '!=', self::CONSTITUTION)
+        $query->where('catalog', $catalog->value)
+            ->where('slug', '!=', self::CONSTITUTION)
             ->whereNotNull($catalog->categoryColumn());
-
-        foreach (LegalCatalog::cases() as $otherCatalog) {
-            if ($otherCatalog !== $catalog) {
-                $query->whereNull($otherCatalog->categoryColumn());
-            }
-        }
     }
 
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
+            'catalog' => LegalCatalog::class,
             'issued_year' => 'integer',
             'signed_year' => 'integer',
             'ratification_status' => RatificationStatus::class,

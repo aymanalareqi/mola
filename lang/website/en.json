@@ -117,5 +117,9 @@
     "website.agreements.next_page": "Next page",
     "website.agreements.page_number": "Page :number",
     "website.agreements.toggle_categories": "Show or hide agreement categories",
-    "website.agreements.share": "Share via:"
+    "website.agreements.share": "Share via:",
+    "website.treaties.details": "Treaty details",
+    "website.treaties.empty": "No matching treaties.",
+    "website.treaties.pagination": "Treaty pages",
+    "website.treaties.toggle_categories": "Show or hide treaty categories"
 }

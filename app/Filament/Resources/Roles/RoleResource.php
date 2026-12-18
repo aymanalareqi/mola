@@ -22,6 +22,8 @@ use Spatie\Permission\Models\Role;
 
 class RoleResource extends ShieldRoleResource
 {
+    protected static ?int $navigationSort = 20;
+
     public static function form(Schema $schema): Schema
     {
         $schema = parent::form($schema);

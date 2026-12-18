@@ -31,7 +31,7 @@ class OrganizationPolicy
     {
         return $this->allows($admin, 'Delete:Organization')
             && ! $record->legalDocuments()->exists()
-            && ! $record->agreements()->exists();
+            && ! $record->documentsAsParty()->exists();
     }
 
     private function allows(Admin $admin, string $permission): bool

@@ -2,41 +2,60 @@
 
 namespace App\Enums;
 
-use App\Models\AgreementCategory;
-use App\Models\LawCategory;
-use App\Models\RegulationType;
+use App\Models\LegislationCategory;
+use App\Models\LegislationDocumentType;
 
 enum LegalCatalog: string
 {
     case Laws = 'laws';
     case Regulations = 'regulations';
     case Agreements = 'agreements';
+    case Treaties = 'treaties';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Laws => __('Laws in force'),
+            self::Regulations => __('Regulations'),
+            self::Agreements => __('Agreements'),
+            self::Treaties => __('Treaties'),
+        };
+    }
 
     public function categoryColumn(): string
     {
-        return match ($this) {
-            self::Laws => 'law_category_id',
-            self::Regulations => 'regulation_type_id',
-            self::Agreements => 'agreement_category_id',
-        };
+        return $this === self::Regulations ? 'document_type_id' : 'category_id';
     }
 
     public function categoryRelationship(): string
     {
-        return match ($this) {
-            self::Laws => 'lawCategory',
-            self::Regulations => 'regulationType',
-            self::Agreements => 'agreementCategory',
-        };
+        return $this === self::Regulations ? 'documentType' : 'category';
     }
 
-    /** @return class-string<AgreementCategory>|class-string<LawCategory>|class-string<RegulationType> */
+    /** @return class-string<LegislationCategory|LegislationDocumentType> */
     public function categoryModel(): string
     {
-        return match ($this) {
-            self::Laws => LawCategory::class,
-            self::Regulations => RegulationType::class,
-            self::Agreements => AgreementCategory::class,
-        };
+        return $this === self::Regulations ? LegislationDocumentType::class : LegislationCategory::class;
+    }
+
+    public function isInternationalInstrument(): bool
+    {
+        return $this === self::Agreements || $this === self::Treaties;
+    }
+
+    public function typeColumn(): string
+    {
+        return $this->isInternationalInstrument() ? 'document_type_id' : $this->categoryColumn();
+    }
+
+    public function typeRelationship(): string
+    {
+        return $this->isInternationalInstrument() ? 'documentType' : $this->categoryRelationship();
+    }
+
+    /** @return class-string<LegislationCategory|LegislationDocumentType> */
+    public function typeModel(): string
+    {
+        return $this->isInternationalInstrument() ? LegislationDocumentType::class : $this->categoryModel();
     }
 }

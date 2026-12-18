@@ -7,6 +7,8 @@ use App\Enums\AdminNavigationGroup;
 use App\Filament\Actions\UpdateProfilePassword;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Resources\LegislationCategories\LegislationCategoryResource;
+use App\Filament\Resources\LegislationDocumentTypes\LegislationDocumentTypeResource;
 use App\Models\Admin;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -23,8 +25,10 @@ use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -59,6 +63,17 @@ class AdminPanelProvider extends PanelProvider
                 ]),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
+            ->authenticatedRoutes(function (): void {
+                Route::get('legislation-classifications', function (): RedirectResponse {
+                    foreach ([LegislationCategoryResource::class, LegislationDocumentTypeResource::class] as $resource) {
+                        if ($resource::canAccess()) {
+                            return redirect()->to($resource::getUrl());
+                        }
+                    }
+
+                    abort(403);
+                })->name('legislation-classifications.legacy');
+            })
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,

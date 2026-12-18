@@ -2,7 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\AgreementCategory;
+use App\Enums\LegalCatalog;
+use App\Models\LegislationCategory;
 use Illuminate\Database\Seeder;
 
 class AgreementCategorySeeder extends Seeder
@@ -15,7 +16,7 @@ class AgreementCategorySeeder extends Seeder
             ['ar' => 'اتفاقيات ثنائية', 'en' => 'Bilateral agreements'],
             ['ar' => 'قرارات اليمن للآليات الدولية', 'en' => 'Yemen’s decisions for international mechanisms'],
         ] as $name) {
-            AgreementCategory::firstOrCreate(['name->ar' => $name['ar']], ['name' => $name]);
+            LegislationCategory::firstOrCreate(['catalog' => LegalCatalog::Agreements->value, 'name->ar' => $name['ar']], ['name' => $name]);
         }
     }
 }

@@ -30,6 +30,8 @@ class MinistryOverviewResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::Content;
 
+    protected static ?int $navigationSort = 30;
+
     protected static ?string $recordTitleAttribute = 'title';
 
     public static function form(Schema $schema): Schema

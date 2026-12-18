@@ -331,7 +331,10 @@ it('shows every permission selected for the super admin role and uses saved sele
     $this->actingAs($admin, Admin::GUARD);
 
     $page = Livewire::test(ViewRole::class, ['record' => $superRole->getRouteKey()])
-        ->assertFormSet(['select_all' => true, 'custom_permissions_tab' => ['View:Reports']]);
+        ->assertFormSet([
+            'select_all' => true,
+            'custom_permissions_tab' => array_keys(config('filament-shield.custom_permissions')),
+        ]);
 
     $permissionLists = collect($page->instance()->form->getFlatFields())
         ->filter(fn ($field): bool => $field instanceof CheckboxList);

@@ -26,6 +26,8 @@ class HomeQuickLinkResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::Content;
 
+    protected static ?int $navigationSort = 20;
+
     protected static ?string $recordTitleAttribute = 'title';
 
     public static function form(Schema $schema): Schema

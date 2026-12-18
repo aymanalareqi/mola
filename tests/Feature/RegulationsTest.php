@@ -25,7 +25,7 @@ it('filters regulations, protects downloads and links published implemented laws
         ->assertSeeText('لائحة أعمال الإدارات الحكومية')->assertDontSeeText('قانون تنظيم الخدمات الحكومية');
     $this->get('/en/legislation/regulations?'.http_build_query([
         'q' => 'procedures',
-        'category' => $regulation->regulation_type_id,
+        'category' => $regulation->document_type_id,
         'year' => $regulation->issued_year,
         'authority' => $regulation->issuing_organization_id,
     ]))->assertOk()->assertSeeText('Government Services Procedures Regulation')->assertDontSeeText('Government Departments Regulation');
@@ -59,7 +59,7 @@ it('manages regulations and checks that the linked document belongs to the laws 
     $create = Livewire::test(CreateRegulation::class)->fillForm([
         'title' => ['ar' => 'لائحة تجريبية', 'en' => 'Example regulation'],
         'slug' => 'test-regulation',
-        'regulation_type_id' => $example->regulation_type_id,
+        'document_type_id' => $example->document_type_id,
         'issuing_organization_id' => $example->issuing_organization_id,
         'document_number' => '21',
         'issued_year' => 2025,

@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\LegalCatalog;
-use App\Models\AgreementCategory;
-use App\Models\AgreementType;
 use App\Models\LegalDocument;
 use App\Models\Organization;
 use Illuminate\Contracts\View\View;
@@ -19,21 +17,21 @@ class LegalCatalogController extends Controller
     public function index(Request $request): View
     {
         $catalog = LegalCatalog::from($request->route('catalog'));
-        $isAgreement = $catalog === LegalCatalog::Agreements;
+        $isInternationalInstrument = $catalog->isInternationalInstrument();
         $categoryColumn = $catalog->categoryColumn();
-        $typeColumn = $isAgreement ? 'agreement_type_id' : $categoryColumn;
-        $typeRelationship = $isAgreement ? 'agreementType' : $catalog->categoryRelationship();
-        $typeModel = $isAgreement ? AgreementType::class : $catalog->categoryModel();
-        $yearColumn = $isAgreement ? 'signed_year' : 'issued_year';
+        $typeColumn = $catalog->typeColumn();
+        $typeRelationship = $catalog->typeRelationship();
+        $typeModel = $catalog->typeModel();
+        $yearColumn = $isInternationalInstrument ? 'signed_year' : 'issued_year';
         $search = $this->queryString($request, 'q');
         $category = $this->queryInteger($request, 'category');
-        $type = $isAgreement ? $this->queryInteger($request, 'type') : $category;
+        $type = $isInternationalInstrument ? $this->queryInteger($request, 'type') : $category;
         $year = $this->queryInteger($request, 'year');
         $authority = $this->queryInteger($request, 'authority');
         $published = $this->publishedDocuments($catalog);
 
         $documents = (clone $published)->with(['issuingOrganization', $typeRelationship])
-            ->when($isAgreement && $category !== null, fn (Builder $query) => $query->where($categoryColumn, $category))
+            ->when($isInternationalInstrument && $category !== null, fn (Builder $query) => $query->where($categoryColumn, $category))
             ->when($type !== null, fn (Builder $query) => $query->where($typeColumn, $type))
             ->when($year !== null, fn (Builder $query) => $query->where($yearColumn, $year))
             ->when($authority !== null, fn (Builder $query) => $query->where('issuing_organization_id', $authority));
@@ -41,7 +39,7 @@ class LegalCatalogController extends Controller
         if ($search !== '') {
             $locale = app()->getLocale();
             $pattern = "%{$search}%";
-            $fields = $isAgreement ? ['title', 'summary', 'subject'] : ['title', 'summary'];
+            $fields = $isInternationalInstrument ? ['title', 'summary', 'subject'] : ['title', 'summary'];
 
             $documents->where(function (Builder $query) use ($locale, $pattern, $fields): void {
                 $query->whereLike('document_number', $pattern);
@@ -63,13 +61,13 @@ class LegalCatalogController extends Controller
             'documents' => $documents->orderByDesc($yearColumn)->orderByDesc('id')->paginate(9)->appends([
                 'q' => $search !== '' ? $search : null,
                 'category' => $category,
-                'type' => $isAgreement ? $type : null,
+                'type' => $isInternationalInstrument ? $type : null,
                 'year' => $year,
                 'authority' => $authority,
             ]),
-            'types' => $typeModel::query()->whereIn('id', (clone $published)->select($typeColumn))
+            'types' => $typeModel::query()->where('catalog', $catalog->value)->whereIn('id', (clone $published)->select($typeColumn))
                 ->get()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
-            'agreementCategories' => $isAgreement ? AgreementCategory::query()->orderBy('id')->get() : collect(),
+            'subcategories' => $isInternationalInstrument ? $catalog->categoryModel()::query()->where('catalog', $catalog->value)->orderBy('id')->get() : collect(),
             'years' => (clone $published)->whereNotNull($yearColumn)->distinct()->orderByDesc($yearColumn)->pluck($yearColumn),
             'authorities' => Organization::query()->whereIn('id', $published->select('issuing_organization_id'))
                 ->get()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
@@ -88,8 +86,8 @@ class LegalCatalogController extends Controller
         $catalog = LegalCatalog::from($request->route('catalog'));
         $relations = ['issuingOrganization', $catalog->categoryRelationship(), 'sections.articles'];
 
-        if ($catalog === LegalCatalog::Agreements) {
-            $relations = [...$relations, 'agreementType', 'agreementParties'];
+        if ($catalog->isInternationalInstrument()) {
+            $relations = [...$relations, $catalog->typeRelationship(), 'agreementParties'];
         }
 
         $document = $this->publishedDocuments($catalog)->with($relations)

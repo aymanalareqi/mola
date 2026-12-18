@@ -12,6 +12,19 @@ use App\Livewire\Home;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Route;
 
+foreach ([
+    'law-categories' => 'categories?tab=laws',
+    'regulation-types' => 'document-types?tab=regulations',
+    'agreement-categories' => 'categories?tab=agreements',
+    'agreement-types' => 'document-types?tab=agreements',
+    'treaty-categories' => 'categories?tab=treaties',
+    'treaty-types' => 'document-types?tab=treaties',
+] as $previous => $tab) {
+    $target = '/admin/legislation-classifications/'.$tab;
+    Route::redirect('/admin/'.$previous, $target);
+    Route::redirect('/admin/legislation-classifications/'.$previous, $target);
+}
+
 Route::middleware(SetPublicLocale::class)->group(function (): void {
     Route::get('/news', [NewsController::class, 'index'])->name('news.index');
     Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');

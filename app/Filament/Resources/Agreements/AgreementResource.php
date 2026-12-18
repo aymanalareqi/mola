@@ -8,10 +8,10 @@ use App\Filament\Resources\Agreements\Pages\EditAgreement;
 use App\Filament\Resources\Agreements\Pages\ListAgreements;
 use App\Filament\Resources\Agreements\Pages\ViewAgreement;
 use App\Filament\Resources\Agreements\RelationManagers\AgreementChaptersRelationManager;
-use App\Filament\Resources\Agreements\Schemas\AgreementForm;
-use App\Filament\Resources\Agreements\Schemas\AgreementInfolist;
-use App\Filament\Resources\Agreements\Tables\AgreementsTable;
 use App\Filament\Resources\Laws\LawResource;
+use App\Filament\Resources\LegalDocuments\Schemas\InternationalInstrumentForm;
+use App\Filament\Resources\LegalDocuments\Schemas\InternationalInstrumentInfolist;
+use App\Filament\Resources\LegalDocuments\Tables\InternationalInstrumentsTable;
 use BackedEnum;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -37,17 +37,17 @@ class AgreementResource extends LawResource
 
     public static function form(Schema $schema): Schema
     {
-        return AgreementForm::configure($schema);
+        return InternationalInstrumentForm::configure($schema, static::$catalog);
     }
 
     public static function infolist(Schema $schema): Schema
     {
-        return AgreementInfolist::configure($schema);
+        return InternationalInstrumentInfolist::configure($schema, static::$catalog);
     }
 
     public static function table(Table $table): Table
     {
-        return AgreementsTable::configure($table);
+        return InternationalInstrumentsTable::configure($table, static::$catalog);
     }
 
     public static function getRelations(): array

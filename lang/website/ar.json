@@ -117,5 +117,9 @@
     "website.agreements.next_page": "الصفحة التالية",
     "website.agreements.page_number": "الصفحة :number",
     "website.agreements.toggle_categories": "عرض تصنيفات الاتفاقيات أو إخفاؤها",
-    "website.agreements.share": "مشاركة عبر:"
+    "website.agreements.share": "مشاركة عبر:",
+    "website.treaties.details": "تفاصيل المعاهدة",
+    "website.treaties.empty": "لا توجد معاهدات مطابقة.",
+    "website.treaties.pagination": "صفحات المعاهدات",
+    "website.treaties.toggle_categories": "عرض تصنيفات المعاهدات أو إخفاؤها"
 }

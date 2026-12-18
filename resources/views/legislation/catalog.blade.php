@@ -1,14 +1,13 @@
-@use(App\Enums\LegalCatalog)
 @use(App\Support\PublicUrl)
 
 @php
     $routePrefix = 'legislation.'.$catalog->value;
     $catalogLabel = __('website.'.$routePrefix);
     $indexUrl = PublicUrl::route($routePrefix.'.index');
-    $isAgreement = $catalog === LegalCatalog::Agreements;
-    $yearLabel = __($isAgreement ? 'website.agreements.year' : 'website.laws.year');
+    $isInternationalInstrument = $catalog->isInternationalInstrument();
+    $yearLabel = __($isInternationalInstrument ? 'website.agreements.year' : 'website.laws.year');
     $fieldClass = 'w-full min-w-0 border border-site-border bg-white focus-visible:outline-2 focus-visible:outline-site-red';
-    $fieldClass .= $isAgreement ? ' h-[50px] rounded-[9px] px-4 text-base' : ' h-12 rounded-lg px-3 text-sm';
+    $fieldClass .= $isInternationalInstrument ? ' h-[50px] rounded-[9px] px-4 text-base' : ' h-12 rounded-lg px-3 text-sm';
 @endphp
 
 <x-site.layout :title="$catalogLabel">
@@ -22,11 +21,11 @@
             @include('legislation.navigation')
 
             <div class="grid min-w-0 gap-4">
-                <section @class(['rounded-2xl border border-site-border bg-white p-5', 'sm:p-[34px]' => $isAgreement, 'sm:p-8' => ! $isAgreement]) aria-labelledby="catalog-heading">
+                <section @class(['rounded-2xl border border-site-border bg-white p-5', 'sm:p-[34px]' => $isInternationalInstrument, 'sm:p-8' => ! $isInternationalInstrument]) aria-labelledby="catalog-heading">
                     <h2 id="catalog-heading" @class([
                         'flex items-center gap-3 border-b border-site-border text-2xl font-semibold text-site-night',
-                        'pb-6' => $isAgreement,
-                        'pb-5' => ! $isAgreement,
+                        'pb-6' => $isInternationalInstrument,
+                        'pb-5' => ! $isInternationalInstrument,
                     ])>
                         <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
                         {{ $catalogLabel }}
@@ -34,10 +33,10 @@
 
                     <form action="{{ $indexUrl }}" method="get" role="search" @class([
                         'mt-4 grid gap-3 sm:grid-cols-2',
-                        'xl:gap-4 xl:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,10rem))_7rem]' => $isAgreement,
-                        'xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_7rem]' => ! $isAgreement,
+                        'xl:gap-4 xl:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,10rem))_7rem]' => $isInternationalInstrument,
+                        'xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_7rem]' => ! $isInternationalInstrument,
                     ])>
-                        @if ($isAgreement && $category !== null)
+                        @if ($isInternationalInstrument && $category !== null)
                             <input type="hidden" name="category" value="{{ $category }}">
                         @endif
                         <label class="min-w-0">
@@ -47,7 +46,7 @@
                         </label>
                         <label class="relative min-w-0">
                             <span class="sr-only">{{ __('website.laws.category') }}</span>
-                            <select name="{{ $isAgreement ? 'type' : 'category' }}" class="{{ $fieldClass }} appearance-none pe-9">
+                            <select name="{{ $isInternationalInstrument ? 'type' : 'category' }}" class="{{ $fieldClass }} appearance-none pe-9">
                                 <option value="">{{ __('website.laws.category') }}</option>
                                 @foreach ($types as $option)
                                     <option value="{{ $option->id }}" @selected($type === $option->id)>{{ $option->name }}</option>
@@ -77,8 +76,8 @@
                         </label>
                         <button type="submit" @class([
                             'bg-site-red px-5 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red',
-                            'h-[50px] rounded-[10px]' => $isAgreement,
-                            'h-12 rounded-lg' => ! $isAgreement,
+                            'h-[50px] rounded-[10px]' => $isInternationalInstrument,
+                            'h-12 rounded-lg' => ! $isInternationalInstrument,
                         ])>
                             {{ __('website.news.search_button') }}
                         </button>
@@ -92,35 +91,35 @@
 
                 <div @class([
                     'grid grid-cols-1 gap-x-4 border border-site-border bg-white p-5 sm:grid-cols-2 sm:p-6 xl:grid-cols-3',
-                    'gap-y-6 rounded-[14px]' => $isAgreement,
-                    'gap-y-4 rounded-2xl' => ! $isAgreement,
+                    'gap-y-6 rounded-[14px]' => $isInternationalInstrument,
+                    'gap-y-4 rounded-2xl' => ! $isInternationalInstrument,
                 ])>
                     @forelse ($documents as $document)
                         <article @class([
                             'relative flex min-w-0 flex-col rounded-2xl border border-site-border bg-white px-4',
-                            'py-6 xl:min-h-[262px]' => $isAgreement,
-                            'py-5' => ! $isAgreement,
+                            'py-6 xl:min-h-[262px]' => $isInternationalInstrument,
+                            'py-5' => ! $isInternationalInstrument,
                         ])>
-                            <div @class(['flex grow flex-col', 'px-2' => ! $isAgreement])>
-                                <p @class(['text-sm leading-[22px] text-site-red', 'font-medium' => $isAgreement])>{{ $document->{$typeRelationship}?->name }}</p>
+                            <div @class(['flex grow flex-col', 'px-2' => ! $isInternationalInstrument])>
+                                <p @class(['text-sm leading-[22px] text-site-red', 'font-medium' => $isInternationalInstrument])>{{ $document->{$typeRelationship}?->name }}</p>
                                 <h3 @class([
                                     'mt-4 font-semibold wrap-break-word text-site-night',
-                                    'text-[22px] leading-[34px]' => $isAgreement,
-                                    'text-lg leading-relaxed' => ! $isAgreement,
+                                    'text-[22px] leading-[34px]' => $isInternationalInstrument,
+                                    'text-lg leading-relaxed' => ! $isInternationalInstrument,
                                 ])>{{ $document->title }}</h3>
                                 @if ($document->summary)
                                     <p @class([
                                         'mb-4 line-clamp-3 wrap-break-word text-site-muted',
-                                        'mt-2.5 text-base leading-normal' => $isAgreement,
-                                        'mt-2 text-sm leading-relaxed' => ! $isAgreement,
+                                        'mt-2.5 text-base leading-normal' => $isInternationalInstrument,
+                                        'mt-2 text-sm leading-relaxed' => ! $isInternationalInstrument,
                                     ])>{{ $document->summary }}</p>
                                 @endif
                             </div>
 
                             <div @class([
                                 'mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm leading-[22px] text-site-muted',
-                                'pb-2.5' => $isAgreement,
-                                'px-2 pb-3' => ! $isAgreement,
+                                'pb-2.5' => $isInternationalInstrument,
+                                'px-2 pb-3' => ! $isInternationalInstrument,
                             ])>
                                 @if ($document->document_number)
                                     <span>{{ __('website.laws.number_value', ['number' => $document->document_number]) }}</span>
@@ -137,8 +136,8 @@
                                 aria-label="{{ __('website.laws.details_for', ['title' => $document->title]) }}"
                                 @class([
                                     'flex items-center justify-center border-t border-site-border text-sm font-semibold text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-site-red',
-                                    'gap-2.5 pt-2.5 leading-6 after:absolute after:inset-0' => $isAgreement,
-                                    'min-h-12 gap-3' => ! $isAgreement,
+                                    'gap-2.5 pt-2.5 leading-6 after:absolute after:inset-0' => $isInternationalInstrument,
+                                    'min-h-12 gap-3' => ! $isInternationalInstrument,
                                 ])>
                                 {{ __('website.laws.details') }}
                                 <img src="{{ asset('images/mola/site/legislation/arrow.svg') }}" alt="" class="ltr:rotate-180">
@@ -149,8 +148,10 @@
                     @endforelse
                 </div>
 
-                @if ($isAgreement)
-                    {{ $documents->onEachSide(1)->links('legislation.agreements-pagination') }}
+                @if ($isInternationalInstrument)
+                    {{ $documents->onEachSide(1)->links('legislation.instrument-pagination', [
+                        'paginationLabel' => __('website.'.$catalog->value.'.pagination'),
+                    ]) }}
                 @else
                     {{ $documents->links() }}
                 @endif

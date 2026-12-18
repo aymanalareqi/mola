@@ -7,8 +7,8 @@ use App\Filament\Resources\Agreements\Pages\EditAgreement;
 use App\Filament\Resources\Agreements\Resources\AgreementChapters\AgreementChapterResource;
 use App\Filament\Resources\Organizations\OrganizationResource;
 use App\Models\Admin;
-use App\Models\AgreementCategory;
 use App\Models\LegalDocument;
+use App\Models\LegislationCategory;
 use Database\Seeders\AgreementExampleSeeder;
 use Database\Seeders\LawExampleSeeder;
 use Filament\Facades\Filament;
@@ -28,12 +28,12 @@ it('publishes an independent localized agreement catalog with its categories, pa
         ->assertSeeText('اتفاقيات دولية')->assertSeeText('اتفاقيات إقليمية')->assertSeeText('اتفاقيات ثنائية')
         ->assertSeeText('قرارات اليمن للآليات الدولية')->assertSeeText('اتفاقية التعاون القانوني والإداري');
 
-    $international = AgreementCategory::where('name->en', 'International agreements')->sole();
+    $international = LegislationCategory::where('catalog', 'agreements')->where('name->en', 'International agreements')->sole();
     $this->get('/en/legislation/agreements?category='.$international->id)->assertOk()
         ->assertSeeText('Arbitration Cooperation Agreement')->assertDontSeeText('Legal and Administrative Cooperation Agreement');
     $this->get('/en/legislation/agreements?'.http_build_query([
-        'q' => 'Legal cooperation', 'type' => $agreement->agreement_type_id, 'year' => 2024,
-        'authority' => $agreement->issuing_organization_id, 'category' => $agreement->agreement_category_id,
+        'q' => 'Legal cooperation', 'type' => $agreement->document_type_id, 'year' => 2024,
+        'authority' => $agreement->issuing_organization_id, 'category' => $agreement->category_id,
     ]))->assertOk()->assertSeeText('Legal and Administrative Cooperation Agreement')->assertDontSeeText('Arbitration Cooperation Agreement');
     $this->get('/en/legislation/agreements/'.$slug)->assertOk()
         ->assertSeeText('Ministry of Education')->assertSeeText('Ministry of Economy')
@@ -62,8 +62,8 @@ it('saves translated agreement metadata and parties through Filament', function 
     Livewire::test(CreateAgreement::class)->fillForm([
         'title' => ['ar' => 'اتفاقية تجريبية', 'en' => 'Example agreement'],
         'slug' => 'test-agreement',
-        'agreement_category_id' => $example->agreement_category_id,
-        'agreement_type_id' => $example->agreement_type_id,
+        'category_id' => $example->category_id,
+        'document_type_id' => $example->document_type_id,
         'agreementParties' => $parties->modelKeys(),
         'signed_year' => 2025,
         'subject' => ['ar' => 'موضوع تجريبي', 'en' => 'Sample subject'],

@@ -24,7 +24,7 @@ class GazetteIssueResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::Content;
+    protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::OfficialGazette;
 
     protected static ?string $recordTitleAttribute = 'title';
 

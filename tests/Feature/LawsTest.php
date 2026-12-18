@@ -6,8 +6,8 @@ use App\Filament\Resources\Laws\Pages\EditLaw;
 use App\Filament\Resources\Laws\RelationManagers\LawChaptersRelationManager;
 use App\Filament\Resources\Laws\Resources\LawChapters\LawChapterResource;
 use App\Models\Admin;
-use App\Models\LawCategory;
 use App\Models\LegalDocument;
+use App\Models\LegislationCategory;
 use App\Models\Organization;
 use Database\Seeders\LawExampleSeeder;
 use Filament\Actions\Testing\TestAction;
@@ -31,7 +31,7 @@ it('lists published laws with combined filters and serves localized articles and
         ->assertDontSeeText('مسودة محفوظة')->assertDontSeeText('الدستور الاختباري');
     $this->get('/en/legislation/laws?'.http_build_query([
         'q' => 'services', 'authority' => $serviceLaw->issuing_organization_id,
-        'year' => 2024, 'category' => $serviceLaw->law_category_id,
+        'year' => 2024, 'category' => $serviceLaw->category_id,
     ]))->assertOk()->assertSeeText('Government Services Regulation Law')->assertDontSeeText('Human Resources Management Law');
     $this->get('/legislation/laws?year=2022&q=12')->assertOk()->assertSeeText('لا توجد قوانين مطابقة.');
     $this->get('/en/legislation/laws/government-services-example')->assertOk()
@@ -54,24 +54,32 @@ it('manages laws with editable category records and isolates chapters from other
     $foreignChapter = $constitution->sections()->create(['number' => 1, 'title' => ['ar' => 'باب الدستور']]);
 
     $create = Livewire::test(CreateLaw::class)
-        ->callAction(TestAction::make('createOption')->schemaComponent('law_category_id'), [
+        ->callAction(TestAction::make('createOption')->schemaComponent('category_id'), [
             'name' => ['ar' => 'تصنيف اختبار', 'en' => 'Test category'],
         ])->assertHasNoActionErrors();
-    $category = LawCategory::sole();
+    $category = LegislationCategory::sole();
+
+    $agreementCategory = LegislationCategory::create([
+        'catalog' => 'agreements',
+        'name' => ['ar' => 'تصنيف اتفاقية'],
+    ]);
 
     $create->fillForm([
+        'category_id' => $agreementCategory->id,
         'title' => ['ar' => 'قانون تجريبي', 'en' => 'Example law'],
         'slug' => 'example-law',
         'issuing_organization_id' => $authority->id,
         'document_number' => '04',
         'issued_year' => 2024,
-    ])->call('create')->assertHasNoFormErrors();
+    ])->call('create')->assertHasFormErrors(['category_id']);
+
+    $create->fillForm(['category_id' => $category->id])->call('create')->assertHasNoFormErrors();
 
     $law = LegalDocument::where('slug', 'example-law')->sole();
-    expect($law->lawCategory->is($category))->toBeTrue();
+    expect($law->category->is($category))->toBeTrue();
 
     Livewire::test(EditLaw::class, ['record' => $law->id])
-        ->callAction(TestAction::make('editOption')->schemaComponent('law_category_id'), [
+        ->callAction(TestAction::make('editOption')->schemaComponent('category_id'), [
             'name.en' => 'Updated category',
         ])->assertHasNoActionErrors();
     expect($category->refresh()->getTranslations('name'))->toBe(['ar' => 'تصنيف اختبار', 'en' => 'Updated category']);

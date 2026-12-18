@@ -21,7 +21,7 @@ class OrganizationResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
-    protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::Legislation;
+    protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::LegislationLookups;
 
     protected static ?int $navigationSort = 40;
 

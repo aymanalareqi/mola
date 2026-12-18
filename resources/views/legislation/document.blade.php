@@ -6,19 +6,19 @@
     $catalogLabel = __('website.'.$routePrefix);
     $indexUrl = PublicUrl::route($routePrefix.'.index');
     $isRegulation = $catalog === LegalCatalog::Regulations;
-    $isAgreement = $catalog === LegalCatalog::Agreements;
+    $isInternationalInstrument = $catalog->isInternationalInstrument();
     $details = [
         'website.laws.authority' => $document->issuingOrganization?->name,
         'website.laws.year' => $document->issued_year,
         ($isRegulation ? 'website.regulations.number' : 'website.laws.number') => $document->document_number,
         ($isRegulation ? 'website.regulations.type' : 'website.laws.legislation_type') => $isRegulation
-            ? $document->regulationType?->name
+            ? $document->documentType?->name
             : __('website.laws.law'),
     ];
-    if ($isAgreement) {
+    if ($isInternationalInstrument) {
         $details = array_filter([
             'website.laws.authority' => $document->issuingOrganization?->name,
-            'website.agreements.type' => $document->agreementType?->name,
+            'website.agreements.type' => $document->{$catalog->typeRelationship()}?->name,
             'website.agreements.year' => $document->signed_year,
             'website.agreements.parties' => $document->agreementParties->pluck('name')->join(app()->getLocale() === 'ar' ? '، ' : ', '),
             'website.agreements.subject' => $document->subject,
@@ -31,6 +31,7 @@
         LegalCatalog::Laws => 'website.laws.law_details',
         LegalCatalog::Regulations => 'website.regulations.details',
         LegalCatalog::Agreements => 'website.agreements.details',
+        LegalCatalog::Treaties => 'website.treaties.details',
     });
 @endphp
 
@@ -51,13 +52,13 @@
 
         <section @class([
             'rounded-2xl border border-site-border bg-white p-5 print:border-0 print:p-0',
-            'sm:p-[34px]' => $isAgreement,
-            'sm:p-8' => ! $isAgreement,
+            'sm:p-[34px]' => $isInternationalInstrument,
+            'sm:p-8' => ! $isInternationalInstrument,
         ]) aria-labelledby="law-information">
             <h2 id="law-information" @class([
                 'flex items-center gap-3 border-b border-site-border pb-6 font-semibold text-site-night',
-                'text-2xl' => $isAgreement,
-                'text-xl' => ! $isAgreement,
+                'text-2xl' => $isInternationalInstrument,
+                'text-xl' => ! $isInternationalInstrument,
             ])>
                 <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
                 {{ __($catalog === LegalCatalog::Laws ? 'website.laws.information' : 'website.regulations.information') }}
@@ -66,13 +67,13 @@
             <div class="mt-5 flex flex-wrap items-center justify-between gap-6">
                 <dl @class([
                     'grid min-w-0 grid-cols-2 gap-x-8 gap-y-4',
-                    'w-full wrap-break-word sm:grid-cols-3 lg:w-auto lg:flex-1 xl:flex xl:flex-wrap xl:gap-x-11' => $isAgreement,
-                    'sm:grid-cols-4 lg:gap-x-20' => ! $isAgreement,
+                    'w-full wrap-break-word sm:grid-cols-3 lg:w-auto lg:flex-1 xl:flex xl:flex-wrap xl:gap-x-11' => $isInternationalInstrument,
+                    'sm:grid-cols-4 lg:gap-x-20' => ! $isInternationalInstrument,
                 ])>
                     @foreach ($details as $label => $value)
-                        <div @class(['min-w-0', 'xl:max-w-[32ch]' => $isAgreement])>
-                            <dt @class(['text-site-muted', 'text-base font-medium' => $isAgreement, 'text-sm' => ! $isAgreement])>{{ __($label) }}</dt>
-                            <dd @class(['font-semibold text-site-night', 'mt-2.5 text-lg' => $isAgreement, 'mt-2' => ! $isAgreement])>{{ $value }}</dd>
+                        <div @class(['min-w-0', 'xl:max-w-[32ch]' => $isInternationalInstrument])>
+                            <dt @class(['text-site-muted', 'text-base font-medium' => $isInternationalInstrument, 'text-sm' => ! $isInternationalInstrument])>{{ __($label) }}</dt>
+                            <dd @class(['font-semibold text-site-night', 'mt-2.5 text-lg' => $isInternationalInstrument, 'mt-2' => ! $isInternationalInstrument])>{{ $value }}</dd>
                         </div>
                     @endforeach
                 </dl>
@@ -81,8 +82,8 @@
                     <button type="button" x-on:click="window.print()"
                         @class([
                             'min-h-12 border border-site-night px-5 font-semibold text-site-night hover:bg-site-paper focus-visible:outline-2 focus-visible:outline-site-red',
-                            'min-w-28 rounded-[10px] text-base' => $isAgreement,
-                            'rounded-lg text-sm' => ! $isAgreement,
+                            'min-w-28 rounded-[10px] text-base' => $isInternationalInstrument,
+                            'rounded-lg text-sm' => ! $isInternationalInstrument,
                         ])>
                         {{ __('website.legislation.print') }}
                     </button>
@@ -90,8 +91,8 @@
                         <a href="{{ PublicUrl::route($routePrefix.'.pdf', ['slug' => $document->slug]) }}"
                             @class([
                                 'inline-flex min-h-12 items-center justify-center border border-site-red px-5 font-semibold text-site-red hover:bg-site-red/5 focus-visible:outline-2 focus-visible:outline-site-red',
-                                'min-w-28 rounded-[10px] text-base' => $isAgreement,
-                                'rounded-lg text-sm' => ! $isAgreement,
+                                'min-w-28 rounded-[10px] text-base' => $isInternationalInstrument,
+                                'rounded-lg text-sm' => ! $isInternationalInstrument,
                             ])>
                             {{ __('website.legislation.pdf') }}
                         </a>
@@ -102,19 +103,19 @@
 
         <article @class([
             'border border-site-border bg-white p-5 sm:p-6 print:border-0 print:p-0',
-            'rounded-[14px]' => $isAgreement,
-            'rounded-2xl' => ! $isAgreement,
+            'rounded-[14px]' => $isInternationalInstrument,
+            'rounded-2xl' => ! $isInternationalInstrument,
         ]) aria-labelledby="law-content">
             <h2 id="law-content" @class([
                 'flex items-center gap-3 border-b border-site-border pb-6 font-semibold text-site-night',
-                'text-2xl' => $isAgreement,
-                'text-xl' => ! $isAgreement,
+                'text-2xl' => $isInternationalInstrument,
+                'text-xl' => ! $isInternationalInstrument,
             ])>
                 <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
                 {{ __($catalog === LegalCatalog::Laws ? 'website.laws.content' : 'website.regulations.content') }}
             </h2>
 
-            @if (($isRegulation || ($isAgreement && $document->sections->isEmpty())) && $document->summary)
+            @if (($isRegulation || ($isInternationalInstrument && $document->sections->isEmpty())) && $document->summary)
                 <p class="mt-5 leading-relaxed wrap-break-word whitespace-pre-line">{{ $document->summary }}</p>
             @endif
 
@@ -137,18 +138,18 @@
                 <section class="mt-6 wrap-break-word">
                     <h3 @class([
                         'font-semibold text-site-red print:break-after-avoid',
-                        'text-[22px]' => $isAgreement,
-                        'text-xl' => ! $isAgreement,
+                        'text-[22px]' => $isInternationalInstrument,
+                        'text-xl' => ! $isInternationalInstrument,
                     ])>{{ $section->title }}</h3>
-                    <div @class(['divide-y', 'mt-8 divide-[#f2f1ee]' => $isAgreement, 'mt-2 divide-site-border/60' => ! $isAgreement])>
+                    <div @class(['divide-y', 'mt-8 divide-[#f2f1ee]' => $isInternationalInstrument, 'mt-2 divide-site-border/60' => ! $isInternationalInstrument])>
                         @forelse ($section->articles as $article)
                             <section id="article-{{ $article->id }}" @class([
                                 'scroll-mt-4 print:break-inside-avoid',
-                                'py-6 first:pt-0 last:pb-0' => $isAgreement,
-                                'py-5' => ! $isAgreement,
+                                'py-6 first:pt-0 last:pb-0' => $isInternationalInstrument,
+                                'py-5' => ! $isInternationalInstrument,
                             ])>
-                                <h4 @class(['font-semibold text-site-night', 'text-xl' => $isAgreement])>
-                                    @if ($isAgreement && $article->title)
+                                <h4 @class(['font-semibold text-site-night', 'text-xl' => $isInternationalInstrument])>
+                                    @if ($isInternationalInstrument && $article->title)
                                         {{ $article->title }}
                                     @else
                                         {{ __('website.legislation.article_number', ['number' => $article->number]) }}
@@ -159,8 +160,8 @@
                                 </h4>
                                 <p @class([
                                     'whitespace-pre-line',
-                                    'mt-2.5 text-lg leading-normal' => $isAgreement,
-                                    'mt-2 leading-relaxed' => ! $isAgreement,
+                                    'mt-2.5 text-lg leading-normal' => $isInternationalInstrument,
+                                    'mt-2 leading-relaxed' => ! $isInternationalInstrument,
                                 ])>{{ $article->body }}</p>
                             </section>
                         @empty
@@ -169,14 +170,14 @@
                     </div>
                 </section>
             @empty
-                @if (! $isAgreement || blank($document->summary))
+                @if (! $isInternationalInstrument || blank($document->summary))
                     <p class="py-5 text-site-muted">{{ __('website.legislation.empty') }}</p>
                 @endif
             @endforelse
 
             <div class="print:hidden">
                 <x-site.share-links :url="PublicUrl::route($routePrefix.'.show', ['slug' => $document->slug])"
-                    :label="$isAgreement ? __('website.agreements.share') : null" />
+                    :label="$isInternationalInstrument ? __('website.agreements.share') : null" />
             </div>
         </article>
     </div>

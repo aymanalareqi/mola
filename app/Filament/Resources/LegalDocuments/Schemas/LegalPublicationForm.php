@@ -3,14 +3,10 @@
 namespace App\Filament\Resources\LegalDocuments\Schemas;
 
 use App\Enums\LegalCatalog;
-use App\Filament\Resources\LawCategories\LawCategoryResource;
 use App\Filament\Resources\Organizations\OrganizationResource;
 use App\Filament\Resources\Organizations\Schemas\OrganizationForm;
-use App\Filament\Resources\RegulationTypes\RegulationTypeResource;
-use App\Models\LawCategory;
 use App\Models\LegalDocument;
 use App\Models\Organization;
-use App\Models\RegulationType;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
@@ -27,8 +23,6 @@ class LegalPublicationForm
     public static function configure(Schema $schema, LegalCatalog $catalog): Schema
     {
         $isRegulation = $catalog === LegalCatalog::Regulations;
-        $categoryResource = $isRegulation ? RegulationTypeResource::class : LawCategoryResource::class;
-        $categoryModel = $catalog->categoryModel();
 
         return $schema->components([
             Section::make($isRegulation ? __('Regulation information') : __('Law information'))->columnSpanFull()->columns(2)->schema([
@@ -36,19 +30,7 @@ class LegalPublicationForm
                     ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
                 TextInput::make('slug')->label(__('Permalink'))->required()->maxLength(120)
                     ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->notIn([LegalDocument::CONSTITUTION])->unique(ignoreRecord: true),
-                Select::make($catalog->categoryColumn())->label($categoryResource::getModelLabel())
-                    ->relationship($catalog->categoryRelationship(), 'name')
-                    ->getOptionLabelFromRecordUsing(fn (LawCategory|RegulationType $record): string => $record->name)
-                    ->searchable(['name->ar', 'name->en'])
-                    ->createOptionForm($categoryResource::form(...))
-                    ->createOptionAction(fn (Action $action): Action => $action->authorize($categoryResource::canCreate(...)))
-                    ->editOptionForm($categoryResource::form(...))
-                    ->editOptionAction(fn (Action $action): Action => $action->authorize(function (Select $component) use ($categoryModel, $categoryResource): bool {
-                        $record = $component->getSelectedRecord();
-
-                        return $record instanceof $categoryModel && $categoryResource::canEdit($record);
-                    }))
-                    ->required(),
+                ClassificationSelect::make($catalog, $isRegulation ? __('Regulation type') : __('Law category'), editable: true),
                 Select::make('issuing_organization_id')->label(__('Issuing authority'))
                     ->relationship('issuingOrganization', 'name')
                     ->getOptionLabelFromRecordUsing(fn (Organization $record): string => $record->name)

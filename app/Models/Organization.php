@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LegalCatalog;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -23,9 +24,21 @@ class Organization extends Model
     }
 
     /** @return BelongsToMany<LegalDocument, $this> */
-    public function agreements(): BelongsToMany
+    public function documentsAsParty(): BelongsToMany
     {
         return $this->belongsToMany(LegalDocument::class, 'agreement_parties');
+    }
+
+    /** @return BelongsToMany<LegalDocument, $this> */
+    public function agreements(): BelongsToMany
+    {
+        return $this->documentsAsParty()->inCatalog(LegalCatalog::Agreements);
+    }
+
+    /** @return BelongsToMany<LegalDocument, $this> */
+    public function treaties(): BelongsToMany
+    {
+        return $this->documentsAsParty()->inCatalog(LegalCatalog::Treaties);
     }
 
     public function getFallbackLocale(): string

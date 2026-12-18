@@ -2,9 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\LegalCatalog;
 use App\Models\LegalDocument;
+use App\Models\LegislationDocumentType;
 use App\Models\Organization;
-use App\Models\RegulationType;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -19,10 +20,10 @@ class RegulationExampleSeeder extends Seeder
             $agency = Organization::firstOrCreate(['name->ar' => 'جهة حكومية'], [
                 'name' => ['ar' => 'جهة حكومية', 'en' => 'Government agency'],
             ]);
-            $executive = RegulationType::firstOrCreate(['name->ar' => 'لائحة تنفيذية'], [
+            $executive = LegislationDocumentType::firstOrCreate(['catalog' => LegalCatalog::Regulations->value, 'name->ar' => 'لائحة تنفيذية'], [
                 'name' => ['ar' => 'لائحة تنفيذية', 'en' => 'Implementing regulation'],
             ]);
-            $administrative = RegulationType::firstOrCreate(['name->ar' => 'لائحة تنظيمية'], [
+            $administrative = LegislationDocumentType::firstOrCreate(['catalog' => LegalCatalog::Regulations->value, 'name->ar' => 'لائحة تنظيمية'], [
                 'name' => ['ar' => 'لائحة تنظيمية', 'en' => 'Administrative regulation'],
             ]);
 
@@ -31,7 +32,8 @@ class RegulationExampleSeeder extends Seeder
                 'document_number' => '12',
                 'issued_year' => 2024,
                 'issuing_organization_id' => $council->id,
-                'regulation_type_id' => $executive->id,
+                'catalog' => LegalCatalog::Regulations,
+                'document_type_id' => $executive->id,
                 'implemented_law_id' => LegalDocument::query()->laws()->where('slug', 'government-services-example')->value('id'),
                 'is_active' => true,
             ]);
@@ -45,7 +47,8 @@ class RegulationExampleSeeder extends Seeder
                 'document_number' => '08',
                 'issued_year' => 2023,
                 'issuing_organization_id' => $agency->id,
-                'regulation_type_id' => $administrative->id,
+                'catalog' => LegalCatalog::Regulations,
+                'document_type_id' => $administrative->id,
                 'is_active' => true,
             ]);
 
