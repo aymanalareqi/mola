@@ -138,5 +138,16 @@
     "Issuing authority information": "معلومات الجهة المصدرة",
     "Linked laws": "القوانين المرتبطة",
     "Law number": "رقم القانون",
-    "Issue year": "سنة الإصدار"
+    "Issue year": "سنة الإصدار",
+    "Regulation": "لائحة",
+    "Regulations": "اللوائح",
+    "Regulation number": "رقم اللائحة",
+    "Regulation information": "بيانات اللائحة",
+    "Regulation type": "نوع اللائحة",
+    "Regulation types": "أنواع اللوائح",
+    "Regulation type information": "معلومات نوع اللائحة",
+    "Regulation chapters": "فصول اللائحة",
+    "Implemented law": "القانون الذي تنفّذه اللائحة",
+    "Linked regulations": "اللوائح المرتبطة",
+    "Linked documents": "الوثائق المرتبطة"
 }

@@ -12,6 +12,9 @@ use App\Filament\Resources\LegalSections\LegalSectionResource;
 use App\Filament\Resources\MinistryOverview\MinistryOverviewResource;
 use App\Filament\Resources\News\NewsResource;
 use App\Filament\Resources\Organizations\OrganizationResource;
+use App\Filament\Resources\Regulations\RegulationResource;
+use App\Filament\Resources\Regulations\Resources\RegulationChapters\RegulationChapterResource;
+use App\Filament\Resources\RegulationTypes\RegulationTypeResource;
 use App\Filament\Resources\Roles\RoleResource;
 use App\Models\Admin;
 
@@ -40,8 +43,12 @@ return [
             LegalDocumentResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             LawCategoryResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             OrganizationResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            RegulationTypeResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
         ],
-        'exclude' => [AdminResource::class, LawResource::class, LawChapterResource::class, LegalSectionResource::class],
+        'exclude' => [
+            AdminResource::class, LawResource::class, LawChapterResource::class, LegalSectionResource::class,
+            RegulationResource::class, RegulationChapterResource::class,
+        ],
     ],
     'localization' => [
         'enabled' => true,

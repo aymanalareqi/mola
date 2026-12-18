@@ -1,34 +1,40 @@
+@use(App\Enums\LegalCatalog)
 @use(App\Support\PublicUrl)
 
 @php
-    $indexUrl = PublicUrl::route('legislation.laws.index');
+    $routePrefix = 'legislation.'.$catalog->value;
+    $catalogLabel = __('website.'.$routePrefix);
+    $indexUrl = PublicUrl::route($routePrefix.'.index');
+    $isRegulation = $catalog === LegalCatalog::Regulations;
     $details = [
-        'website.laws.authority' => $law->issuingOrganization?->name,
-        'website.laws.year' => $law->issued_year,
-        'website.laws.number' => $law->document_number,
-        'website.laws.legislation_type' => __('website.laws.law'),
+        'website.laws.authority' => $document->issuingOrganization?->name,
+        'website.laws.year' => $document->issued_year,
+        ($isRegulation ? 'website.regulations.number' : 'website.laws.number') => $document->document_number,
+        ($isRegulation ? 'website.regulations.type' : 'website.laws.legislation_type') => $isRegulation
+            ? $document->regulationType?->name
+            : __('website.laws.law'),
     ];
 @endphp
 
-<x-site.layout :title="$law->title">
+<x-site.layout :title="$document->title">
     <div class="law-reader site-container space-y-4 py-9">
         <x-site.page-heading class="site-page-heading--ministry mb-8 print:border-0 print:bg-none print:px-0">
             <x-slot:breadcrumb>
                 <nav class="flex flex-wrap gap-2 text-sm print:hidden" aria-label="{{ __('website.laws.breadcrumb') }}">
-                    <a href="{{ $indexUrl }}" class="hover:underline">{{ __('website.navigation.legislation') }}</a>
+                    <a href="{{ PublicUrl::route('legislation.laws.index') }}" class="hover:underline">{{ __('website.navigation.legislation') }}</a>
                     <span aria-hidden="true">/</span>
-                    <a href="{{ $indexUrl }}" class="hover:underline">{{ __('website.legislation.laws') }}</a>
+                    <a href="{{ $indexUrl }}" class="hover:underline">{{ $catalogLabel }}</a>
                     <span aria-hidden="true">/</span>
-                    <span aria-current="page" class="font-medium text-site-night">{{ __('website.laws.law_details') }}</span>
+                    <span aria-current="page" class="font-medium text-site-night">{{ __($isRegulation ? 'website.regulations.details' : 'website.laws.law_details') }}</span>
                 </nav>
             </x-slot:breadcrumb>
-            {{ $law->title }}
+            {{ $document->title }}
         </x-site.page-heading>
 
         <section class="rounded-2xl border border-site-border bg-white p-5 sm:p-8 print:border-0 print:p-0" aria-labelledby="law-information">
             <h2 id="law-information" class="flex items-center gap-3 border-b border-site-border pb-6 text-xl font-semibold text-site-night">
                 <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
-                {{ __('website.laws.information') }}
+                {{ __($isRegulation ? 'website.regulations.information' : 'website.laws.information') }}
             </h2>
 
             <div class="mt-5 flex flex-wrap items-center justify-between gap-6">
@@ -47,7 +53,7 @@
                         {{ __('website.legislation.print') }}
                     </button>
                     @if ($hasPdf)
-                        <a href="{{ PublicUrl::route('legislation.laws.pdf', ['slug' => $law->slug]) }}"
+                        <a href="{{ PublicUrl::route($routePrefix.'.pdf', ['slug' => $document->slug]) }}"
                             class="inline-flex min-h-12 items-center rounded-lg border border-site-red px-5 text-sm font-semibold text-site-red hover:bg-site-red/5 focus-visible:outline-2 focus-visible:outline-site-red">
                             {{ __('website.legislation.pdf') }}
                         </a>
@@ -59,10 +65,29 @@
         <article class="rounded-2xl border border-site-border bg-white p-5 sm:p-6 print:border-0 print:p-0" aria-labelledby="law-content">
             <h2 id="law-content" class="flex items-center gap-3 border-b border-site-border pb-6 text-xl font-semibold text-site-night">
                 <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
-                {{ __('website.laws.content') }}
+                {{ __($isRegulation ? 'website.regulations.content' : 'website.laws.content') }}
             </h2>
 
-            @forelse ($law->sections as $section)
+            @if ($isRegulation && $document->summary)
+                <p class="mt-5 leading-relaxed wrap-break-word whitespace-pre-line">{{ $document->summary }}</p>
+            @endif
+
+            @if ($implementedLaw)
+                <p class="mt-5 flex flex-wrap items-baseline gap-x-3 rounded-lg bg-site-paper px-4 py-3">
+                    <span class="text-sm text-site-muted">{{ __('website.regulations.implemented_law') }}</span>
+                    <a href="{{ PublicUrl::route('legislation.laws.show', ['slug' => $implementedLaw->slug]) }}"
+                        class="min-w-0 font-semibold wrap-break-word text-site-red underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-site-red">
+                        {{ $implementedLaw->title }}
+                    </a>
+                    <span class="text-sm text-site-muted">
+                        {{ __('website.laws.number_value', ['number' => $implementedLaw->document_number]) }}
+                        <span aria-hidden="true">•</span>
+                        {{ $implementedLaw->issued_year }}
+                    </span>
+                </p>
+            @endif
+
+            @forelse ($document->sections as $section)
                 <section class="mt-6 wrap-break-word">
                     <h3 class="text-xl font-semibold text-site-red print:break-after-avoid">{{ $section->title }}</h3>
                     <div class="mt-2 divide-y divide-site-border/60">
@@ -86,7 +111,7 @@
             @endforelse
 
             <div class="print:hidden">
-                <x-site.share-links :url="PublicUrl::route('legislation.laws.show', ['slug' => $law->slug])" />
+                <x-site.share-links :url="PublicUrl::route($routePrefix.'.show', ['slug' => $document->slug])" />
             </div>
         </article>
     </div>

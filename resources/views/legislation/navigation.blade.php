@@ -4,7 +4,7 @@
     $links = [
         ['constitution', 'constitution', 'legislation.index', 'legislation.index', 'legislation.localized.index'],
         ['laws', 'laws', 'legislation.laws.index', 'legislation.laws.*'],
-        ['regulations', 'regulations', null],
+        ['regulations', 'regulations', 'legislation.regulations.index', 'legislation.regulations.*'],
         ['agreements', 'agreements', null],
         ['treaties', 'mandates', null],
         ['decisions', 'decisions', null],
@@ -26,7 +26,7 @@
                             'font-medium text-site-muted hover:bg-site-border' => ! $active,
                         ])>
                         <img src="{{ asset('images/mola/site/legislation/'.$icon.'.svg') }}" alt=""
-                            @class(['shrink-0', 'brightness-0 invert' => $key === 'laws' && $active, 'brightness-0 opacity-60' => $key === 'constitution' && ! $active])>
+                            @class(['shrink-0', 'brightness-0 invert' => $key !== 'constitution' && $active, 'brightness-0 opacity-60' => $key === 'constitution' && ! $active])>
                         {{ __('website.legislation.'.$key) }}
                     </a>
                 @else

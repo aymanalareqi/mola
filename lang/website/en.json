@@ -94,5 +94,12 @@
     "website.laws.legislation_type": "Legislation type",
     "website.laws.law": "Law",
     "website.laws.law_details": "Law details",
-    "website.laws.breadcrumb": "Breadcrumb"
+    "website.laws.breadcrumb": "Breadcrumb",
+    "website.regulations.number": "Regulation number",
+    "website.regulations.type": "Type",
+    "website.regulations.details": "Regulation details",
+    "website.regulations.information": "Document information",
+    "website.regulations.content": "About the document",
+    "website.regulations.empty": "No matching regulations.",
+    "website.regulations.implemented_law": "Implemented law"
 }

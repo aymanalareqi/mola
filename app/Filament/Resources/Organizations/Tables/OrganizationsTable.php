@@ -15,7 +15,7 @@ class OrganizationsTable
         return $table
             ->columns([
                 TextColumn::make('name')->label(__('Name'))->translatable()->searchable(),
-                TextColumn::make('legal_documents_count')->label(__('Linked laws'))->counts('legalDocuments')->badge()->sortable(),
+                TextColumn::make('legal_documents_count')->label(__('Linked documents'))->counts('legalDocuments')->badge()->sortable(),
             ])
             ->defaultSort('id', 'desc')
             ->recordActions([ViewAction::make(), EditAction::make(), DeleteAction::make()]);

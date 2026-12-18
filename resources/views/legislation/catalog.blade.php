@@ -1,11 +1,13 @@
 @use(App\Support\PublicUrl)
 
 @php
-    $indexUrl = PublicUrl::route('legislation.laws.index');
+    $routePrefix = 'legislation.'.$catalog->value;
+    $catalogLabel = __('website.'.$routePrefix);
+    $indexUrl = PublicUrl::route($routePrefix.'.index');
     $fieldClass = 'h-12 w-full min-w-0 rounded-lg border border-site-border bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-site-red';
 @endphp
 
-<x-site.layout :title="__('website.legislation.laws')">
+<x-site.layout :title="$catalogLabel">
     <div class="site-container py-9">
         <x-site.page-heading class="site-page-heading--ministry">
             {{ __('website.navigation.legislation') }}
@@ -16,10 +18,10 @@
             @include('legislation.navigation')
 
             <div class="grid min-w-0 gap-4">
-                <section class="rounded-2xl border border-site-border bg-white p-5 sm:p-8" aria-labelledby="laws-heading">
-                    <h2 id="laws-heading" class="flex items-center gap-3 border-b border-site-border pb-5 text-2xl font-semibold text-site-night">
+                <section class="rounded-2xl border border-site-border bg-white p-5 sm:p-8" aria-labelledby="catalog-heading">
+                    <h2 id="catalog-heading" class="flex items-center gap-3 border-b border-site-border pb-5 text-2xl font-semibold text-site-night">
                         <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
-                        {{ __('website.legislation.laws') }}
+                        {{ $catalogLabel }}
                     </h2>
 
                     <form action="{{ $indexUrl }}" method="get" role="search" class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_7rem]">
@@ -70,37 +72,37 @@
                 </section>
 
                 <div class="grid grid-cols-1 gap-4 rounded-2xl border border-site-border bg-white p-5 sm:grid-cols-2 sm:p-6 xl:grid-cols-3">
-                    @forelse ($laws as $law)
+                    @forelse ($documents as $document)
                         <article class="flex min-w-0 flex-col rounded-2xl border border-site-border bg-white px-4 py-5">
                             <div class="flex grow flex-col px-2">
-                                <p class="text-sm text-site-red">{{ $law->lawCategory?->name }}</p>
-                                <h3 class="mt-4 text-lg leading-relaxed font-semibold wrap-break-word text-site-night">{{ $law->title }}</h3>
-                                @if ($law->summary)
-                                    <p class="mt-2 mb-4 line-clamp-3 text-sm leading-relaxed wrap-break-word text-site-muted">{{ $law->summary }}</p>
+                                <p class="text-sm text-site-red">{{ $document->{$catalog->categoryRelationship()}?->name }}</p>
+                                <h3 class="mt-4 text-lg leading-relaxed font-semibold wrap-break-word text-site-night">{{ $document->title }}</h3>
+                                @if ($document->summary)
+                                    <p class="mt-2 mb-4 line-clamp-3 text-sm leading-relaxed wrap-break-word text-site-muted">{{ $document->summary }}</p>
                                 @endif
                             </div>
 
                             <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 px-2 pb-3 text-sm text-site-muted">
-                                <span>{{ __('website.laws.number_value', ['number' => $law->document_number]) }}</span>
+                                <span>{{ __('website.laws.number_value', ['number' => $document->document_number]) }}</span>
                                 <span aria-hidden="true">•</span>
-                                <span>{{ $law->issued_year }}</span>
+                                <span>{{ $document->issued_year }}</span>
                                 <span aria-hidden="true">•</span>
-                                <span>{{ $law->issuingOrganization?->name }}</span>
+                                <span>{{ $document->issuingOrganization?->name }}</span>
                             </div>
 
-                            <a href="{{ PublicUrl::route('legislation.laws.show', ['slug' => $law->slug]) }}"
-                                aria-label="{{ __('website.laws.details_for', ['title' => $law->title]) }}"
+                            <a href="{{ PublicUrl::route($routePrefix.'.show', ['slug' => $document->slug]) }}"
+                                aria-label="{{ __('website.laws.details_for', ['title' => $document->title]) }}"
                                 class="flex min-h-12 items-center justify-center gap-3 border-t border-site-border text-sm font-semibold text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-site-red">
                                 {{ __('website.laws.details') }}
                                 <img src="{{ asset('images/mola/site/legislation/arrow.svg') }}" alt="" class="ltr:rotate-180">
                             </a>
                         </article>
                     @empty
-                        <p class="col-span-full py-8 text-center text-site-muted">{{ __('website.laws.empty') }}</p>
+                        <p class="col-span-full py-8 text-center text-site-muted">{{ __('website.'.$catalog->value.'.empty') }}</p>
                     @endforelse
                 </div>
 
-                {{ $laws->links() }}
+                {{ $documents->links() }}
             </div>
         </div>
     </div>

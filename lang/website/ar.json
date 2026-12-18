@@ -94,5 +94,12 @@
     "website.laws.legislation_type": "نوع التشريع",
     "website.laws.law": "قانون",
     "website.laws.law_details": "تفاصيل القانون",
-    "website.laws.breadcrumb": "مسار الصفحة"
+    "website.laws.breadcrumb": "مسار الصفحة",
+    "website.regulations.number": "رقم اللائحة",
+    "website.regulations.type": "النوع",
+    "website.regulations.details": "تفاصيل اللائحة",
+    "website.regulations.information": "بيانات الوثيقة",
+    "website.regulations.content": "نبذة عن الوثيقة",
+    "website.regulations.empty": "لا توجد لوائح مطابقة.",
+    "website.regulations.implemented_law": "القانون الذي تنفّذه اللائحة"
 }

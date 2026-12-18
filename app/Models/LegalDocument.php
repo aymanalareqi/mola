@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LegalCatalog;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,14 +11,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['slug', 'title', 'summary', 'pdf_path', 'is_active', 'law_category_id', 'document_number', 'issued_year', 'issuing_organization_id'])]
+#[Fillable([
+    'slug', 'title', 'summary', 'pdf_path', 'is_active', 'law_category_id', 'document_number', 'issued_year',
+    'issuing_organization_id', 'regulation_type_id', 'implemented_law_id',
+])]
 class LegalDocument extends Model
 {
     use HasTranslations;
 
     public const string CONSTITUTION = 'constitution';
-
-    public const string LAW_PDF_DIRECTORY = 'laws';
 
     /** @var list<string> */
     public array $translatable = ['title', 'summary'];
@@ -45,11 +47,33 @@ class LegalDocument extends Model
         return $this->belongsTo(LawCategory::class);
     }
 
+    /** @return BelongsTo<RegulationType, $this> */
+    public function regulationType(): BelongsTo
+    {
+        return $this->belongsTo(RegulationType::class);
+    }
+
+    /** @return BelongsTo<LegalDocument, $this> */
+    public function implementedLaw(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'implemented_law_id');
+    }
+
     /** @param Builder<self> $query */
     #[Scope]
     protected function laws(Builder $query): void
     {
-        $query->where('slug', '!=', self::CONSTITUTION)->whereNotNull('law_category_id');
+        $this->inCatalog($query, LegalCatalog::Laws);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function inCatalog(Builder $query, LegalCatalog $catalog): void
+    {
+        $otherCatalog = $catalog === LegalCatalog::Laws ? LegalCatalog::Regulations : LegalCatalog::Laws;
+
+        $query->where('slug', '!=', self::CONSTITUTION)
+            ->whereNotNull($catalog->categoryColumn())->whereNull($otherCatalog->categoryColumn());
     }
 
     protected function casts(): array

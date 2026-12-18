@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\LawCategory;
+use App\Enums\LegalCatalog;
 use App\Models\LegalDocument;
 use App\Models\Organization;
 use Illuminate\Contracts\View\View;
@@ -12,18 +12,20 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-class LawController extends Controller
+class LegalCatalogController extends Controller
 {
     public function index(Request $request): View
     {
+        $catalog = LegalCatalog::from($request->route('catalog'));
+        $categoryColumn = $catalog->categoryColumn();
         $search = $this->queryString($request, 'q');
         $category = $this->queryInteger($request, 'category');
         $year = $this->queryInteger($request, 'year');
         $authority = $this->queryInteger($request, 'authority');
-        $published = $this->publishedLaws();
+        $published = $this->publishedDocuments($catalog);
 
-        $laws = (clone $published)->with(['issuingOrganization', 'lawCategory'])
-            ->when($category !== null, fn (Builder $query) => $query->where('law_category_id', $category))
+        $documents = (clone $published)->with(['issuingOrganization', $catalog->categoryRelationship()])
+            ->when($category !== null, fn (Builder $query) => $query->where($categoryColumn, $category))
             ->when($year !== null, fn (Builder $query) => $query->where('issued_year', $year))
             ->when($authority !== null, fn (Builder $query) => $query->where('issuing_organization_id', $authority));
 
@@ -31,7 +33,7 @@ class LawController extends Controller
             $locale = app()->getLocale();
             $pattern = "%{$search}%";
 
-            $laws->where(function (Builder $query) use ($locale, $pattern): void {
+            $documents->where(function (Builder $query) use ($locale, $pattern): void {
                 $query->whereLike('document_number', $pattern);
 
                 foreach (['title', 'summary'] as $field) {
@@ -46,14 +48,15 @@ class LawController extends Controller
             });
         }
 
-        return view('legislation.laws.index', [
-            'laws' => $laws->orderByDesc('issued_year')->orderByDesc('id')->paginate(9)->appends([
+        return view('legislation.catalog', [
+            'catalog' => $catalog,
+            'documents' => $documents->orderByDesc('issued_year')->orderByDesc('id')->paginate(9)->appends([
                 'q' => $search !== '' ? $search : null,
                 'category' => $category,
                 'year' => $year,
                 'authority' => $authority,
             ]),
-            'categories' => LawCategory::query()->whereIn('id', (clone $published)->select('law_category_id'))
+            'categories' => $catalog->categoryModel()::query()->whereIn('id', (clone $published)->select($categoryColumn))
                 ->get()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
             'years' => (clone $published)->whereNotNull('issued_year')->distinct()->orderByDesc('issued_year')->pluck('issued_year'),
             'authorities' => Organization::query()->whereIn('id', $published->select('issuing_organization_id'))
@@ -67,25 +70,34 @@ class LawController extends Controller
 
     public function show(Request $request): View
     {
-        $law = $this->publishedLaws()->with(['issuingOrganization', 'lawCategory', 'sections.articles'])
+        $catalog = LegalCatalog::from($request->route('catalog'));
+        $document = $this->publishedDocuments($catalog)->with(['issuingOrganization', $catalog->categoryRelationship(), 'sections.articles'])
             ->where('slug', $request->route('slug'))->firstOrFail();
 
-        return view('legislation.laws.show', ['law' => $law, 'hasPdf' => $this->pdfPath($law) !== null]);
+        return view('legislation.document', [
+            'catalog' => $catalog,
+            'document' => $document,
+            'hasPdf' => $this->pdfPath($document, $catalog) !== null,
+            'implementedLaw' => $catalog === LegalCatalog::Regulations
+                ? $document->implementedLaw()->laws()->where('is_active', true)->first()
+                : null,
+        ]);
     }
 
     public function download(Request $request): StreamedResponse
     {
-        $law = $this->publishedLaws()->where('slug', $request->route('slug'))->firstOrFail();
-        $path = $this->pdfPath($law);
+        $catalog = LegalCatalog::from($request->route('catalog'));
+        $document = $this->publishedDocuments($catalog)->where('slug', $request->route('slug'))->firstOrFail();
+        $path = $this->pdfPath($document, $catalog);
         abort_if($path === null, 404);
 
-        return Storage::disk('local')->download($path, $law->slug.'.pdf');
+        return Storage::disk('local')->download($path, $document->slug.'.pdf');
     }
 
     /** @return Builder<LegalDocument> */
-    private function publishedLaws(): Builder
+    private function publishedDocuments(LegalCatalog $catalog): Builder
     {
-        return LegalDocument::query()->laws()->where('is_active', true);
+        return LegalDocument::query()->inCatalog($catalog)->where('is_active', true);
     }
 
     private function queryString(Request $request, string $key): string
@@ -102,11 +114,11 @@ class LawController extends Controller
         return ctype_digit($value) && strlen($value) <= 18 ? (int) $value : null;
     }
 
-    private function pdfPath(LegalDocument $law): ?string
+    private function pdfPath(LegalDocument $document, LegalCatalog $catalog): ?string
     {
-        $path = $law->pdf_path;
+        $path = $document->pdf_path;
 
-        return is_string($path) && dirname($path) === LegalDocument::LAW_PDF_DIRECTORY
+        return is_string($path) && dirname($path) === $catalog->value
             && Storage::disk('local')->exists($path) ? $path : null;
     }
 }

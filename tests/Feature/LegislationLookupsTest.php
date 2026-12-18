@@ -7,6 +7,8 @@ use App\Filament\Resources\Laws\LawResource;
 use App\Filament\Resources\LegalSections\LegalSectionResource;
 use App\Filament\Resources\Organizations\OrganizationResource;
 use App\Filament\Resources\Organizations\Pages\ManageOrganizations;
+use App\Filament\Resources\RegulationTypes\Pages\ManageRegulationTypes;
+use App\Filament\Resources\RegulationTypes\RegulationTypeResource;
 use App\Models\Admin;
 use App\Models\LegalDocument;
 use Filament\Actions\Testing\TestAction;
@@ -71,4 +73,5 @@ it('manages the lookup in the legislation group and protects linked laws', funct
 })->with([
     'law categories' => [LawCategoryResource::class, ManageLawCategories::class, 'LawCategory', 'law_category_id', 'تصنيفات القوانين'],
     'issuing authorities' => [OrganizationResource::class, ManageOrganizations::class, 'Organization', 'issuing_organization_id', 'الجهات المصدرة'],
+    'regulation types' => [RegulationTypeResource::class, ManageRegulationTypes::class, 'RegulationType', 'regulation_type_id', 'أنواع اللوائح'],
 ]);

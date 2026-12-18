@@ -138,5 +138,16 @@
     "Issuing authority information": "Issuing authority information",
     "Linked laws": "Linked laws",
     "Law number": "Law number",
-    "Issue year": "Issue year"
+    "Issue year": "Issue year",
+    "Regulation": "Regulation",
+    "Regulations": "Regulations",
+    "Regulation number": "Regulation number",
+    "Regulation information": "Regulation information",
+    "Regulation type": "Regulation type",
+    "Regulation types": "Regulation types",
+    "Regulation type information": "Regulation type information",
+    "Regulation chapters": "Regulation chapters",
+    "Implemented law": "Implemented law",
+    "Linked regulations": "Linked regulations",
+    "Linked documents": "Linked documents"
 }

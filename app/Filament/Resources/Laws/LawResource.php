@@ -3,14 +3,15 @@
 namespace App\Filament\Resources\Laws;
 
 use App\Enums\AdminNavigationGroup;
+use App\Enums\LegalCatalog;
 use App\Filament\Resources\Laws\Pages\CreateLaw;
 use App\Filament\Resources\Laws\Pages\EditLaw;
 use App\Filament\Resources\Laws\Pages\ListLaws;
 use App\Filament\Resources\Laws\Pages\ViewLaw;
 use App\Filament\Resources\Laws\RelationManagers\LawChaptersRelationManager;
-use App\Filament\Resources\Laws\Schemas\LawForm;
-use App\Filament\Resources\Laws\Schemas\LawInfolist;
-use App\Filament\Resources\Laws\Tables\LawsTable;
+use App\Filament\Resources\LegalDocuments\Schemas\LegalPublicationForm;
+use App\Filament\Resources\LegalDocuments\Schemas\LegalPublicationInfolist;
+use App\Filament\Resources\LegalDocuments\Tables\LegalPublicationsTable;
 use App\Models\LegalDocument;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -33,6 +34,8 @@ class LawResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    protected static LegalCatalog $catalog = LegalCatalog::Laws;
+
     public static function getModelLabel(): string
     {
         return __('Law');
@@ -45,22 +48,22 @@ class LawResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->laws();
+        return parent::getEloquentQuery()->inCatalog(static::$catalog);
     }
 
     public static function form(Schema $schema): Schema
     {
-        return LawForm::configure($schema);
+        return LegalPublicationForm::configure($schema, static::$catalog);
     }
 
     public static function infolist(Schema $schema): Schema
     {
-        return LawInfolist::configure($schema);
+        return LegalPublicationInfolist::configure($schema, static::$catalog);
     }
 
     public static function table(Table $table): Table
     {
-        return LawsTable::configure($table);
+        return LegalPublicationsTable::configure($table, static::$catalog);
     }
 
     public static function getRelations(): array
