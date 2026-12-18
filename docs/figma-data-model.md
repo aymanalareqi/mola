@@ -69,7 +69,7 @@ The Figma price is sample content. The final price, payment methods, and downloa
 
 | Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
 | --- | --- | --- | --- |
-| `Publication` | Title, publication type, cover or image, and download. The design includes research, statistics, legal guides and bulletins, and an archive. | `title`, `summary` | `slug`, `publication_type`, `cover_path`, `file_path`, `published_at`, `status`, optional `is_featured`. The archive queries the same records and Gazette issues use `GazetteIssue`. The statistics frame has an empty state, so its data structure depends on the material to be published. |
+| `Publication` | Searchable cards for studies and research and for legal guides and bulletins. | `title`, `summary` | `type`, `slug`, `cover_path` on the uploads disk, and optional private `file_path`. A blank `published_at` is a draft, and future dates schedule publication. Public downloads are available only for eligible published records. Gazette issues use `GazetteIssue`. The archive and statistics designs describe future sections. |
 | `LibraryItem` | Reference title, description, cover, category, publication year, organization, and optional download. The search field mentions title, author, or subject. | `title`, `summary`, `author_name`, `subject` | `cover_path`, `library_category_id`, `organization_id`, `publication_year`, optional `file_path`, `status`. Introduce an author relationship if editors need reusable author records. |
 | `LibraryCategory` | Legal book, reference book, academic journal, and institutional reference filters. | `name` | `key`, `sort_order`. Search results and unavailable downloads use existing library records. |
 

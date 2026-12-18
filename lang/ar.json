@@ -221,5 +221,13 @@
     "shield.view_treaty_type": "عرض أنواع المعاهدات",
     "shield.create_treaty_type": "إضافة أنواع المعاهدات",
     "shield.update_treaty_type": "تعديل أنواع المعاهدات",
-    "shield.delete_treaty_type": "حذف أنواع المعاهدات"
+    "shield.delete_treaty_type": "حذف أنواع المعاهدات",
+    "Publication record": "إصدار",
+    "Publications": "الإصدارات",
+    "Publication information": "بيانات الإصدار",
+    "Publication type": "نوع الإصدار",
+    "Publication PDF": "ملف الإصدار PDF",
+    "Studies and research": "الدراسات والأبحاث",
+    "Legal guides and bulletins": "الأدلة والنشرات القانونية",
+    "Leave the publication date blank to save as a draft.": "اترك تاريخ النشر فارغًا للحفظ كمسودة."
 }

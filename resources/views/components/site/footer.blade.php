@@ -8,6 +8,7 @@
         'website.navigation.sectors_departments' => 'ministry.departments',
         'website.navigation.organizational_structure' => 'ministry.organization',
         'website.navigation.official_gazette' => 'gazette.index',
+        'website.navigation.publications' => 'publications.index',
     ];
     $groups = [
         'website.navigation.about_ministry' => ['website.navigation.ministry_overview', 'website.navigation.minister_message', 'website.navigation.sectors_departments', 'website.navigation.organizational_structure'],

@@ -149,7 +149,7 @@
                 </div>
 
                 @if ($isInternationalInstrument)
-                    {{ $documents->onEachSide(1)->links('legislation.instrument-pagination', [
+                    {{ $documents->onEachSide(1)->links('components.site.pagination', [
                         'paginationLabel' => __('website.'.$catalog->value.'.pagination'),
                     ]) }}
                 @else

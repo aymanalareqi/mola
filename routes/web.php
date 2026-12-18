@@ -2,11 +2,13 @@
 
 use App\Enums\LegalCatalog;
 use App\Enums\MinistryPage;
+use App\Enums\PublicationType;
 use App\Http\Controllers\ConstitutionController;
 use App\Http\Controllers\GazetteController;
 use App\Http\Controllers\LegalCatalogController;
 use App\Http\Controllers\MinistryOverviewController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PublicationController;
 use App\Http\Middleware\SetPublicLocale;
 use App\Livewire\Home;
 use Illuminate\Support\Facades\Config;
@@ -37,6 +39,19 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
     Route::get('/gazette/{slug}', [GazetteController::class, 'show'])->name('gazette.show');
     Route::get('/{locale}/gazette', [GazetteController::class, 'index'])->whereIn('locale', $locales)->name('gazette.localized.index');
     Route::get('/{locale}/gazette/{slug}', [GazetteController::class, 'show'])->whereIn('locale', $locales)->name('gazette.localized.show');
+
+    foreach (PublicationType::cases() as $type) {
+        $path = $type === PublicationType::Research ? '/publications' : '/publications/'.$type->value;
+        $name = $type->routeName();
+
+        Route::get($path, [PublicationController::class, 'index'])->defaults('type', $type->value)->name($name);
+        Route::get('/{locale}'.$path, [PublicationController::class, 'index'])
+            ->whereIn('locale', $locales)->defaults('type', $type->value)->name(str_replace('publications.', 'publications.localized.', $name));
+    }
+
+    Route::get('/publications/{slug}/pdf', [PublicationController::class, 'download'])->name('publications.download');
+    Route::get('/{locale}/publications/{slug}/pdf', [PublicationController::class, 'download'])
+        ->whereIn('locale', $locales)->name('publications.localized.download');
 
     Route::get('/legislation/constitution', [ConstitutionController::class, 'show'])->name('legislation.index');
     Route::get('/legislation/constitution/pdf', [ConstitutionController::class, 'download'])->name('legislation.pdf');

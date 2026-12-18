@@ -8,7 +8,7 @@
                         <img src="{{ asset('images/mola/site/legislation/agreements/page-right.svg') }}" alt="" class="ltr:rotate-180">
                     </span>
                 @else
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('website.agreements.previous_page') }}"
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('website.pagination.previous_page') }}"
                         class="grid h-10 w-7 place-items-center rounded-lg hover:bg-site-paper focus-visible:outline-2 focus-visible:outline-site-red">
                         <img src="{{ asset('images/mola/site/legislation/agreements/page-right.svg') }}" alt="" class="ltr:rotate-180">
                     </a>
@@ -26,7 +26,7 @@
                                     {{ $page }}
                                 </span>
                             @else
-                                <a href="{{ $url }}" aria-label="{{ __('website.agreements.page_number', ['number' => $page]) }}"
+                                <a href="{{ $url }}" aria-label="{{ __('website.pagination.page_number', ['number' => $page]) }}"
                                     class="grid min-h-10 min-w-[26px] place-items-center rounded-lg px-1 text-xl text-site-muted hover:bg-site-paper hover:text-site-red focus-visible:outline-2 focus-visible:outline-site-red">
                                     {{ $page }}
                                 </a>
@@ -38,7 +38,7 @@
 
             <li>
                 @if ($paginator->hasMorePages())
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('website.agreements.next_page') }}"
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('website.pagination.next_page') }}"
                         class="grid h-10 w-7 place-items-center rounded-lg hover:bg-site-paper focus-visible:outline-2 focus-visible:outline-site-red">
                         <img src="{{ asset('images/mola/site/legislation/agreements/page-left.svg') }}" alt="" class="ltr:rotate-180">
                     </a>
