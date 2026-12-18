@@ -101,5 +101,15 @@
     "website.regulations.information": "Document information",
     "website.regulations.content": "About the document",
     "website.regulations.empty": "No matching regulations.",
-    "website.regulations.implemented_law": "Implemented law"
+    "website.regulations.implemented_law": "Implemented law",
+    "website.agreements.type": "Type",
+    "website.agreements.year": "Signing year",
+    "website.agreements.parties": "Parties",
+    "website.agreements.subject": "Subject area",
+    "website.agreements.ratification": "Ratification status",
+    "website.agreements.details": "Agreement details",
+    "website.agreements.empty": "No matching agreements.",
+    "website.agreements.ratification_pending": "Pending ratification",
+    "website.agreements.ratification_ratified": "Ratified",
+    "website.agreements.ratification_not_ratified": "Not ratified"
 }

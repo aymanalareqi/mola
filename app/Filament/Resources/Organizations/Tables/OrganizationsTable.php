@@ -16,6 +16,7 @@ class OrganizationsTable
             ->columns([
                 TextColumn::make('name')->label(__('Name'))->translatable()->searchable(),
                 TextColumn::make('legal_documents_count')->label(__('Linked documents'))->counts('legalDocuments')->badge()->sortable(),
+                TextColumn::make('agreements_count')->label(__('Agreements as party'))->counts('agreements')->badge()->sortable(),
             ])
             ->defaultSort('id', 'desc')
             ->recordActions([ViewAction::make(), EditAction::make(), DeleteAction::make()]);

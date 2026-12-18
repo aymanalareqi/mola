@@ -1,6 +1,10 @@
 <?php
 
 use App\Enums\AdminNavigationGroup;
+use App\Filament\Resources\AgreementCategories\AgreementCategoryResource;
+use App\Filament\Resources\AgreementCategories\Pages\ManageAgreementCategories;
+use App\Filament\Resources\AgreementTypes\AgreementTypeResource;
+use App\Filament\Resources\AgreementTypes\Pages\ManageAgreementTypes;
 use App\Filament\Resources\LawCategories\LawCategoryResource;
 use App\Filament\Resources\LawCategories\Pages\ManageLawCategories;
 use App\Filament\Resources\Laws\LawResource;
@@ -74,4 +78,6 @@ it('manages the lookup in the legislation group and protects linked laws', funct
     'law categories' => [LawCategoryResource::class, ManageLawCategories::class, 'LawCategory', 'law_category_id', 'تصنيفات القوانين'],
     'issuing authorities' => [OrganizationResource::class, ManageOrganizations::class, 'Organization', 'issuing_organization_id', 'الجهات المصدرة'],
     'regulation types' => [RegulationTypeResource::class, ManageRegulationTypes::class, 'RegulationType', 'regulation_type_id', 'أنواع اللوائح'],
+    'agreement categories' => [AgreementCategoryResource::class, ManageAgreementCategories::class, 'AgreementCategory', 'agreement_category_id', 'تصنيفات الاتفاقيات'],
+    'agreement types' => [AgreementTypeResource::class, ManageAgreementTypes::class, 'AgreementType', 'agreement_type_id', 'أنواع الاتفاقيات'],
 ]);

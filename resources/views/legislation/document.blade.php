@@ -6,6 +6,7 @@
     $catalogLabel = __('website.'.$routePrefix);
     $indexUrl = PublicUrl::route($routePrefix.'.index');
     $isRegulation = $catalog === LegalCatalog::Regulations;
+    $isAgreement = $catalog === LegalCatalog::Agreements;
     $details = [
         'website.laws.authority' => $document->issuingOrganization?->name,
         'website.laws.year' => $document->issued_year,
@@ -14,6 +15,23 @@
             ? $document->regulationType?->name
             : __('website.laws.law'),
     ];
+    if ($isAgreement) {
+        $details = array_filter([
+            'website.laws.authority' => $document->issuingOrganization?->name,
+            'website.agreements.type' => $document->agreementType?->name,
+            'website.agreements.year' => $document->signed_year,
+            'website.agreements.parties' => $document->agreementParties->pluck('name')->join(app()->getLocale() === 'ar' ? '، ' : ', '),
+            'website.agreements.subject' => $document->subject,
+            'website.agreements.ratification' => $document->ratification_status
+                ? __('website.agreements.ratification_'.$document->ratification_status->value)
+                : null,
+        ], fn ($value) => filled($value));
+    }
+    $detailLabel = __(match ($catalog) {
+        LegalCatalog::Laws => 'website.laws.law_details',
+        LegalCatalog::Regulations => 'website.regulations.details',
+        LegalCatalog::Agreements => 'website.agreements.details',
+    });
 @endphp
 
 <x-site.layout :title="$document->title">
@@ -25,7 +43,7 @@
                     <span aria-hidden="true">/</span>
                     <a href="{{ $indexUrl }}" class="hover:underline">{{ $catalogLabel }}</a>
                     <span aria-hidden="true">/</span>
-                    <span aria-current="page" class="font-medium text-site-night">{{ __($isRegulation ? 'website.regulations.details' : 'website.laws.law_details') }}</span>
+                    <span aria-current="page" class="font-medium text-site-night">{{ $detailLabel }}</span>
                 </nav>
             </x-slot:breadcrumb>
             {{ $document->title }}
@@ -34,11 +52,15 @@
         <section class="rounded-2xl border border-site-border bg-white p-5 sm:p-8 print:border-0 print:p-0" aria-labelledby="law-information">
             <h2 id="law-information" class="flex items-center gap-3 border-b border-site-border pb-6 text-xl font-semibold text-site-night">
                 <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
-                {{ __($isRegulation ? 'website.regulations.information' : 'website.laws.information') }}
+                {{ __($catalog === LegalCatalog::Laws ? 'website.laws.information' : 'website.regulations.information') }}
             </h2>
 
             <div class="mt-5 flex flex-wrap items-center justify-between gap-6">
-                <dl class="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4 lg:gap-x-20">
+                <dl @class([
+                    'grid min-w-0 grid-cols-2 gap-x-8 gap-y-4',
+                    'w-full wrap-break-word sm:grid-cols-3 lg:w-auto lg:flex-1 xl:grid-cols-6' => $isAgreement,
+                    'sm:grid-cols-4 lg:gap-x-20' => ! $isAgreement,
+                ])>
                     @foreach ($details as $label => $value)
                         <div>
                             <dt class="text-sm text-site-muted">{{ __($label) }}</dt>
@@ -47,7 +69,7 @@
                     @endforeach
                 </dl>
 
-                <div x-data class="flex flex-wrap gap-2.5 print:hidden">
+                <div x-data class="flex shrink-0 flex-wrap gap-2.5 print:hidden">
                     <button type="button" x-on:click="window.print()"
                         class="min-h-12 rounded-lg border border-site-night px-6 text-sm font-semibold text-site-night hover:bg-site-paper focus-visible:outline-2 focus-visible:outline-site-red">
                         {{ __('website.legislation.print') }}
@@ -65,10 +87,10 @@
         <article class="rounded-2xl border border-site-border bg-white p-5 sm:p-6 print:border-0 print:p-0" aria-labelledby="law-content">
             <h2 id="law-content" class="flex items-center gap-3 border-b border-site-border pb-6 text-xl font-semibold text-site-night">
                 <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
-                {{ __($isRegulation ? 'website.regulations.content' : 'website.laws.content') }}
+                {{ __($catalog === LegalCatalog::Laws ? 'website.laws.content' : 'website.regulations.content') }}
             </h2>
 
-            @if ($isRegulation && $document->summary)
+            @if (($isRegulation || $isAgreement) && $document->summary)
                 <p class="mt-5 leading-relaxed wrap-break-word whitespace-pre-line">{{ $document->summary }}</p>
             @endif
 
@@ -94,9 +116,13 @@
                         @forelse ($section->articles as $article)
                             <section id="article-{{ $article->id }}" class="scroll-mt-4 py-5 print:break-inside-avoid">
                                 <h4 class="font-semibold text-site-night">
-                                    {{ __('website.legislation.article_number', ['number' => $article->number]) }}
-                                    @if ($article->title)
-                                        <span>— {{ $article->title }}</span>
+                                    @if ($isAgreement && $article->title)
+                                        {{ $article->title }}
+                                    @else
+                                        {{ __('website.legislation.article_number', ['number' => $article->number]) }}
+                                        @if ($article->title)
+                                            <span>— {{ $article->title }}</span>
+                                        @endif
                                     @endif
                                 </h4>
                                 <p class="mt-2 leading-relaxed whitespace-pre-line">{{ $article->body }}</p>
@@ -107,7 +133,9 @@
                     </div>
                 </section>
             @empty
-                <p class="py-5 text-site-muted">{{ __('website.legislation.empty') }}</p>
+                @if (! $isAgreement || blank($document->summary))
+                    <p class="py-5 text-site-muted">{{ __('website.legislation.empty') }}</p>
+                @endif
             @endforelse
 
             <div class="print:hidden">

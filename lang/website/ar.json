@@ -101,5 +101,15 @@
     "website.regulations.information": "بيانات الوثيقة",
     "website.regulations.content": "نبذة عن الوثيقة",
     "website.regulations.empty": "لا توجد لوائح مطابقة.",
-    "website.regulations.implemented_law": "القانون الذي تنفّذه اللائحة"
+    "website.regulations.implemented_law": "القانون الذي تنفّذه اللائحة",
+    "website.agreements.type": "النوع",
+    "website.agreements.year": "سنة التوقيع",
+    "website.agreements.parties": "الأطراف",
+    "website.agreements.subject": "المجال",
+    "website.agreements.ratification": "حالة التصديق",
+    "website.agreements.details": "تفاصيل الاتفاقية",
+    "website.agreements.empty": "لا توجد اتفاقيات مطابقة.",
+    "website.agreements.ratification_pending": "بانتظار التصديق",
+    "website.agreements.ratification_ratified": "مصدّق عليها",
+    "website.agreements.ratification_not_ratified": "غير مصدّق عليها"
 }

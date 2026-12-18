@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
@@ -19,6 +20,12 @@ class Organization extends Model
     public function legalDocuments(): HasMany
     {
         return $this->hasMany(LegalDocument::class, 'issuing_organization_id');
+    }
+
+    /** @return BelongsToMany<LegalDocument, $this> */
+    public function agreements(): BelongsToMany
+    {
+        return $this->belongsToMany(LegalDocument::class, 'agreement_parties');
     }
 
     public function getFallbackLocale(): string

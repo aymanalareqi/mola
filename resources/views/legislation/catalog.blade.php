@@ -1,9 +1,12 @@
+@use(App\Enums\LegalCatalog)
 @use(App\Support\PublicUrl)
 
 @php
     $routePrefix = 'legislation.'.$catalog->value;
     $catalogLabel = __('website.'.$routePrefix);
     $indexUrl = PublicUrl::route($routePrefix.'.index');
+    $isAgreement = $catalog === LegalCatalog::Agreements;
+    $yearLabel = __($isAgreement ? 'website.agreements.year' : 'website.laws.year');
     $fieldClass = 'h-12 w-full min-w-0 rounded-lg border border-site-border bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-site-red';
 @endphp
 
@@ -25,6 +28,9 @@
                     </h2>
 
                     <form action="{{ $indexUrl }}" method="get" role="search" class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_7rem]">
+                        @if ($isAgreement && $category !== null)
+                            <input type="hidden" name="category" value="{{ $category }}">
+                        @endif
                         <label class="min-w-0">
                             <span class="sr-only">{{ __('website.laws.search') }}</span>
                             <input type="search" name="q" value="{{ $search }}" maxlength="100"
@@ -32,18 +38,18 @@
                         </label>
                         <label class="relative min-w-0">
                             <span class="sr-only">{{ __('website.laws.category') }}</span>
-                            <select name="category" class="{{ $fieldClass }} appearance-none pe-9">
+                            <select name="{{ $isAgreement ? 'type' : 'category' }}" class="{{ $fieldClass }} appearance-none pe-9">
                                 <option value="">{{ __('website.laws.category') }}</option>
-                                @foreach ($categories as $option)
-                                    <option value="{{ $option->id }}" @selected($category === $option->id)>{{ $option->name }}</option>
+                                @foreach ($types as $option)
+                                    <option value="{{ $option->id }}" @selected($type === $option->id)>{{ $option->name }}</option>
                                 @endforeach
                             </select>
                             <img src="{{ asset('images/mola/site/gazette/chevron.svg') }}" alt="" class="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2">
                         </label>
                         <label class="relative min-w-0">
-                            <span class="sr-only">{{ __('website.laws.year') }}</span>
+                            <span class="sr-only">{{ $yearLabel }}</span>
                             <select name="year" class="{{ $fieldClass }} appearance-none pe-9">
-                                <option value="">{{ __('website.laws.year') }}</option>
+                                <option value="">{{ $yearLabel }}</option>
                                 @foreach ($years as $option)
                                     <option value="{{ $option }}" @selected($year === $option)>{{ $option }}</option>
                                 @endforeach
@@ -64,7 +70,7 @@
                             {{ __('website.news.search_button') }}
                         </button>
                     </form>
-                    @if ($search !== '' || $category !== null || $year !== null || $authority !== null)
+                    @if ($search !== '' || $category !== null || $type !== null || $year !== null || $authority !== null)
                         <a href="{{ $indexUrl }}" class="mt-4 inline-block text-sm font-semibold text-site-red hover:underline">
                             {{ __('website.legislation.clear') }}
                         </a>
@@ -75,7 +81,7 @@
                     @forelse ($documents as $document)
                         <article class="flex min-w-0 flex-col rounded-2xl border border-site-border bg-white px-4 py-5">
                             <div class="flex grow flex-col px-2">
-                                <p class="text-sm text-site-red">{{ $document->{$catalog->categoryRelationship()}?->name }}</p>
+                                <p class="text-sm text-site-red">{{ $document->{$typeRelationship}?->name }}</p>
                                 <h3 class="mt-4 text-lg leading-relaxed font-semibold wrap-break-word text-site-night">{{ $document->title }}</h3>
                                 @if ($document->summary)
                                     <p class="mt-2 mb-4 line-clamp-3 text-sm leading-relaxed wrap-break-word text-site-muted">{{ $document->summary }}</p>
@@ -83,11 +89,15 @@
                             </div>
 
                             <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 px-2 pb-3 text-sm text-site-muted">
-                                <span>{{ __('website.laws.number_value', ['number' => $document->document_number]) }}</span>
-                                <span aria-hidden="true">•</span>
-                                <span>{{ $document->issued_year }}</span>
-                                <span aria-hidden="true">•</span>
-                                <span>{{ $document->issuingOrganization?->name }}</span>
+                                @if ($document->document_number)
+                                    <span>{{ __('website.laws.number_value', ['number' => $document->document_number]) }}</span>
+                                    <span aria-hidden="true">•</span>
+                                @endif
+                                <span>{{ $document->{$yearColumn} }}</span>
+                                @if ($document->issuingOrganization)
+                                    <span aria-hidden="true">•</span>
+                                    <span>{{ $document->issuingOrganization->name }}</span>
+                                @endif
                             </div>
 
                             <a href="{{ PublicUrl::route($routePrefix.'.show', ['slug' => $document->slug]) }}"

@@ -1,6 +1,10 @@
 <?php
 
 use App\Filament\Resources\Admins\AdminResource;
+use App\Filament\Resources\AgreementCategories\AgreementCategoryResource;
+use App\Filament\Resources\Agreements\AgreementResource;
+use App\Filament\Resources\Agreements\Resources\AgreementChapters\AgreementChapterResource;
+use App\Filament\Resources\AgreementTypes\AgreementTypeResource;
 use App\Filament\Resources\GazetteIssues\GazetteIssueResource;
 use App\Filament\Resources\HomeQuickLinks\HomeQuickLinkResource;
 use App\Filament\Resources\HomeSlides\HomeSlideResource;
@@ -44,10 +48,13 @@ return [
             LawCategoryResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             OrganizationResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             RegulationTypeResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            AgreementCategoryResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            AgreementTypeResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
         ],
         'exclude' => [
             AdminResource::class, LawResource::class, LawChapterResource::class, LegalSectionResource::class,
             RegulationResource::class, RegulationChapterResource::class,
+            AgreementResource::class, AgreementChapterResource::class,
         ],
     ],
     'localization' => [
