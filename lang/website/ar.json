@@ -131,5 +131,18 @@
     "website.pagination.previous_page": "الصفحة السابقة",
     "website.pagination.next_page": "الصفحة التالية",
     "website.pagination.page_number": "الصفحة :number",
-    "website.publications.pagination": "صفحات الإصدارات"
+    "website.publications.pagination": "صفحات الإصدارات",
+    "website.library.intro": "بوابتك للوصول إلى الكتب والمراجع والمصادر القانونية المتخصصة.",
+    "website.library.search_heading": "ابحث في المكتبة",
+    "website.library.search": "ابحث بعنوان الكتاب أو المؤلف أو الموضوع…",
+    "website.library.category": "القسم",
+    "website.library.organization": "الجهة",
+    "website.library.year": "سنة النشر",
+    "website.library.choose_category": "اختر قسمًا لعرض العناوين المطابقة.",
+    "website.library.choose_year": "اختر سنة لعرض العناوين المنشورة فيها.",
+    "website.library.clear_filter": "إلغاء التحديد",
+    "website.library.close": "إغلاق",
+    "website.library.empty": "لا توجد مراجع منشورة في المكتبة حاليًا.",
+    "website.library.no_results": "لم نجد مراجع مطابقة للبحث والفلاتر المحددة.",
+    "website.library.pagination": "صفحات المكتبة القانونية"
 }

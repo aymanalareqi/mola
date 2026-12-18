@@ -229,5 +229,18 @@
     "Publication PDF": "ملف الإصدار PDF",
     "Studies and research": "الدراسات والأبحاث",
     "Legal guides and bulletins": "الأدلة والنشرات القانونية",
-    "Leave the publication date blank to save as a draft.": "اترك تاريخ النشر فارغًا للحفظ كمسودة."
+    "Leave the publication date blank to save as a draft.": "اترك تاريخ النشر فارغًا للحفظ كمسودة.",
+    "Legal Library": "المكتبة القانونية",
+    "Library reference": "مرجع المكتبة",
+    "Library references": "مراجع المكتبة",
+    "Library category": "تصنيف المكتبة",
+    "Library categories": "تصنيفات المكتبة",
+    "Linked references": "المراجع المرتبطة",
+    "Reference information": "بيانات المرجع",
+    "Reference files": "ملفات المرجع",
+    "Reference PDF": "ملف المرجع PDF",
+    "Organization": "الجهة",
+    "Author": "المؤلف",
+    "Subject": "الموضوع",
+    "Publication year": "سنة النشر"
 }

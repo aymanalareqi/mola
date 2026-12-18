@@ -9,6 +9,7 @@
         'website.navigation.ministry' => 'ministry',
         'website.navigation.legislation' => 'legislation',
         'website.navigation.publications' => 'publications',
+        'website.navigation.legal_library' => 'legal-library',
         'website.navigation.official_gazette' => 'gazette',
         'website.navigation.media_center' => 'news',
     ];

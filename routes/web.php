@@ -6,6 +6,7 @@ use App\Enums\PublicationType;
 use App\Http\Controllers\ConstitutionController;
 use App\Http\Controllers\GazetteController;
 use App\Http\Controllers\LegalCatalogController;
+use App\Http\Controllers\LegalLibraryController;
 use App\Http\Controllers\MinistryOverviewController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PublicationController;
@@ -52,6 +53,13 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
     Route::get('/publications/{slug}/pdf', [PublicationController::class, 'download'])->name('publications.download');
     Route::get('/{locale}/publications/{slug}/pdf', [PublicationController::class, 'download'])
         ->whereIn('locale', $locales)->name('publications.localized.download');
+
+    Route::get('/legal-library', [LegalLibraryController::class, 'index'])->name('legal-library.index');
+    Route::get('/legal-library/{slug}/pdf', [LegalLibraryController::class, 'download'])->name('legal-library.download');
+    Route::get('/{locale}/legal-library', [LegalLibraryController::class, 'index'])
+        ->whereIn('locale', $locales)->name('legal-library.localized.index');
+    Route::get('/{locale}/legal-library/{slug}/pdf', [LegalLibraryController::class, 'download'])
+        ->whereIn('locale', $locales)->name('legal-library.localized.download');
 
     Route::get('/legislation/constitution', [ConstitutionController::class, 'show'])->name('legislation.index');
     Route::get('/legislation/constitution/pdf', [ConstitutionController::class, 'download'])->name('legislation.pdf');

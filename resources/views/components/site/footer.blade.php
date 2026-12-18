@@ -7,6 +7,7 @@
         'website.navigation.minister_message' => 'ministry.message',
         'website.navigation.sectors_departments' => 'ministry.departments',
         'website.navigation.organizational_structure' => 'ministry.organization',
+        'website.navigation.legal_library' => 'legal-library.index',
         'website.navigation.official_gazette' => 'gazette.index',
         'website.navigation.publications' => 'publications.index',
     ];

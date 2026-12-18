@@ -131,5 +131,18 @@
     "website.pagination.previous_page": "Previous page",
     "website.pagination.next_page": "Next page",
     "website.pagination.page_number": "Page :number",
-    "website.publications.pagination": "Publication pages"
+    "website.publications.pagination": "Publication pages",
+    "website.library.intro": "Explore books, references, and specialist legal resources.",
+    "website.library.search_heading": "Search the library",
+    "website.library.search": "Search by title, author, or subject…",
+    "website.library.category": "Category",
+    "website.library.organization": "Organization",
+    "website.library.year": "Publication year",
+    "website.library.choose_category": "Choose a category to find matching references.",
+    "website.library.choose_year": "Choose a year to find references published in it.",
+    "website.library.clear_filter": "Clear selection",
+    "website.library.close": "Close",
+    "website.library.empty": "The library has no published references yet.",
+    "website.library.no_results": "No references match your search and filters.",
+    "website.library.pagination": "Legal library pages"
 }
