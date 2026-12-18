@@ -4,6 +4,8 @@ use App\Filament\Resources\Admins\AdminResource;
 use App\Filament\Resources\GazetteIssues\GazetteIssueResource;
 use App\Filament\Resources\HomeQuickLinks\HomeQuickLinkResource;
 use App\Filament\Resources\HomeSlides\HomeSlideResource;
+use App\Filament\Resources\LegalDocuments\LegalDocumentResource;
+use App\Filament\Resources\LegalSections\LegalSectionResource;
 use App\Filament\Resources\MinistryOverview\MinistryOverviewResource;
 use App\Filament\Resources\News\NewsResource;
 use App\Filament\Resources\Roles\RoleResource;
@@ -31,8 +33,9 @@ return [
             NewsResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             GazetteIssueResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             MinistryOverviewResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            LegalDocumentResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
         ],
-        'exclude' => [AdminResource::class],
+        'exclude' => [AdminResource::class, LegalSectionResource::class],
     ],
     'localization' => [
         'enabled' => true,

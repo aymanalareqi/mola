@@ -1,0 +1,136 @@
+<?php
+
+use App\Filament\Resources\LegalDocuments\LegalDocumentResource;
+use App\Filament\Resources\LegalDocuments\Pages\CreateLegalDocument;
+use App\Filament\Resources\LegalSections\LegalSectionResource;
+use App\Filament\Resources\LegalSections\Pages\CreateLegalSection;
+use App\Filament\Resources\LegalSections\Pages\EditLegalSection;
+use App\Filament\Resources\LegalSections\Pages\ListLegalSections;
+use App\Filament\Resources\LegalSections\RelationManagers\ArticlesRelationManager;
+use App\Models\Admin;
+use App\Models\LegalDocument;
+use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+
+it('reads published chapters and searches by localized text and Arabic digits', function (): void {
+    $this->withoutVite();
+    Storage::fake('local');
+
+    $document = LegalDocument::create([
+        'slug' => LegalDocument::CONSTITUTION,
+        'title' => ['ar' => 'الدستور', 'en' => 'The Constitution'],
+        'is_active' => true,
+    ]);
+
+    $first = $document->sections()->create(['number' => 1, 'title' => ['ar' => 'المبادئ العامة', 'en' => 'Principles'], 'sort_order' => 1]);
+    $second = $document->sections()->create(['number' => 2, 'title' => ['ar' => 'أسس المجتمع', 'en' => 'Society'], 'sort_order' => 2]);
+    $first->articles()->create(['number' => 1, 'body' => ['ar' => 'نص اختباري أول', 'en' => 'First example text']]);
+    $second->articles()->create(['number' => 12, 'body' => ['ar' => 'عبارة عن المجتمع', 'en' => 'Example text about society']]);
+    $second->articles()->create(['number' => 15, 'body' => ['ar' => 'النفاذ إلى العدالة']]);
+
+    $this->get('/legislation/constitution')->assertOk()
+        ->assertSeeText('نص اختباري أول')->assertDontSeeText('عبارة عن المجتمع');
+    $this->get('/en/legislation/constitution?chapter='.$second->id)->assertOk()
+        ->assertSeeText('Example text about society')->assertDontSeeText('First example text')
+        ->assertSeeText('النفاذ إلى العدالة');
+    $this->get('/legislation/constitution?q='.rawurlencode('١٢'))->assertOk()
+        ->assertSeeText('عبارة عن المجتمع')->assertDontSeeText('النفاذ إلى العدالة');
+    $this->get('/en/legislation/constitution?q=about%20society')->assertOk()
+        ->assertSeeText('Example text about society')->assertDontSeeText('First example text');
+    $this->get('/en/legislation/constitution?q='.rawurlencode('العدالة'))->assertOk()->assertSeeText('النفاذ إلى العدالة');
+
+    Storage::disk('local')->put('legal-documents/constitution.pdf', '%PDF-1.4');
+    $document->update(['pdf_path' => 'legal-documents/constitution.pdf']);
+    $this->get('/en/legislation/constitution/pdf')->assertDownload('constitution.pdf');
+    $document->update(['is_active' => false]);
+    $this->get('/legislation/constitution')->assertNotFound();
+    $this->get('/legislation/constitution/pdf')->assertNotFound();
+});
+
+it('manages existing chapters in a table and saves articles through chapter actions', function (): void {
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    $admin = Admin::create(['name' => 'Constitution editor', 'email' => 'constitution@example.test', 'password' => 'test-editor-password']);
+    $admin->assignRole(Role::findOrCreate('panel_user', Admin::GUARD));
+    $this->actingAs($admin, Admin::GUARD)->get('/admin/legal-documents')->assertForbidden();
+    $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
+
+    Livewire::test(ListLegalSections::class)
+        ->assertActionHidden('create')
+        ->assertActionHasUrl('constitutionSettings', LegalDocumentResource::getUrl('create'));
+
+    Livewire::test(CreateLegalDocument::class)->fillForm([
+        'title' => ['ar' => 'الدستور', 'en' => 'The Constitution'],
+    ])->call('create')->assertHasNoFormErrors();
+
+    $document = LegalDocument::sole();
+    $otherSection = $document->sections()->create([
+        'number' => 2, 'title' => ['ar' => 'المجتمع', 'en' => 'Society'], 'sort_order' => 1,
+    ]);
+    Livewire::test(CreateLegalSection::class)
+        ->fillForm(['number' => 2, 'title' => ['ar' => 'المبادئ', 'en' => 'Principles']])
+        ->call('create')
+        ->assertHasFormErrors(['number' => 'unique'])
+        ->fillForm(['number' => 1])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $section = $document->sections()->where('number', 1)->sole();
+    expect($section->sort_order)->toBe(2);
+    $existing = $section->articles()->create(['number' => 1, 'body' => ['ar' => 'مادة محفوظة', 'en' => 'Existing article']]);
+    $otherDocument = LegalDocument::create(['slug' => 'other-document', 'title' => ['ar' => 'وثيقة أخرى']]);
+    $foreign = $otherDocument->sections()->create(['number' => 1, 'title' => ['ar' => 'باب آخر']]);
+
+    app()->setLocale('ar');
+    $this->get('/admin/legal-documents')->assertOk()->assertSeeText('أبواب الدستور')->assertSeeText('إعدادات الدستور');
+    app()->setLocale('en');
+    $this->get('/admin/legal-documents')->assertOk()->assertSeeText('Constitution Chapters')->assertSeeText('Constitution settings');
+
+    Livewire::test(ListLegalSections::class)
+        ->assertActionHasUrl('constitutionSettings', LegalDocumentResource::getUrl('edit', ['record' => $document]))
+        ->assertCanSeeTableRecords([$otherSection, $section], inOrder: true)
+        ->assertCanNotSeeTableRecords([$foreign])
+        ->call('setTranslatableColumnLocale', 'title', 'en')
+        ->searchTable('Principles')
+        ->assertCanSeeTableRecords([$section])
+        ->assertCanNotSeeTableRecords([$otherSection])
+        ->searchTable('')
+        ->call('toggleTableReordering')
+        ->call('reorderTable', [$section->getKey(), $otherSection->getKey()])
+        ->assertHasNoErrors();
+
+    expect($document->sections()->pluck('id')->all())->toBe([$section->id, $otherSection->id]);
+
+    $this->get(LegalSectionResource::getUrl('edit', ['record' => $foreign]))->assertNotFound();
+    $editUrl = LegalSectionResource::getUrl('edit', ['record' => $section]);
+    $this->get($editUrl)->assertOk();
+
+    $table = Livewire::test(ArticlesRelationManager::class, ['ownerRecord' => $section, 'pageClass' => EditLegalSection::class])
+        ->assertCanSeeTableRecords([$existing])
+        ->callAction(TestAction::make('create')->table(), [
+            'number' => 2, 'body' => ['ar' => 'مادة تجريبية', 'en' => 'Example article'],
+        ])->assertHasNoActionErrors();
+
+    $article = $section->articles()->where('number', 2)->sole();
+    $table->callAction(TestAction::make('edit')->table($article), ['body.en' => 'Updated example article'])
+        ->assertHasNoActionErrors();
+
+    expect($article->refresh()->getTranslations('body'))
+        ->toBe(['ar' => 'مادة تجريبية', 'en' => 'Updated example article']);
+
+    $admin->removeRole(Admin::SUPER_ADMIN_ROLE);
+    $admin->givePermissionTo(
+        Permission::findOrCreate('ViewAny:LegalDocument', Admin::GUARD),
+        Permission::findOrCreate('View:LegalDocument', Admin::GUARD),
+    );
+    $this->get('/admin/legal-documents')->assertOk();
+    $this->get($editUrl)->assertForbidden();
+    $this->get(LegalSectionResource::getUrl('view', ['record' => $section]))->assertOk();
+
+    $admin->givePermissionTo(Permission::findOrCreate('Update:LegalDocument', Admin::GUARD));
+    $this->get($editUrl)->assertOk();
+});

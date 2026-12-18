@@ -108,5 +108,20 @@
     "Arabic text": "النص بالعربية",
     "English text": "النص بالإنجليزية",
     "Photos": "الصور",
-    "Items": "العناصر"
+    "Items": "العناصر",
+    "Constitution": "الدستور",
+    "Constitution chapter": "باب الدستور",
+    "Constitution chapters": "أبواب الدستور",
+    "Constitution settings": "إعدادات الدستور",
+    "Document information": "معلومات الوثيقة",
+    "Chapters and articles": "الأبواب والمواد",
+    "Chapters": "الأبواب",
+    "Chapter": "الباب",
+    "Chapter information": "معلومات الباب",
+    "Chapter number": "رقم الباب",
+    "Articles": "المواد",
+    "Article": "المادة",
+    "Article information": "معلومات المادة",
+    "Article number": "رقم المادة",
+    "PDF file": "ملف PDF"
 }

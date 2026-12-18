@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\MinistryPage;
+use App\Http\Controllers\ConstitutionController;
 use App\Http\Controllers\GazetteController;
 use App\Http\Controllers\MinistryOverviewController;
 use App\Http\Controllers\NewsController;
@@ -21,6 +22,13 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
     Route::get('/gazette/{slug}', [GazetteController::class, 'show'])->name('gazette.show');
     Route::get('/{locale}/gazette', [GazetteController::class, 'index'])->whereIn('locale', $locales)->name('gazette.localized.index');
     Route::get('/{locale}/gazette/{slug}', [GazetteController::class, 'show'])->whereIn('locale', $locales)->name('gazette.localized.show');
+
+    Route::get('/legislation/constitution', [ConstitutionController::class, 'show'])->name('legislation.index');
+    Route::get('/legislation/constitution/pdf', [ConstitutionController::class, 'download'])->name('legislation.pdf');
+    Route::get('/{locale}/legislation/constitution', [ConstitutionController::class, 'show'])
+        ->whereIn('locale', $locales)->name('legislation.localized.index');
+    Route::get('/{locale}/legislation/constitution/pdf', [ConstitutionController::class, 'download'])
+        ->whereIn('locale', $locales)->name('legislation.localized.pdf');
 
     foreach (MinistryPage::cases() as $page) {
         Route::get('/ministry'.$page->path(), MinistryOverviewController::class)

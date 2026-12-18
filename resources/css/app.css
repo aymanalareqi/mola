@@ -179,3 +179,19 @@
     transform: rotate(-90deg) translateX(50%);
     transform-origin: top right;
 }
+
+@media print {
+    body:has(.constitution-reader) > .relative > header,
+    body:has(.constitution-reader) > footer {
+        display: none;
+    }
+
+    .constitution-reader {
+        width: 100%;
+        padding-block: 0;
+    }
+
+    .constitution-reader [id^='article-'] {
+        break-inside: avoid;
+    }
+}
