@@ -242,5 +242,11 @@
     "Organization": "الجهة",
     "Author": "المؤلف",
     "Subject": "الموضوع",
-    "Publication year": "سنة النشر"
+    "Publication year": "سنة النشر",
+    "Media Center": "المركز الإعلامي",
+    "Event": "فعالية",
+    "Events": "الفعاليات",
+    "Event date": "تاريخ الفعالية",
+    "Event content": "محتوى الفعالية",
+    "Event details": "تفاصيل الفعالية"
 }

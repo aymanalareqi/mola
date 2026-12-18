@@ -242,5 +242,11 @@
     "Organization": "Organization",
     "Author": "Author",
     "Subject": "Subject",
-    "Publication year": "Publication year"
+    "Publication year": "Publication year",
+    "Media Center": "Media Center",
+    "Event": "Event",
+    "Events": "Events",
+    "Event date": "Event date",
+    "Event content": "Event content",
+    "Event details": "Event details"
 }

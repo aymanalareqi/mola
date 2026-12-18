@@ -12,7 +12,9 @@
         'size-20 sm:size-25' => $compact,
     ])>
     <div class="min-w-0 flex-1 space-y-2.5">
-        <time datetime="{{ $article->published_at->toDateString() }}" class="block text-sm leading-[22px] font-medium text-site-red">{{ $article->published_at->format('Y/m/d') }}</time>
+        @if ($date = $article->displayDate())
+            <time datetime="{{ $date->toDateString() }}" class="block text-sm leading-[22px] font-medium text-site-red">{{ $date->format('Y/m/d') }}</time>
+        @endif
         <h3 class="text-lg leading-7 font-semibold wrap-break-word text-site-night group-hover:underline lg:leading-8">{{ $article->title }}</h3>
     </div>
 </a>

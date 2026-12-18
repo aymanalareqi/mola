@@ -144,5 +144,12 @@
     "website.library.close": "Close",
     "website.library.empty": "The library has no published references yet.",
     "website.library.no_results": "No references match your search and filters.",
-    "website.library.pagination": "Legal library pages"
+    "website.library.pagination": "Legal library pages",
+    "website.media.sections": "Sections",
+    "website.media.intro": "The ministry’s latest news, events, media, and press statements.",
+    "website.media.no_results": "No results match your search.",
+    "website.events.title": "Events",
+    "website.events.search": "Search events…",
+    "website.events.empty": "There are no published events to display.",
+    "website.events.related": "More events"
 }

@@ -7,8 +7,8 @@ use App\Http\Controllers\ConstitutionController;
 use App\Http\Controllers\GazetteController;
 use App\Http\Controllers\LegalCatalogController;
 use App\Http\Controllers\LegalLibraryController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MinistryOverviewController;
-use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PublicationController;
 use App\Http\Middleware\SetPublicLocale;
 use App\Livewire\Home;
@@ -29,12 +29,16 @@ foreach ([
 }
 
 Route::middleware(SetPublicLocale::class)->group(function (): void {
-    Route::get('/news', [NewsController::class, 'index'])->name('news.index');
-    Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
-
     $locales = array_keys(Config::array('laravellocalization.supportedLocales'));
-    Route::get('/{locale}/news', [NewsController::class, 'index'])->whereIn('locale', $locales)->name('news.localized.index');
-    Route::get('/{locale}/news/{slug}', [NewsController::class, 'show'])->whereIn('locale', $locales)->name('news.localized.show');
+
+    foreach (['news', 'events'] as $section) {
+        Route::get('/'.$section, [MediaController::class, 'index'])->defaults('media', $section)->name($section.'.index');
+        Route::get('/'.$section.'/{slug}', [MediaController::class, 'show'])->defaults('media', $section)->name($section.'.show');
+        Route::get('/{locale}/'.$section, [MediaController::class, 'index'])
+            ->whereIn('locale', $locales)->defaults('media', $section)->name($section.'.localized.index');
+        Route::get('/{locale}/'.$section.'/{slug}', [MediaController::class, 'show'])
+            ->whereIn('locale', $locales)->defaults('media', $section)->name($section.'.localized.show');
+    }
 
     Route::get('/gazette', [GazetteController::class, 'index'])->name('gazette.index');
     Route::get('/gazette/{slug}', [GazetteController::class, 'show'])->name('gazette.show');

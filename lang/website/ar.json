@@ -144,5 +144,12 @@
     "website.library.close": "إغلاق",
     "website.library.empty": "لا توجد مراجع منشورة في المكتبة حاليًا.",
     "website.library.no_results": "لم نجد مراجع مطابقة للبحث والفلاتر المحددة.",
-    "website.library.pagination": "صفحات المكتبة القانونية"
+    "website.library.pagination": "صفحات المكتبة القانونية",
+    "website.media.sections": "الأقسام",
+    "website.media.intro": "آخر أخبار الوزارة وفعالياتها وموادها الإعلامية وبياناتها الصحفية.",
+    "website.media.no_results": "لم نجد نتائج مطابقة للبحث.",
+    "website.events.title": "الفعاليات",
+    "website.events.search": "ابحث في الفعاليات…",
+    "website.events.empty": "لا توجد فعاليات منشورة لعرضها.",
+    "website.events.related": "المزيد من الفعاليات"
 }

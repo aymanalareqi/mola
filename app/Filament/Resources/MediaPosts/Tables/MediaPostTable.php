@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Resources\News\Tables;
+namespace App\Filament\Resources\MediaPosts\Tables;
 
 use App\Enums\MediaPostStatus;
 use Filament\Actions\EditAction;
@@ -10,14 +10,15 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
-class NewsTable
+class MediaPostTable
 {
-    public static function configure(Table $table): Table
+    public static function configure(Table $table, bool $event = false): Table
     {
         return $table
             ->columns([
                 ImageColumn::make('cover_path')->label(__('Image'))->visibility('public'),
                 TextColumn::make('title')->label(__('Title'))->translatable()->searchable(),
+                ...($event ? [TextColumn::make('event_on')->label(__('Event date'))->date()->sortable()] : []),
                 TextColumn::make('status')->label(__('Status'))->badge(),
                 TextColumn::make('published_at')->label(__('Publication date'))->dateTime()->sortable(),
             ])

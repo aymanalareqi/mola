@@ -3,13 +3,13 @@
 namespace App\Filament\Resources\News;
 
 use App\Enums\AdminNavigationGroup;
+use App\Filament\Resources\MediaPosts\Schemas\MediaPostForm;
+use App\Filament\Resources\MediaPosts\Schemas\MediaPostInfolist;
+use App\Filament\Resources\MediaPosts\Tables\MediaPostTable;
 use App\Filament\Resources\News\Pages\CreateNews;
 use App\Filament\Resources\News\Pages\EditNews;
 use App\Filament\Resources\News\Pages\ListNews;
 use App\Filament\Resources\News\Pages\ViewNews;
-use App\Filament\Resources\News\Schemas\NewsForm;
-use App\Filament\Resources\News\Schemas\NewsInfolist;
-use App\Filament\Resources\News\Tables\NewsTable;
 use App\Models\MediaPost;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -25,7 +25,7 @@ class NewsResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
 
-    protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::Content;
+    protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::MediaCenter;
 
     protected static ?int $navigationSort = 40;
 
@@ -33,17 +33,17 @@ class NewsResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return NewsForm::configure($schema);
+        return MediaPostForm::configure($schema);
     }
 
     public static function infolist(Schema $schema): Schema
     {
-        return NewsInfolist::configure($schema);
+        return MediaPostInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table
     {
-        return NewsTable::configure($table);
+        return MediaPostTable::configure($table);
     }
 
     public static function getModelLabel(): string

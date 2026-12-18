@@ -3,6 +3,7 @@
 use App\Filament\Resources\Admins\AdminResource;
 use App\Filament\Resources\Agreements\AgreementResource;
 use App\Filament\Resources\Agreements\Resources\AgreementChapters\AgreementChapterResource;
+use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\GazetteIssues\GazetteIssueResource;
 use App\Filament\Resources\HomeQuickLinks\HomeQuickLinkResource;
 use App\Filament\Resources\HomeSlides\HomeSlideResource;
@@ -51,6 +52,7 @@ return [
             HomeSlideResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             HomeQuickLinkResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             NewsResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            EventResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             GazetteIssueResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             PublicationResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             LibraryItemResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],

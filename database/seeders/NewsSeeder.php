@@ -88,8 +88,11 @@ EN,
             ],
         ];
 
+        $occupied = MediaPost::query()->whereKey(array_keys($articles))->pluck('type', 'id');
+        $articles = collect($articles)->sortBy(fn (array $article, int $id): bool => $occupied->has($id));
+
         foreach ($articles as $id => $article) {
-            if (MediaPost::query()->whereKey($id)->orWhere('slug', $article['slug'])->exists()) {
+            if ($occupied->get($id) === MediaPost::TYPE_NEWS || MediaPost::query()->where('slug', $article['slug'])->exists()) {
                 continue;
             }
 
@@ -100,7 +103,9 @@ EN,
                 throw new RuntimeException("Could not store the news cover [{$filename}].");
             }
 
-            MediaPost::query()->firstOrCreate(['id' => $id], [
+            $identity = $occupied->has($id) ? ['slug' => $article['slug']] : ['id' => $id];
+
+            MediaPost::query()->firstOrCreate($identity, [
                 'slug' => $article['slug'],
                 'title' => $article['title'],
                 'summary' => $article['summary'] ?? null,

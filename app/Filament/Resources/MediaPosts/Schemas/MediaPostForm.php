@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Resources\News\Schemas;
+namespace App\Filament\Resources\MediaPosts\Schemas;
 
 use App\Enums\MediaPostStatus;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
@@ -14,12 +15,12 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Validation\Rule;
 
-class NewsForm
+class MediaPostForm
 {
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, bool $event = false): Schema
     {
         return $schema->components([
-            Section::make(__('News content'))
+            Section::make(__($event ? 'Event content' : 'News content'))
                 ->columnSpanFull()
                 ->columns(2)
                 ->schema([
@@ -29,10 +30,11 @@ class NewsForm
                         ->regex('/\A[\pL\pN]+(?:-[\pL\pN]+)*\z/u')
                         ->required()->unique(ignoreRecord: true),
                     Textarea::make('summary')->label(__('Summary'))->maxLength(2000)->translatable(),
-                    FileUpload::make('cover_path')->label(__('Image'))->directory('news')
+                    FileUpload::make('cover_path')->label(__('Image'))->directory($event ? 'events' : 'news')
                         ->visibility('public')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                         ->maxSize(5120)->preventFilePathTampering()->required(),
-                    Textarea::make('body')->label(__('Article body'))->rows(10)->columnSpanFull()
+                    ...($event ? [DatePicker::make('event_on')->label(__('Event date'))] : []),
+                    Textarea::make('body')->label(__($event ? 'Event details' : 'Article body'))->rows(10)->columnSpanFull()
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
                 ]),
             Section::make(__('Publication'))
