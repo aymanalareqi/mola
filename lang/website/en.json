@@ -79,5 +79,20 @@
     "website.legislation.copied": "Copied.",
     "website.legislation.copy_failed": "Could not copy.",
     "website.legislation.previous": "Previous chapter",
-    "website.legislation.next": "Next chapter"
+    "website.legislation.next": "Next chapter",
+    "website.laws.search": "Search laws…",
+    "website.laws.category": "Document type",
+    "website.laws.year": "Issue year",
+    "website.laws.authority": "Issuing authority",
+    "website.laws.number": "Law number",
+    "website.laws.number_value": "No. :number",
+    "website.laws.details": "View details",
+    "website.laws.details_for": "View details for :title",
+    "website.laws.empty": "No matching laws.",
+    "website.laws.information": "Law information",
+    "website.laws.content": "Law content",
+    "website.laws.legislation_type": "Legislation type",
+    "website.laws.law": "Law",
+    "website.laws.law_details": "Law details",
+    "website.laws.breadcrumb": "Breadcrumb"
 }

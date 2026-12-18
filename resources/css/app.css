@@ -181,17 +181,22 @@
 }
 
 @media print {
-    body:has(.constitution-reader) > .relative > header,
-    body:has(.constitution-reader) > footer {
+    body:has(.constitution-reader, .law-reader) > .relative > header,
+    body:has(.constitution-reader, .law-reader) > footer {
         display: none;
     }
 
-    .constitution-reader {
+    .constitution-reader,
+    .law-reader {
         width: 100%;
         padding-block: 0;
     }
 
     .constitution-reader [id^='article-'] {
         break-inside: avoid;
+    }
+
+    .law-reader .site-page-heading::before {
+        display: none;
     }
 }

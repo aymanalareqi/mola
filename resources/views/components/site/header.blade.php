@@ -11,6 +11,7 @@
         'website.navigation.official_gazette' => 'gazette',
         'website.navigation.media_center' => 'news',
     ];
+    $sectionIndexRoutes = ['legislation' => 'legislation.laws.index'];
     $sections = [
         'website.navigation.ministry',
         'website.navigation.legislation',
@@ -40,7 +41,7 @@
                     @if (isset($sectionRoutes[$section]))
                         @php($active = request()->routeIs($sectionRoutes[$section].'.*'))
                         <li>
-                            <a href="{{ PublicUrl::route($sectionRoutes[$section].'.index') }}" @if ($active) aria-current="page" @endif @class(['relative py-3 focus-visible:outline-2 focus-visible:outline-site-gold', 'font-bold after:absolute after:start-1/2 after:top-full after:h-3 after:w-0.5 after:rounded-full after:bg-site-red' => $active])>{{ __($section) }}</a>
+                            <a href="{{ PublicUrl::route($sectionIndexRoutes[$sectionRoutes[$section]] ?? $sectionRoutes[$section].'.index') }}" @if ($active) aria-current="page" @endif @class(['relative py-3 focus-visible:outline-2 focus-visible:outline-site-gold', 'font-bold after:absolute after:start-1/2 after:top-full after:h-3 after:w-0.5 after:rounded-full after:bg-site-red' => $active])>{{ __($section) }}</a>
                         </li>
                     @else
                         <li>{{ __($section) }}</li>
@@ -74,7 +75,7 @@
                         @foreach ($sections as $section)
                             @if (isset($sectionRoutes[$section]))
                                 @php($active = request()->routeIs($sectionRoutes[$section].'.*'))
-                                <li><a href="{{ PublicUrl::route($sectionRoutes[$section].'.index') }}" @if ($active) aria-current="page" @endif @class(['block rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-site-red', 'bg-site-red/10 font-semibold text-site-red' => $active])>{{ __($section) }}</a></li>
+                                <li><a href="{{ PublicUrl::route($sectionIndexRoutes[$sectionRoutes[$section]] ?? $sectionRoutes[$section].'.index') }}" @if ($active) aria-current="page" @endif @class(['block rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-site-red', 'bg-site-red/10 font-semibold text-site-red' => $active])>{{ __($section) }}</a></li>
                             @else
                                 <li class="px-3 py-2 text-site-muted">{{ __($section) }}</li>
                             @endif

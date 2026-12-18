@@ -13,7 +13,10 @@ class CreateLegalSection extends CreateRecord
 
     protected function handleRecordCreation(array $data): Model
     {
-        $document = LegalDocument::query()->where('slug', LegalDocument::CONSTITUTION)->firstOrFail();
+        $parent = $this->getParentRecord();
+        $document = $parent instanceof LegalDocument
+            ? $parent
+            : LegalDocument::query()->where('slug', LegalDocument::CONSTITUTION)->firstOrFail();
 
         return $document->sections()->create([
             ...$data,

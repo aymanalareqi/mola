@@ -79,5 +79,20 @@
     "website.legislation.copied": "تم النسخ.",
     "website.legislation.copy_failed": "تعذّر النسخ.",
     "website.legislation.previous": "الباب السابق",
-    "website.legislation.next": "الباب التالي"
+    "website.legislation.next": "الباب التالي",
+    "website.laws.search": "ابحث هنا…",
+    "website.laws.category": "نوع الوثيقة",
+    "website.laws.year": "سنة الإصدار",
+    "website.laws.authority": "الجهة المصدرة",
+    "website.laws.number": "رقم القانون",
+    "website.laws.number_value": "رقم :number",
+    "website.laws.details": "عرض التفاصيل",
+    "website.laws.details_for": "عرض تفاصيل :title",
+    "website.laws.empty": "لا توجد قوانين مطابقة.",
+    "website.laws.information": "معلومات القانون",
+    "website.laws.content": "محتوى القانون",
+    "website.laws.legislation_type": "نوع التشريع",
+    "website.laws.law": "قانون",
+    "website.laws.law_details": "تفاصيل القانون",
+    "website.laws.breadcrumb": "مسار الصفحة"
 }

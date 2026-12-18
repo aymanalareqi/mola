@@ -29,7 +29,9 @@ class LegalSectionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
-    protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::Content;
+    protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::Legislation;
+
+    protected static ?int $navigationSort = 10;
 
     protected static ?string $recordTitleAttribute = 'title';
 

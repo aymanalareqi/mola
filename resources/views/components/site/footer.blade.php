@@ -3,7 +3,7 @@
 @php
     $links = [
         'website.navigation.ministry_overview' => 'ministry.index',
-        'website.navigation.legislation' => 'legislation.index',
+        'website.navigation.legislation' => 'legislation.laws.index',
         'website.navigation.minister_message' => 'ministry.message',
         'website.navigation.sectors_departments' => 'ministry.departments',
         'website.navigation.organizational_structure' => 'ministry.organization',

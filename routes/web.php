@@ -3,6 +3,7 @@
 use App\Enums\MinistryPage;
 use App\Http\Controllers\ConstitutionController;
 use App\Http\Controllers\GazetteController;
+use App\Http\Controllers\LawController;
 use App\Http\Controllers\MinistryOverviewController;
 use App\Http\Controllers\NewsController;
 use App\Http\Middleware\SetPublicLocale;
@@ -29,6 +30,16 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
         ->whereIn('locale', $locales)->name('legislation.localized.index');
     Route::get('/{locale}/legislation/constitution/pdf', [ConstitutionController::class, 'download'])
         ->whereIn('locale', $locales)->name('legislation.localized.pdf');
+
+    Route::get('/legislation/laws', [LawController::class, 'index'])->name('legislation.laws.index');
+    Route::get('/legislation/laws/{slug}', [LawController::class, 'show'])->name('legislation.laws.show');
+    Route::get('/legislation/laws/{slug}/pdf', [LawController::class, 'download'])->name('legislation.laws.pdf');
+    Route::get('/{locale}/legislation/laws', [LawController::class, 'index'])
+        ->whereIn('locale', $locales)->name('legislation.laws.localized.index');
+    Route::get('/{locale}/legislation/laws/{slug}', [LawController::class, 'show'])
+        ->whereIn('locale', $locales)->name('legislation.laws.localized.show');
+    Route::get('/{locale}/legislation/laws/{slug}/pdf', [LawController::class, 'download'])
+        ->whereIn('locale', $locales)->name('legislation.laws.localized.pdf');
 
     foreach (MinistryPage::cases() as $page) {
         Route::get('/ministry'.$page->path(), MinistryOverviewController::class)
