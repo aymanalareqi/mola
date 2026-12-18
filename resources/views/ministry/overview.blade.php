@@ -35,7 +35,7 @@
         </x-site.page-heading>
 
         <div class="mt-8 grid items-start gap-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-[30px]">
-            <x-site.ministry-navigation :icon-paths="$iconPaths" />
+            <x-site.ministry-navigation :pages="$navigationPages" :icon-paths="$iconPaths" />
 
             <div class="grid min-w-0 gap-4">
                 @if ($articleLayout)

@@ -20,7 +20,7 @@ use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-it('searches Ministry titles in the selected language and filters by creation period and publication', function (): void {
+it('searches, filters, and reorders Ministry pages from the table', function (): void {
     Filament::setCurrentPanel('admin');
     Filament::bootCurrentPanel();
     app()->setLocale('ar');
@@ -37,6 +37,7 @@ it('searches Ministry titles in the selected language and filters by creation pe
         'slug' => MinistryPage::Overview->value,
         'title' => ['ar' => 'نبذة عن الوزارة', 'en' => 'Ministry overview'],
         'is_active' => true,
+        'sort_order' => 1,
     ]);
     $overview->forceFill(['created_at' => '2026-12-15 23:59:59'])->save();
 
@@ -44,6 +45,7 @@ it('searches Ministry titles in the selected language and filters by creation pe
         'slug' => MinistryPage::Message->value,
         'title' => ['ar' => 'كلمة الوزير', 'en' => 'Minister’s message'],
         'is_active' => false,
+        'sort_order' => 2,
     ]);
     $message->forceFill(['created_at' => '2026-12-16 00:00:00'])->save();
 
@@ -62,7 +64,17 @@ it('searches Ministry titles in the selected language and filters by creation pe
         ->resetTableFilters()
         ->filterTable('is_active', false)
         ->assertCanSeeTableRecords([$message])
-        ->assertCanNotSeeTableRecords([$overview]);
+        ->assertCanNotSeeTableRecords([$overview])
+        ->resetTableFilters()
+        ->call('toggleTableReordering')
+        ->call('reorderTable', [$message->getKey(), $overview->getKey()])
+        ->assertHasNoErrors();
+
+    expect($message->refresh()->sort_order)->toBe(1)
+        ->and($overview->refresh()->sort_order)->toBe(2);
+
+    $this->withoutVite()->get('/en/ministry')->assertOk()
+        ->assertSeeInOrder(['href="'.url('/en/ministry/message').'"', 'href="'.url('/en/ministry').'"'], false);
 });
 
 it('publishes the ordered bilingual overview and hides an unpublished page', function (): void {

@@ -14,6 +14,7 @@ return new class extends Migration
             $table->json('title');
             $table->json('summary')->nullable();
             $table->string('icon_path')->nullable();
+            $table->unsignedInteger('sort_order')->default(0);
             $table->json('content')->nullable();
             $table->boolean('is_active')->default(false);
             $table->timestamps();

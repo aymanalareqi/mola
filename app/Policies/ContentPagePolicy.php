@@ -27,6 +27,11 @@ class ContentPagePolicy
         return $this->allows($admin, 'Update:ContentPage');
     }
 
+    public function reorder(Admin $admin): bool
+    {
+        return $this->allows($admin, 'Update:ContentPage');
+    }
+
     public function delete(Admin $admin, ContentPage $page): bool
     {
         return $this->allows($admin, 'Delete:ContentPage');

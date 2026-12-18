@@ -122,6 +122,7 @@ EN,
             'title' => ['ar' => 'الوزارة', 'en' => 'The Ministry'],
             'summary' => ['ar' => 'تعرّف على وزارة الشؤون القانونية', 'en' => 'Learn about the Ministry of Legal Affairs'],
             'is_active' => true,
+            'sort_order' => 1,
             'content' => array_map(MinistrySection::block(...), $blocks),
         ]);
     }

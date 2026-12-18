@@ -22,7 +22,7 @@ class MinistryPagesSeeder extends Seeder
         }
         $pages = json_decode($source, true, flags: JSON_THROW_ON_ERROR);
 
-        foreach (MinistryPage::cases() as $page) {
+        foreach (MinistryPage::cases() as $position => $page) {
             if ($page === MinistryPage::Overview) {
                 continue;
             }
@@ -42,6 +42,7 @@ class MinistryPagesSeeder extends Seeder
                 'title' => $content['title'],
                 'summary' => ['ar' => 'تعرّف على وزارة الشؤون القانونية', 'en' => 'Learn about the Ministry of Legal Affairs'],
                 'is_active' => true,
+                'sort_order' => $position + 1,
                 'content' => array_map(MinistrySection::block(...), $content['blocks']),
             ]);
         }

@@ -1,6 +1,5 @@
-@props(['iconPaths'])
+@props(['pages', 'iconPaths'])
 
-@use(App\Enums\MinistryPage)
 @use(App\Support\PublicUrl)
 @use(Illuminate\Support\Facades\Route)
 @use(Illuminate\Support\Facades\Storage)
@@ -12,7 +11,7 @@
 <nav @class(['min-w-0 rounded-xl border border-site-border px-3.5 py-4', 'bg-white' => ! $isMandates, 'bg-site-paper' => $isMandates]) aria-label="{{ __('website.ministry.sections') }}">
     <p class="mb-4 text-lg font-semibold text-[#747b84]">{{ __('website.ministry.sections') }}</p>
     <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-        @foreach (MinistryPage::cases() as $page)
+        @foreach ($pages as $page)
             @php
                 $name = $page->routeSuffix();
                 $route = 'ministry.'.$name;
