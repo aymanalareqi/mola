@@ -45,6 +45,35 @@ class MinistryPagesSeeder extends Seeder
                 'content' => array_map(MinistrySection::block(...), $content['blocks']),
             ]);
         }
+
+        $this->seedPageIcons();
+    }
+
+    private function seedPageIcons(): void
+    {
+        $icons = [
+            MinistryPage::Overview->value => 'info.svg',
+            MinistryPage::Message->value => 'message.svg',
+            MinistryPage::Biography->value => 'biography.svg',
+            MinistryPage::Mandates->value => 'mandates.svg',
+            MinistryPage::Organization->value => 'organization.svg',
+            MinistryPage::Departments->value => 'departments.svg',
+        ];
+
+        foreach ($icons as $slug => $filename) {
+            $path = ContentPage::ICON_DIRECTORY.'/'.$filename;
+
+            if (! Storage::exists($path) && Storage::putFileAs(
+                ContentPage::ICON_DIRECTORY,
+                new File(public_path('images/mola/site/ministry/'.$filename)),
+                $filename,
+                'public',
+            ) === false) {
+                throw new RuntimeException("Could not store the Ministry page icon [{$filename}].");
+            }
+
+            ContentPage::query()->where('slug', $slug)->whereNull('icon_path')->update(['icon_path' => $path]);
+        }
     }
 
     /** @param array<string, string> $images */

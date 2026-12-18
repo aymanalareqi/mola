@@ -52,5 +52,7 @@
     "website.gazette.issue_details_for": "Details for :title",
     "website.gazette.publication_date": "Published: :date",
     "website.ministry.sections": "Sections",
+    "website.ministry.play_video": "Play video: :title",
+    "website.ministry.close_gallery": "Close photo viewer",
     "website.ministry.values": "Our values"
 }

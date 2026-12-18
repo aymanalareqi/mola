@@ -1,26 +1,25 @@
+@props(['iconPaths'])
+
+@use(App\Enums\MinistryPage)
 @use(App\Support\PublicUrl)
 @use(Illuminate\Support\Facades\Route)
+@use(Illuminate\Support\Facades\Storage)
 
 @php
-    $pages = [
-        ['index', 'website.navigation.ministry_overview', 'info'],
-        ['message', 'website.navigation.minister_message', 'message'],
-        ['biography', 'website.navigation.minister_biography', 'biography'],
-        ['mandates', 'website.navigation.ministry_mandates', 'mandates'],
-        ['organization', 'website.navigation.organizational_structure', 'organization'],
-        ['departments', 'website.navigation.sectors_departments', 'departments'],
-    ];
+    $isMandates = request()->routeIs('ministry.mandates', 'ministry.localized.mandates');
 @endphp
 
-<nav class="min-w-0 rounded-xl border border-site-border bg-white px-3.5 py-4" aria-label="{{ __('website.ministry.sections') }}">
-    <p class="mb-4 text-lg font-semibold text-site-muted">{{ __('website.ministry.sections') }}</p>
+<nav @class(['min-w-0 rounded-xl border border-site-border px-3.5 py-4', 'bg-white' => ! $isMandates, 'bg-site-paper' => $isMandates]) aria-label="{{ __('website.ministry.sections') }}">
+    <p class="mb-4 text-lg font-semibold text-[#747b84]">{{ __('website.ministry.sections') }}</p>
     <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-        @foreach ($pages as [$name, $label, $icon])
+        @foreach (MinistryPage::cases() as $page)
             @php
+                $name = $page->routeSuffix();
                 $route = 'ministry.'.$name;
                 $available = Route::has($route);
                 $current = request()->routeIs($route, 'ministry.localized.'.$name);
                 $tag = $available ? 'a' : 'span';
+                $iconPath = $iconPaths[$page->value] ?? null;
             @endphp
             <li class="min-w-0">
                 <{{ $tag }}
@@ -34,12 +33,11 @@
                         'hover:bg-site-paper hover:text-site-night' => $available && ! $current,
                     ])
                 >
-                    <img src="{{ asset('images/mola/site/ministry/'.$icon.'.svg') }}" alt="" @class([
-                        'shrink-0 brightness-0',
-                        'invert' => $current,
-                        'opacity-60' => ! $current,
-                    ])>
-                    {{ __($label) }}
+                    @if ($iconPath)
+                        <img src="{{ Storage::url($iconPath) }}" alt="" width="20" height="20"
+                            @class(['size-5 shrink-0 object-contain', 'brightness-0 invert' => $current])>
+                    @endif
+                    {{ $page->getLabel() }}
                 </{{ $tag }}>
             </li>
         @endforeach

@@ -4,6 +4,7 @@ use App\Enums\MinistryPage;
 use App\Enums\MinistryValueIcon;
 use App\Filament\Resources\MinistryOverview\Pages\CreateMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\EditMinistryOverview;
+use App\Filament\Resources\MinistryOverview\Pages\ListMinistryOverview;
 use App\Mason\Ministry\ValuesSection;
 use App\Mason\Ministry\VideoSection;
 use App\Mason\Ministry\VisionSection;
@@ -18,6 +19,51 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+
+it('searches Ministry titles in the selected language and filters by creation period and publication', function (): void {
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    app()->setLocale('ar');
+
+    $admin = Admin::create([
+        'name' => 'Ministry editor',
+        'email' => 'ministry-list@example.test',
+        'password' => 'a-test-password',
+    ]);
+    $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
+    $this->actingAs($admin, Admin::GUARD);
+
+    $overview = ContentPage::create([
+        'slug' => MinistryPage::Overview->value,
+        'title' => ['ar' => 'نبذة عن الوزارة', 'en' => 'Ministry overview'],
+        'is_active' => true,
+    ]);
+    $overview->forceFill(['created_at' => '2026-12-15 23:59:59'])->save();
+
+    $message = ContentPage::create([
+        'slug' => MinistryPage::Message->value,
+        'title' => ['ar' => 'كلمة الوزير', 'en' => 'Minister’s message'],
+        'is_active' => false,
+    ]);
+    $message->forceFill(['created_at' => '2026-12-16 00:00:00'])->save();
+
+    Livewire::test(ListMinistryOverview::class)
+        ->searchTable('نبذة')
+        ->assertCanSeeTableRecords([$overview])
+        ->assertCanNotSeeTableRecords([$message])
+        ->call('setTranslatableColumnLocale', 'title', 'en')
+        ->searchTable('message')
+        ->assertCanSeeTableRecords([$message])
+        ->assertCanNotSeeTableRecords([$overview])
+        ->searchTable('')
+        ->filterTable('created_at', ['from' => '2026-12-15', 'until' => '2026-12-15'])
+        ->assertCanSeeTableRecords([$overview])
+        ->assertCanNotSeeTableRecords([$message])
+        ->resetTableFilters()
+        ->filterTable('is_active', false)
+        ->assertCanSeeTableRecords([$message])
+        ->assertCanNotSeeTableRecords([$overview]);
+});
 
 it('publishes the ordered bilingual overview and hides an unpublished page', function (): void {
     $this->withoutVite();
@@ -92,8 +138,17 @@ it('edits overview content and uploads a translated section through Filament', f
     expect($page->slug)->toBe(ContentPage::MINISTRY_OVERVIEW);
 
     Livewire::test(EditMinistryOverview::class, ['record' => $page->getRouteKey()])
-        ->fillForm(['title.en' => 'The Ministry'])
+        ->fillForm([
+            'title.en' => 'The Ministry',
+            'icon_path' => UploadedFile::fake()->createWithContent('ministry.svg',
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg>',
+            ),
+        ])
         ->call('save')->assertHasNoFormErrors();
+
+    $iconPath = $page->refresh()->icon_path;
+    Storage::assertExists($iconPath);
+    $this->get('/en/ministry')->assertOk()->assertSee(Storage::url($iconPath), false);
 
     Livewire::test(EditMinistryOverview::class, ['record' => $page->getRouteKey()])
         ->callAction(
@@ -155,9 +210,12 @@ it('publishes each Ministry route with its Mason content and active navigation',
 
     foreach (MinistryPage::cases() as $page) {
         $path = '/ministry'.$page->path();
+        $iconPath = ContentPage::query()->where('slug', $page->value)->sole()->icon_path;
+        Storage::assertExists($iconPath);
         $this->get($path)->assertOk()->assertSee('lang="ar" dir="rtl"', false);
         $this->get('/en'.$path)->assertOk()->assertSee('lang="en" dir="ltr"', false)
             ->assertSee('href="'.url('/en'.$path).'"', false)
+            ->assertSee(Storage::url($iconPath), false)
             ->assertSee('aria-current="page"', false);
     }
 

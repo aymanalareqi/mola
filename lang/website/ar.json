@@ -52,5 +52,7 @@
     "website.gazette.issue_details_for": "تفاصيل :title",
     "website.gazette.publication_date": "تاريخ النشر: :date",
     "website.ministry.sections": "الأقسام",
+    "website.ministry.play_video": "تشغيل الفيديو: :title",
+    "website.ministry.close_gallery": "إغلاق عارض الصور",
     "website.ministry.values": "قيمنا"
 }

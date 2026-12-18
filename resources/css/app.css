@@ -161,3 +161,21 @@
 .site-page-heading:dir(ltr)::before {
     mask-image: linear-gradient(to left, black, transparent);
 }
+
+.site-page-heading--ministry::before {
+    inset: 50% auto auto 60rem;
+    width: 90rem;
+    height: 60rem;
+    background: #fff2da;
+    mask: url('../images/site-pattern.svg') center / 100% 100% no-repeat;
+    opacity: 1;
+    transform: rotate(90deg) translateX(-50%);
+    transform-origin: top left;
+}
+
+.site-page-heading--ministry:dir(ltr)::before {
+    inset: 50% 60rem auto auto;
+    mask-image: url('../images/site-pattern.svg');
+    transform: rotate(-90deg) translateX(50%);
+    transform-origin: top right;
+}

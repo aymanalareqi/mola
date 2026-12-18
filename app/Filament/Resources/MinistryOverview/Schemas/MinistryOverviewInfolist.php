@@ -6,6 +6,7 @@ use App\Mason\MinistrySection;
 use App\Models\ContentPage;
 use Awcodes\Mason\MasonEntry;
 use Filament\Infolists\Components\IconEntry;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -19,6 +20,7 @@ class MinistryOverviewInfolist
                 ->columnSpanFull()->columns(2)->schema([
                     TextEntry::make('title')->label(__('Title'))->translatable(),
                     TextEntry::make('summary')->label(__('Summary'))->placeholder('—')->translatable(),
+                    ImageEntry::make('icon_path')->label(__('Page icon'))->visibility('public')->imageSize(40),
                     IconEntry::make('is_active')->label(__('Active'))->boolean(),
                 ]),
             Section::make(__('Page content'))->columnSpanFull()->schema([

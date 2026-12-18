@@ -13,7 +13,9 @@ class MinistryOverviewController extends Controller
     {
         $kind = MinistryPage::from((string) $request->route('page'));
         $page = ContentPage::query()->where('slug', $kind->value)->where('is_active', true)->firstOrFail();
+        $iconPaths = ContentPage::query()->whereIn('slug', array_column(MinistryPage::cases(), 'value'))
+            ->whereNotNull('icon_path')->pluck('icon_path', 'slug')->all();
 
-        return view('ministry.overview', ['page' => $page, 'kind' => $kind]);
+        return view('ministry.overview', ['page' => $page, 'kind' => $kind, 'iconPaths' => $iconPaths]);
     }
 }

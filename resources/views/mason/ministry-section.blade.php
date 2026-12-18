@@ -16,43 +16,60 @@
 @if (in_array($layout, ['vision', 'mission'], true))
     <section @class(['grid min-w-0 overflow-hidden rounded-2xl', 'sm:grid-cols-2' => $image, 'bg-[#fcf0db]' => $layout === 'mission', 'bg-[#f2f1ee]' => $layout === 'vision'])>
         @if ($image)
-            <div @class(['relative aspect-[1.6] min-w-0 sm:aspect-auto sm:min-h-[327px]', 'sm:order-last' => $layout === 'mission'])>
-                <img src="{{ $image }}" alt="" loading="lazy" @class(['absolute inset-0 size-full object-cover', 'object-[center_36%]' => $layout === 'mission'])>
+            <div @class(['relative aspect-[1.6] min-w-0 sm:aspect-auto sm:min-h-[328px]', 'sm:order-last' => $layout === 'mission'])>
+                <img src="{{ $image }}" alt="" loading="lazy" @class([
+                    'absolute inset-0 size-full object-cover brightness-80',
+                    'object-[center_36%] rtl:-scale-x-100' => ($settings['image'] ?? null) === 'content-pages/ministry-overview/mission.webp',
+                ])>
             </div>
         @endif
         <div class="self-center p-6 lg:p-8">
-            <h2 @class(['text-3xl leading-tight font-bold sm:text-[36px]', 'text-[#946923]' => $layout === 'mission', 'text-site-red' => $layout === 'vision'])>{{ $title }}</h2>
-            <p class="mt-4 text-lg leading-8 font-semibold wrap-break-word whitespace-pre-line text-site-night sm:text-xl sm:leading-[34px]">{{ $body }}</p>
+            <h2 @class(['text-3xl leading-tight font-bold sm:text-[38px]', 'text-site-gold' => $layout === 'mission', 'text-site-red' => $layout === 'vision'])>{{ $title }}</h2>
+            <p class="mt-3.5 text-lg leading-8 font-semibold wrap-break-word whitespace-pre-line text-site-night sm:text-[22px]">{{ $body }}</p>
         </div>
     </section>
 @elseif ($layout === 'video')
-    @if ($videoSource === 'youtube' && ($embedUrl = VideoSection::youtubeEmbedUrl($settings['youtube_id'] ?? null)))
-        <iframe src="{{ $embedUrl }}" title="{{ $title }}" loading="lazy" allowfullscreen
-            referrerpolicy="strict-origin-when-cross-origin"
-            class="mx-auto block aspect-video min-h-[200px] w-full max-w-[990px] rounded-2xl bg-site-night"></iframe>
-    @elseif ($videoSource === 'upload' && $video)
-        <video aria-label="{{ $title }}" controls playsinline preload="none" src="{{ $video }}" @if ($image) poster="{{ $image }}" @endif class="mx-auto aspect-video w-full max-w-[990px] rounded-2xl bg-site-night"></video>
-    @elseif ($image)
-        <img src="{{ $image }}" alt="{{ $title }}" loading="lazy" class="mx-auto aspect-video w-full max-w-[990px] rounded-2xl object-cover">
-    @endif
+    @include('mason.ministry-video', ['embedUrl' => $videoSource === 'youtube' ? VideoSection::youtubeEmbedUrl($settings['youtube_id'] ?? null) : null])
 @elseif ($layout === 'empty')
-    <p class="rounded-2xl border border-site-border bg-white p-8 text-center text-2xl font-semibold text-site-night">{{ $title }}</p>
+    <p class="grid min-h-[106px] place-items-center rounded-2xl border border-site-border bg-white p-6 text-center text-2xl font-semibold text-site-night">{{ $title }}</p>
 @elseif ($layout === 'gallery')
-    <section aria-label="{{ $title }}" class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <section aria-label="{{ $title }}" class="grid grid-cols-2 gap-3 md:grid-cols-4"
+        @if ($publicPage) x-data="{ photo: null }" @endif>
         @foreach ((array) ($settings['photos'] ?? []) as $photo)
             @if ($url = $mediaUrl($photo))
-                <a href="{{ $url }}" class="group overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-site-red">
+                <a href="{{ $url }}" class="group overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-site-red"
+                    @if ($publicPage)
+                        aria-haspopup="dialog"
+                        x-on:click.prevent="photo = { url: $el.href, alt: $el.querySelector('img').alt }; $refs.photoViewer.showModal()"
+                    @endif>
                     <img src="{{ $url }}" alt="{{ $title }} {{ $loop->iteration }}" loading="lazy" class="aspect-[1.55] w-full object-cover">
                 </a>
             @endif
         @endforeach
+        @if ($publicPage)
+            <dialog x-ref="photoViewer" x-on:click.self="$el.close()" x-on:close="photo = null" aria-label="{{ $title }}"
+                class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-[819px] bg-transparent p-0 backdrop:bg-black/50">
+                <div class="flex flex-col gap-3">
+                    <form method="dialog" class="self-start">
+                        <button type="submit" autofocus aria-label="{{ __('website.ministry.close_gallery') }}"
+                            class="grid size-12 place-items-center rounded-full bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
+                            <img src="{{ asset('images/mola/site/ministry/gallery-close.svg') }}" alt="">
+                        </button>
+                    </form>
+                    <template x-if="photo">
+                        <img x-bind:src="photo.url" x-bind:alt="photo.alt"
+                            class="block max-h-[min(560px,calc(100dvh-8rem))] w-full rounded-xl object-contain">
+                    </template>
+                </div>
+            </dialog>
+        @endif
     </section>
 @else
     <section @class([
         'min-w-0',
-        'rounded-2xl border border-site-border p-5 sm:p-[34px]' => ! ($inMessageCard && $layout === 'portrait'),
-        'bg-white' => in_array($layout, ['organization', 'numbered'], true),
-        'bg-site-paper' => ! in_array($layout, ['organization', 'numbered'], true) && ! ($inMessageCard && $layout === 'portrait'),
+        'rounded-2xl border border-site-border p-5 sm:p-[34px]' => ! $inArticle,
+        'bg-white' => ! $inArticle && in_array($layout, ['organization', 'numbered'], true),
+        'bg-site-paper' => ! $inArticle && ! in_array($layout, ['organization', 'numbered'], true),
     ])>
         <h2 class="mb-8 flex items-center gap-3 border-b border-site-border pb-5 text-2xl font-semibold text-site-night">
             <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
@@ -76,52 +93,36 @@
                 </ul>
                 @break
             @case('numbered')
-                <ol class="grid gap-4">
+                <ol class="grid gap-3.5">
                     @foreach ($lines($body) as $line)
-                        <li class="flex items-start gap-4 text-lg leading-8">
-                            <span class="grid min-h-9 min-w-8 shrink-0 place-items-center rounded-lg bg-[#ede2cd] font-semibold text-site-red" aria-hidden="true">{{ $loop->iteration }}</span>
-                            <span class="min-w-0 break-words">{{ $line }}</span>
+                        <li class="flex items-start gap-4 text-lg leading-[1.8] font-medium text-site-ink md:gap-7 md:text-xl">
+                            <span class="relative isolate grid min-h-[42px] min-w-8 shrink-0 place-items-center text-2xl leading-none text-site-red before:absolute before:inset-0 before:-z-10 before:rounded-[9px] before:bg-[#ede2cd] rtl:before:skew-y-[-8deg] ltr:before:skew-y-[8deg]" aria-hidden="true">{{ $loop->iteration }}</span>
+                            <span class="min-w-0 wrap-break-word md:rtl:text-justify">{{ $line }}</span>
                         </li>
                     @endforeach
                 </ol>
                 @break
             @case('organization')
-                @php($leaders = $lines($body))
-                <div class="text-center">
-                    @if (count($leaders) > 0)
-                        <p class="relative mx-auto mb-10 max-w-64 rounded-xl bg-site-red px-8 py-4 text-2xl font-bold text-white after:absolute after:start-1/2 after:top-full after:h-7 after:w-px after:bg-site-gold">{{ $leaders[0] }}</p>
-                    @endif
-                    <ul class="relative mx-auto mb-12 grid max-w-3xl grid-cols-2 gap-4 before:absolute before:inset-x-1/4 before:-top-3 before:h-px before:bg-site-gold sm:gap-10">
-                        @foreach (array_slice($leaders, 1) as $leader)
-                            <li @class([
-                                'relative rounded-xl bg-[#f2f1ee] px-3 py-4 font-semibold before:absolute before:start-1/2 before:-top-3 before:h-3 before:w-px before:bg-site-gold',
-                                'after:absolute after:start-1/2 after:top-full after:h-12 after:w-px after:bg-site-gold' => $loop->first && $items !== [],
-                            ])>{{ $leader }}</li>
-                        @endforeach
-                    </ul>
-                    <ul class="relative grid gap-5 sm:grid-cols-2 xl:grid-cols-4 xl:before:absolute xl:before:inset-x-[12.5%] xl:before:top-0 xl:before:h-px xl:before:bg-site-gold">
-                        @foreach ($items as $item)
-                            <li class="relative min-w-0 border-t border-site-gold pt-4 xl:border-0 xl:pt-7 xl:before:absolute xl:before:start-1/2 xl:before:top-0 xl:before:h-4 xl:before:w-px xl:before:bg-site-gold">
-                                <span class="font-semibold text-site-red">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                                <h3 class="mt-2 font-bold">{{ MinistrySection::localized($item['title'] ?? null) }}</h3>
-                                <ul class="mt-4 grid gap-2 text-sm">
-                                    @foreach ($lines(MinistrySection::localized($item['body'] ?? null)) as $unit)
-                                        <li>{{ $unit }}</li>
-                                    @endforeach
-                                </ul>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
+                @include('mason.ministry-organization', ['leaders' => array_values($lines($body))])
                 @break
             @case('biography')
-                @if ($body)
-                    <p class="mb-6 text-lg leading-8 whitespace-pre-line">{{ $body }}</p>
-                @endif
-                @foreach ($items as $item)
-                    <h3 class="mb-2 text-lg font-bold">{{ MinistrySection::localized($item['title'] ?? null) }}</h3>
-                    <p class="mb-6 leading-8 wrap-break-word whitespace-pre-line">{{ MinistrySection::localized($item['body'] ?? null) }}</p>
-                @endforeach
+                <div class="space-y-7 text-lg leading-[1.8] font-medium text-site-ink md:text-xl md:rtl:text-justify">
+                    @if ($body)
+                        @php([$intro, $details] = array_pad(preg_split('/\R\s*\R/u', $body, 2) ?: [], 2, null))
+                        <div class="space-y-3">
+                            <p class="whitespace-pre-line {{ $details ? 'font-bold' : '' }}">{{ $intro }}</p>
+                            @if ($details)
+                                <p class="whitespace-pre-line">{{ $details }}</p>
+                            @endif
+                        </div>
+                    @endif
+                    @foreach ($items as $item)
+                        <section>
+                            <h3 class="mb-2 text-xl font-bold text-site-night">{{ MinistrySection::localized($item['title'] ?? null) }}</h3>
+                            <p class="wrap-break-word whitespace-pre-line">{{ MinistrySection::localized($item['body'] ?? null) }}</p>
+                        </section>
+                    @endforeach
+                </div>
                 @break
             @case('portrait')
                 <div @class(['grid min-w-0 items-start gap-4', 'md:grid-cols-[minmax(0,31%)_minmax(0,1fr)]' => $image])>
@@ -146,7 +147,11 @@
                 </div>
                 @break
             @default
-                <p class="text-lg leading-9 font-medium wrap-break-word whitespace-pre-line text-site-ink sm:text-xl sm:leading-10">{{ $body }}</p>
+                <div class="space-y-4 text-lg leading-[1.8] font-medium wrap-break-word text-site-ink md:text-xl md:rtl:text-justify">
+                    @foreach (preg_split('/(?:\R[ \t]*){2,}/u', $body, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $paragraph)
+                        <p class="whitespace-pre-line">{{ $paragraph }}</p>
+                    @endforeach
+                </div>
         @endswitch
     </section>
 @endif

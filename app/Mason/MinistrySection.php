@@ -163,7 +163,8 @@ abstract class MinistrySection extends Brick
         return view('mason.ministry-section', [
             'layout' => static::LAYOUT,
             'settings' => $config,
-            'inMessageCard' => $data['inMessageCard'] ?? false,
+            'inArticle' => ($data['articleLayout'] ?? null) === static::LAYOUT,
+            'publicPage' => $data['publicPage'] ?? false,
         ])->render();
     }
 

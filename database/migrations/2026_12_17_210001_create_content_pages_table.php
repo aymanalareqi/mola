@@ -13,11 +13,11 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->json('title');
             $table->json('summary')->nullable();
+            $table->string('icon_path')->nullable();
             $table->json('content')->nullable();
             $table->boolean('is_active')->default(false);
             $table->timestamps();
         });
-
     }
 
     public function down(): void

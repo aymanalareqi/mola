@@ -7,12 +7,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['slug', 'title', 'summary', 'is_active', 'content'])]
+#[Fillable(['slug', 'title', 'summary', 'icon_path', 'is_active', 'content'])]
 class ContentPage extends Model
 {
     use HasTranslations;
 
     public const string MINISTRY_OVERVIEW = 'ministry-overview';
+
+    public const string ICON_DIRECTORY = 'content-pages/page-icons';
 
     /** @var list<string> */
     public array $translatable = ['title', 'summary'];
