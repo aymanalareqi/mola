@@ -8,6 +8,7 @@ use App\Http\Controllers\GazetteController;
 use App\Http\Controllers\LegalCatalogController;
 use App\Http\Controllers\LegalLibraryController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\MediaGalleryController;
 use App\Http\Controllers\MinistryOverviewController;
 use App\Http\Controllers\PublicationController;
 use App\Http\Middleware\SetPublicLocale;
@@ -31,7 +32,7 @@ foreach ([
 Route::middleware(SetPublicLocale::class)->group(function (): void {
     $locales = array_keys(Config::array('laravellocalization.supportedLocales'));
 
-    foreach (['news', 'events'] as $section) {
+    foreach (['news', 'events', 'press-releases'] as $section) {
         Route::get('/'.$section, [MediaController::class, 'index'])->defaults('media', $section)->name($section.'.index');
         Route::get('/'.$section.'/{slug}', [MediaController::class, 'show'])->defaults('media', $section)->name($section.'.show');
         Route::get('/{locale}/'.$section, [MediaController::class, 'index'])
@@ -39,6 +40,16 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
         Route::get('/{locale}/'.$section.'/{slug}', [MediaController::class, 'show'])
             ->whereIn('locale', $locales)->defaults('media', $section)->name($section.'.localized.show');
     }
+
+    foreach (['photos' => ['albums', 'album'], 'videos' => ['videos', 'video']] as $section => [$index, $show]) {
+        Route::get('/'.$section, [MediaGalleryController::class, $index])->name($section.'.index');
+        Route::get('/'.$section.'/{slug}', [MediaGalleryController::class, $show])->name($section.'.show');
+        Route::get('/{locale}/'.$section, [MediaGalleryController::class, $index])->whereIn('locale', $locales)->name($section.'.localized.index');
+        Route::get('/{locale}/'.$section.'/{slug}', [MediaGalleryController::class, $show])->whereIn('locale', $locales)->name($section.'.localized.show');
+    }
+
+    Route::get('/videos/{slug}/stream', [MediaGalleryController::class, 'stream'])->name('videos.stream');
+    Route::get('/{locale}/videos/{slug}/stream', [MediaGalleryController::class, 'stream'])->whereIn('locale', $locales)->name('videos.localized.stream');
 
     Route::get('/gazette', [GazetteController::class, 'index'])->name('gazette.index');
     Route::get('/gazette/{slug}', [GazetteController::class, 'show'])->name('gazette.show');

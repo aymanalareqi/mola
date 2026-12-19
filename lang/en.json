@@ -248,5 +248,18 @@
     "Events": "Events",
     "Event date": "Event date",
     "Event content": "Event content",
-    "Event details": "Event details"
+    "Event details": "Event details",
+    "Press release": "Press release",
+    "Press releases": "Press releases",
+    "Press release content": "Press release content",
+    "Photo album": "Photo album",
+    "Photo albums": "Photo albums",
+    "Album information": "Album information",
+    "Album photos": "Album photos",
+    "Gallery video": "Gallery video",
+    "Gallery videos": "Gallery videos",
+    "Video information": "Video information",
+    "Thumbnail": "Thumbnail",
+    "Alternative text": "Alternative text",
+    "Caption": "Caption"
 }

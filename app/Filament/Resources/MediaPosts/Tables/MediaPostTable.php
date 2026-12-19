@@ -12,11 +12,11 @@ use Filament\Tables\Table;
 
 class MediaPostTable
 {
-    public static function configure(Table $table, bool $event = false): Table
+    public static function configure(Table $table, bool $event = false, bool $press = false): Table
     {
         return $table
             ->columns([
-                ImageColumn::make('cover_path')->label(__('Image'))->visibility('public'),
+                ...($press ? [] : [ImageColumn::make('cover_path')->label(__('Image'))->visibility('public')]),
                 TextColumn::make('title')->label(__('Title'))->translatable()->searchable(),
                 ...($event ? [TextColumn::make('event_on')->label(__('Event date'))->date()->sortable()] : []),
                 TextColumn::make('status')->label(__('Status'))->badge(),

@@ -17,10 +17,10 @@ use Illuminate\Validation\Rule;
 
 class MediaPostForm
 {
-    public static function configure(Schema $schema, bool $event = false): Schema
+    public static function configure(Schema $schema, bool $event = false, bool $press = false): Schema
     {
         return $schema->components([
-            Section::make(__($event ? 'Event content' : 'News content'))
+            Section::make(__($press ? 'Press release content' : ($event ? 'Event content' : 'News content')))
                 ->columnSpanFull()
                 ->columns(2)
                 ->schema([
@@ -30,9 +30,9 @@ class MediaPostForm
                         ->regex('/\A[\pL\pN]+(?:-[\pL\pN]+)*\z/u')
                         ->required()->unique(ignoreRecord: true),
                     Textarea::make('summary')->label(__('Summary'))->maxLength(2000)->translatable(),
-                    FileUpload::make('cover_path')->label(__('Image'))->directory($event ? 'events' : 'news')
+                    ...($press ? [] : [FileUpload::make('cover_path')->label(__('Image'))->directory($event ? 'events' : 'news')
                         ->visibility('public')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                        ->maxSize(5120)->preventFilePathTampering()->required(),
+                        ->maxSize(5120)->preventFilePathTampering()->required()]),
                     ...($event ? [DatePicker::make('event_on')->label(__('Event date'))] : []),
                     Textarea::make('body')->label(__($event ? 'Event details' : 'Article body'))->rows(10)->columnSpanFull()
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),

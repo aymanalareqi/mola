@@ -3,6 +3,7 @@
 namespace App\Mason\Ministry;
 
 use App\Mason\MinistrySection;
+use App\Support\YouTube;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -14,8 +15,6 @@ final class VideoSection extends MinistrySection
     protected const string LAYOUT = 'video';
 
     protected const string LABEL = 'Video';
-
-    private const string YOUTUBE_ID_PATTERN = '/\A[A-Za-z0-9_-]{11}\z/';
 
     public static function configureBrickAction(Action $action): Action
     {
@@ -43,57 +42,19 @@ final class VideoSection extends MinistrySection
                 ->extraInputAttributes(['dir' => 'ltr'])
                 ->live(onBlur: true)
                 ->afterStateUpdated(function (TextInput $component, ?string $state): void {
-                    if (($id = self::extractYouTubeId($state)) !== null) {
+                    if (($id = YouTube::extractId($state)) !== null) {
                         $component->state($id);
                     }
                 })
-                ->mutateStateForValidationUsing(fn (?string $state): ?string => self::extractYouTubeId($state) ?? $state)
-                ->dehydrateStateUsing(fn (?string $state): ?string => self::extractYouTubeId($state))
-                ->regex(self::YOUTUBE_ID_PATTERN)
+                ->mutateStateForValidationUsing(fn (?string $state): ?string => YouTube::extractId($state) ?? $state)
+                ->dehydrateStateUsing(fn (?string $state): ?string => YouTube::extractId($state))
+                ->regex(YouTube::YOUTUBE_ID_PATTERN)
                 ->visible($isYouTube)->required($isYouTube),
         ]);
     }
 
     public static function youtubeEmbedUrl(mixed $id): ?string
     {
-        return is_string($id) && preg_match(self::YOUTUBE_ID_PATTERN, $id) === 1
-            ? 'https://www.youtube.com/embed/'.$id.'?playsinline=1'
-            : null;
-    }
-
-    private static function extractYouTubeId(?string $value): ?string
-    {
-        $value = trim($value ?? '');
-
-        if ($value === '' || strlen($value) > 2048) {
-            return null;
-        }
-
-        if (preg_match(self::YOUTUBE_ID_PATTERN, $value) === 1) {
-            return $value;
-        }
-
-        $url = parse_url(str_contains($value, '://') ? $value : 'https://'.$value);
-
-        if ($url === false || ! in_array(strtolower($url['scheme'] ?? ''), ['http', 'https'], true)) {
-            return null;
-        }
-
-        $host = strtolower($url['host'] ?? '');
-        $path = $url['path'] ?? '';
-        $id = null;
-
-        if (in_array($host, ['youtu.be', 'www.youtu.be'], true)) {
-            $id = ltrim($path, '/');
-        } elseif (in_array($host, ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'www.youtube-nocookie.com'], true)) {
-            if ($path === '/watch') {
-                parse_str($url['query'] ?? '', $query);
-                $id = $query['v'] ?? null;
-            } elseif (preg_match('~\A/(?:shorts|live|embed)/([^/]+)/?\z~', $path, $matches) === 1) {
-                $id = $matches[1];
-            }
-        }
-
-        return is_string($id) && preg_match(self::YOUTUBE_ID_PATTERN, $id) === 1 ? $id : null;
+        return YouTube::embedUrl($id);
     }
 }

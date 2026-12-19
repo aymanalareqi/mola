@@ -4,6 +4,8 @@ use App\Filament\Resources\Admins\AdminResource;
 use App\Filament\Resources\Agreements\AgreementResource;
 use App\Filament\Resources\Agreements\Resources\AgreementChapters\AgreementChapterResource;
 use App\Filament\Resources\Events\EventResource;
+use App\Filament\Resources\GalleryAlbums\GalleryAlbumResource;
+use App\Filament\Resources\GalleryVideos\GalleryVideoResource;
 use App\Filament\Resources\GazetteIssues\GazetteIssueResource;
 use App\Filament\Resources\HomeQuickLinks\HomeQuickLinkResource;
 use App\Filament\Resources\HomeSlides\HomeSlideResource;
@@ -18,6 +20,7 @@ use App\Filament\Resources\LibraryItems\LibraryItemResource;
 use App\Filament\Resources\MinistryOverview\MinistryOverviewResource;
 use App\Filament\Resources\News\NewsResource;
 use App\Filament\Resources\Organizations\OrganizationResource;
+use App\Filament\Resources\PressReleases\PressReleaseResource;
 use App\Filament\Resources\Publications\PublicationResource;
 use App\Filament\Resources\Regulations\RegulationResource;
 use App\Filament\Resources\Regulations\Resources\RegulationChapters\RegulationChapterResource;
@@ -53,6 +56,9 @@ return [
             HomeQuickLinkResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             NewsResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             EventResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            GalleryVideoResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            GalleryAlbumResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            PressReleaseResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             GazetteIssueResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             PublicationResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             LibraryItemResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],

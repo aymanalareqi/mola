@@ -21,6 +21,8 @@ class MediaPost extends Model
 
     public const string TYPE_EVENT = 'event';
 
+    public const string TYPE_PRESS_RELEASE = 'press_release';
+
     /** @var list<string> */
     public array $translatable = ['title', 'summary', 'body'];
 

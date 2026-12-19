@@ -41,7 +41,7 @@
                 </li>
                 @foreach ($sections as $section)
                     @if (isset($sectionRoutes[$section]))
-                        @php($active = request()->routeIs($sectionRoutes[$section].'.*') || ($section === 'website.navigation.media_center' && request()->routeIs('events.*')))
+                        @php($active = request()->routeIs($sectionRoutes[$section].'.*') || ($section === 'website.navigation.media_center' && request()->routeIs('events.*', 'photos.*', 'videos.*', 'press-releases.*')))
                         <li>
                             <a href="{{ PublicUrl::route($sectionIndexRoutes[$sectionRoutes[$section]] ?? $sectionRoutes[$section].'.index') }}" @if ($active) aria-current="page" @endif @class(['relative py-3 focus-visible:outline-2 focus-visible:outline-site-gold', 'font-bold after:absolute after:start-1/2 after:top-full after:h-3 after:w-0.5 after:rounded-full after:bg-site-red' => $active])>{{ __($section) }}</a>
                         </li>
@@ -76,7 +76,7 @@
                         <li><a href="{{ $homeUrl }}" @if ($onHome) aria-current="page" @endif @class(['block rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-site-red', 'bg-site-red/10 font-semibold text-site-red' => $onHome])>{{ __('website.navigation.home') }}</a></li>
                         @foreach ($sections as $section)
                             @if (isset($sectionRoutes[$section]))
-                                @php($active = request()->routeIs($sectionRoutes[$section].'.*') || ($section === 'website.navigation.media_center' && request()->routeIs('events.*')))
+                                @php($active = request()->routeIs($sectionRoutes[$section].'.*') || ($section === 'website.navigation.media_center' && request()->routeIs('events.*', 'photos.*', 'videos.*', 'press-releases.*')))
                                 <li><a href="{{ PublicUrl::route($sectionIndexRoutes[$sectionRoutes[$section]] ?? $sectionRoutes[$section].'.index') }}" @if ($active) aria-current="page" @endif @class(['block rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-site-red', 'bg-site-red/10 font-semibold text-site-red' => $active])>{{ __($section) }}</a></li>
                             @else
                                 <li class="px-3 py-2 text-site-muted">{{ __($section) }}</li>

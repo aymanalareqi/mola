@@ -9,6 +9,7 @@
         'website.navigation.organizational_structure' => 'ministry.organization',
         'website.navigation.legal_library' => 'legal-library.index',
         'website.navigation.media_center' => 'news.index',
+        'website.navigation.press_releases' => 'press-releases.index',
         'website.navigation.official_gazette' => 'gazette.index',
         'website.navigation.publications' => 'publications.index',
     ];

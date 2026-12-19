@@ -248,5 +248,18 @@
     "Events": "الفعاليات",
     "Event date": "تاريخ الفعالية",
     "Event content": "محتوى الفعالية",
-    "Event details": "تفاصيل الفعالية"
+    "Event details": "تفاصيل الفعالية",
+    "Press release": "بيان صحفي",
+    "Press releases": "البيانات الصحفية",
+    "Press release content": "محتوى البيان الصحفي",
+    "Photo album": "ألبوم صور",
+    "Photo albums": "ألبومات الصور",
+    "Album information": "بيانات الألبوم",
+    "Album photos": "صور الألبوم",
+    "Gallery video": "فيديو",
+    "Gallery videos": "معرض الفيديوهات",
+    "Video information": "بيانات الفيديو",
+    "Thumbnail": "الصورة المصغّرة",
+    "Alternative text": "النص البديل",
+    "Caption": "وصف الصورة"
 }

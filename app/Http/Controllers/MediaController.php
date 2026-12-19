@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\MediaPost;
+use App\Models\PressRelease;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -13,13 +14,13 @@ class MediaController extends Controller
 {
     public function index(Request $request): View
     {
-        $section = $request->route('media') === 'events' ? 'events' : 'news';
+        $section = $request->route('media');
         $term = $request->query('q');
         $search = is_string($term) ? Str::limit(trim($term), 100, '') : '';
 
         $articles = $this->publishedPosts($section)
             ->matchingTitle($search, app()->getLocale())
-            ->paginate(4, ['id', 'slug', 'title', 'cover_path', 'published_at', 'event_on'])
+            ->paginate(4, ['id', 'slug', 'title', 'cover_path', 'published_at', 'event_on', 'summary', 'body'])
             ->appends($search !== '' ? ['q' => $search] : []);
 
         return view('media.index', compact('articles', 'search', 'section'));
@@ -27,7 +28,7 @@ class MediaController extends Controller
 
     public function show(Request $request): View
     {
-        $section = $request->route('media') === 'events' ? 'events' : 'news';
+        $section = $request->route('media');
         $query = $this->publishedPosts($section);
         $article = (clone $query)->where('slug', $request->route('slug'))->firstOrFail();
         $related = $query->whereKeyNot($article->getKey())->limit(3)
@@ -36,10 +37,14 @@ class MediaController extends Controller
         return view('media.show', compact('article', 'related', 'section'));
     }
 
-    /** @return Builder<Event>|Builder<MediaPost> */
+    /** @return Builder<Event>|Builder<MediaPost>|Builder<PressRelease> */
     private function publishedPosts(string $section): Builder
     {
-        $query = $section === 'events' ? Event::query() : MediaPost::query()->news();
+        $query = match ($section) {
+            'events' => Event::query(),
+            'press-releases' => PressRelease::query(),
+            default => MediaPost::query()->news(),
+        };
 
         return $query->published()->latestPublished();
     }

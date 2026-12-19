@@ -9,17 +9,17 @@ use Filament\Schemas\Schema;
 
 class MediaPostInfolist
 {
-    public static function configure(Schema $schema, bool $event = false): Schema
+    public static function configure(Schema $schema, bool $event = false, bool $press = false): Schema
     {
         return $schema->components([
-            Section::make(__($event ? 'Event content' : 'News content'))
+            Section::make(__($press ? 'Press release content' : ($event ? 'Event content' : 'News content')))
                 ->columnSpanFull()
                 ->columns(2)
                 ->schema([
                     TextEntry::make('title')->label(__('Title'))->translatable(),
                     TextEntry::make('slug')->label(__('Slug')),
                     TextEntry::make('summary')->label(__('Summary'))->translatable(),
-                    ImageEntry::make('cover_path')->label(__('Image'))->visibility('public'),
+                    ...($press ? [] : [ImageEntry::make('cover_path')->label(__('Image'))->visibility('public')]),
                     ...($event ? [TextEntry::make('event_on')->label(__('Event date'))->date()->placeholder('—')] : []),
                     TextEntry::make('body')->label(__($event ? 'Event details' : 'Article body'))->translatable()
                         ->columnSpanFull()->extraAttributes(['class' => 'whitespace-pre-wrap']),
