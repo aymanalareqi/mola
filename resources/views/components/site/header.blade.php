@@ -47,7 +47,6 @@
                 'news.index' => 'website.news.title',
                 'events.index' => 'website.events.title',
                 'press-releases.index' => 'website.navigation.press_releases',
-                'awareness.index' => 'website.awareness.title',
                 'photos.index' => 'website.photos.title',
                 'videos.index' => 'website.videos.title',
             ],

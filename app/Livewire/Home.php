@@ -62,7 +62,7 @@ class Home extends Component
         }
 
         $indicators = $homepage['homepage_indicators'];
-        $awareness = AwarenessMessage::query()->published()->latestPublished()->limit(3)
+        $awareness = AwarenessMessage::query()->published()->latestPublished()
             ->get(['id', 'slug', 'title', 'summary', 'body']);
 
         return view('livewire.home', compact('slides', 'quickLinks', 'news', 'publications', 'indicators', 'awareness'))

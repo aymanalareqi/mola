@@ -105,3 +105,25 @@ document.querySelectorAll('[data-news-carousel]').forEach((carousel) => {
         },
     });
 });
+
+document.querySelectorAll('[data-awareness-carousel]').forEach((carousel) => {
+    const previous = carousel.querySelector('[data-awareness-prev]');
+    const next = carousel.querySelector('[data-awareness-next]');
+
+    new Swiper(carousel.querySelector('.swiper'), {
+        modules: [A11y, Navigation],
+        slidesPerView: 1,
+        spaceBetween: 24,
+        breakpoints: {
+            640: { slidesPerView: 2 },
+            1024: { slidesPerView: 3 },
+        },
+        speed: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300,
+        navigation: { prevEl: previous, nextEl: next, addIcons: false },
+        a11y: {
+            slideRole: 'listitem',
+            prevSlideMessage: previous.getAttribute('aria-label'),
+            nextSlideMessage: next.getAttribute('aria-label'),
+        },
+    });
+});

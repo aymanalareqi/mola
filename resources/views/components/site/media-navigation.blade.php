@@ -4,7 +4,7 @@
 <nav aria-labelledby="media-sections" class="rounded-xl border border-site-border bg-site-paper px-3.5 py-4">
     <h2 id="media-sections" class="mb-4 text-lg font-semibold text-site-muted">{{ __('website.media.sections') }}</h2>
     <ul class="grid grid-cols-2 gap-2 lg:grid-cols-1">
-        @foreach (['news', 'events', 'photos', 'videos', 'press-releases', 'awareness'] as $destination)
+        @foreach (['news', 'events', 'photos', 'videos', 'press-releases'] as $destination)
             <li>
                 <a href="{{ PublicUrl::route($destination.'.index') }}" @if ($section === $destination) aria-current="page" @endif
                     @class([
@@ -12,11 +12,7 @@
                         'bg-site-red font-semibold text-white' => $section === $destination,
                         'text-site-muted hover:bg-site-red/10 hover:text-site-red' => $section !== $destination,
                     ])>
-                    @if ($destination === 'awareness')
-                        <x-heroicon-o-light-bulb class="size-5 shrink-0" aria-hidden="true" />
-                    @else
-                        <img src="{{ asset('images/mola/site/media/'.$destination.($section === $destination ? '-active.svg' : '-inactive.svg')) }}" alt="" class="shrink-0">
-                    @endif
+                    <img src="{{ asset('images/mola/site/media/'.$destination.($section === $destination ? '-active.svg' : '-inactive.svg')) }}" alt="" class="shrink-0">
                     {{ __($destination === 'videos' ? 'website.media.videos' : 'website.'.$destination.'.title') }}
                 </a>
             </li>

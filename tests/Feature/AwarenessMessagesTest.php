@@ -34,6 +34,7 @@ it('links published homepage messages to localized detail pages with related mes
     $this->get('/en')->assertOk()
         ->assertSee('href="'.url('/en/awareness/'.$message->slug).'"', false)
         ->assertSeeText('How do you find legislation?')
+        ->assertDontSee('data-awareness-carousel', false)
         ->assertDontSeeText('Draft message');
     $this->get('/awareness/'.$message->slug)->assertOk()
         ->assertSeeText('كيف تبحث عن تشريع؟')
@@ -42,15 +43,33 @@ it('links published homepage messages to localized detail pages with related mes
     $this->get('/en/awareness/'.$message->slug)->assertOk()
         ->assertSee(Storage::url($message->cover_path), false)
         ->assertSeeText('Enter the name of the legislation')
+        ->assertSee('href="'.url('/en').'#home-awareness-title"', false)
         ->assertSeeText('More awareness messages')
         ->assertSee('href="'.url('/en/awareness/'.$related->slug).'"', false)
+        ->assertDontSee('<time ', false)
         ->assertDontSeeText('Draft message');
-    $this->get('/en/awareness?q=Gazette')->assertOk()
-        ->assertSeeText('Why consult the Official Gazette?')
-        ->assertDontSeeText('How do you find legislation?');
+    $this->get('/awareness')->assertNotFound();
+    $this->get('/en/awareness')->assertNotFound();
     $this->get('/awareness/'.$draft->slug)->assertNotFound();
     $this->get('/awareness/'.$future->slug)->assertNotFound();
     $this->get('/news/'.$message->slug)->assertNotFound();
+});
+
+it('includes every published awareness message in the homepage carousel when there are more than three', function (): void {
+    $this->seed(AwarenessMessageSeeder::class);
+    $fourth = AwarenessMessage::query()->firstOrFail()->replicate()->fill([
+        'slug' => 'another-awareness-message',
+        'title' => ['ar' => 'رسالة إضافية'],
+        'published_at' => now(),
+    ]);
+    $fourth->save();
+
+    $this->get('/')->assertOk()->assertSee('data-awareness-carousel', false)
+        ->assertSee('aria-label="الرسالة التالية"', false)
+        ->assertSeeTextInOrder(['رسالة إضافية', 'كيف تبحث عن تشريع؟', 'لماذا الجريدة الرسمية؟', 'مصادر قانونية موثوقة']);
+    $this->get('/en')->assertOk()->assertSee('data-awareness-carousel', false)
+        ->assertSee('aria-label="Next message"', false)
+        ->assertSee('href="'.url('/en/awareness/another-awareness-message').'"', false);
 });
 
 it('gives awareness messages a separate resource and permissions for managing bilingual content', function (): void {

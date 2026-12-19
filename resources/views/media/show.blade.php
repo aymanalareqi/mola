@@ -7,7 +7,7 @@
             <x-slot:breadcrumb>
                 {{ __('website.navigation.media_center') }}
                 <span aria-hidden="true"> / </span>
-                <a href="{{ PublicUrl::route($section.'.index') }}" class="rounded hover:underline focus-visible:outline-2 focus-visible:outline-site-red">{{ __('website.'.$section.'.title') }}</a>
+                <a href="{{ $section === 'awareness' ? PublicUrl::route('home').'#home-awareness-title' : PublicUrl::route($section.'.index') }}" class="rounded hover:underline focus-visible:outline-2 focus-visible:outline-site-red">{{ __('website.'.$section.'.title') }}</a>
             </x-slot:breadcrumb>
             {{ $article->title }}
         </x-site.page-heading>
@@ -18,7 +18,7 @@
                     <img src="{{ Storage::url($article->cover_path) }}" alt="" fetchpriority="high" class="mx-auto aspect-[691/396] w-full max-w-[691px] rounded-2xl object-cover brightness-80">
                 @endif
                 <div class="mt-8 space-y-3">
-                    @if ($date = $article->displayDate())
+                    @if ($section !== 'awareness' && ($date = $article->displayDate()))
                         <time datetime="{{ $date->toDateString() }}" class="block text-sm font-medium text-site-red">{{ $date->translatedFormat('l · Y/m/d') }}</time>
                     @endif
                     @if ($article->summary)
@@ -43,7 +43,7 @@
                             <li>@if ($section === 'press-releases')
                                 <a href="{{ $item->publicUrl() }}" class="block rounded-xl bg-site-paper p-4 font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-site-red">{{ $item->title }}</a>
                             @else
-                                <x-site.news-side-card :article="$item" compact />
+                                <x-site.news-side-card :article="$item" :show-date="$section !== 'awareness'" compact />
                             @endif</li>
                         @endforeach
                     </ul>
