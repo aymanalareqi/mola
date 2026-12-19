@@ -20,30 +20,46 @@ use Illuminate\Validation\Rule;
 
 class MediaPostForm
 {
-    public static function configure(Schema $schema, bool $event = false, bool $press = false): Schema
+    public static function configure(Schema $schema, string $type = MediaPost::TYPE_NEWS): Schema
     {
         $imageLabel = __('Image');
+        $contentLabel = match ($type) {
+            MediaPost::TYPE_EVENT => 'Event content',
+            MediaPost::TYPE_PRESS_RELEASE => 'Press release content',
+            MediaPost::TYPE_AWARENESS => 'Awareness message content',
+            default => 'News content',
+        };
+        $bodyLabel = match ($type) {
+            MediaPost::TYPE_EVENT => 'Event details',
+            MediaPost::TYPE_AWARENESS => 'Message body',
+            default => 'Article body',
+        };
+        $imageDirectory = match ($type) {
+            MediaPost::TYPE_EVENT => 'events',
+            MediaPost::TYPE_AWARENESS => 'awareness',
+            default => 'news',
+        };
 
         return $schema->components([
-            Section::make(__($press ? 'Press release content' : ($event ? 'Event content' : 'News content')))
+            Section::make(__($contentLabel))
                 ->columnSpanFull()
                 ->schema([
                     TextInput::make('title')->label(__('Title'))->maxLength(255)
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
-                    ...($event ? [DatePicker::make('event_on')->label(__('Event date'))] : []),
+                    ...($type === MediaPost::TYPE_EVENT ? [DatePicker::make('event_on')->label(__('Event date'))] : []),
                     Textarea::make('summary')->label(__('Summary'))->rows(3)->maxLength(2000)->translatable(),
-                    Textarea::make('body')->label(__($event ? 'Event details' : 'Article body'))->rows(6)
+                    Textarea::make('body')->label(__($bodyLabel))->rows(6)
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
                 ]),
-            ...($press ? [] : [
+            ...($type === MediaPost::TYPE_PRESS_RELEASE ? [] : [
                 Section::make($imageLabel)->columnSpanFull()->schema([
-                    FileUpload::make('cover_path')->label($imageLabel)->hiddenLabel()->directory($event ? 'events' : 'news')
+                    FileUpload::make('cover_path')->label($imageLabel)->hiddenLabel()->directory($imageDirectory)
                         ->visibility('public')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                         ->imagePreviewHeight('160')
                         ->maxSize(5120)->preventFilePathTampering()->required(),
                 ]),
             ]),
-            ...($event || $press ? [] : [self::attachments()]),
+            ...($type === MediaPost::TYPE_NEWS ? [self::attachments()] : []),
             Section::make(__('Publication'))
                 ->columnSpanFull()
                 ->columns(2)

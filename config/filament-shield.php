@@ -3,6 +3,7 @@
 use App\Filament\Resources\Admins\AdminResource;
 use App\Filament\Resources\Agreements\AgreementResource;
 use App\Filament\Resources\Agreements\Resources\AgreementChapters\AgreementChapterResource;
+use App\Filament\Resources\AwarenessMessages\AwarenessMessageResource;
 use App\Filament\Resources\ContactMessages\ContactMessageResource;
 use App\Filament\Resources\ElectronicServiceRequests\ElectronicServiceRequestResource;
 use App\Filament\Resources\ElectronicServices\ElectronicServiceResource;
@@ -62,6 +63,7 @@ return [
             GalleryVideoResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             GalleryAlbumResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             PressReleaseResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            AwarenessMessageResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             GazetteIssueResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             PublicationResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             LibraryItemResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],

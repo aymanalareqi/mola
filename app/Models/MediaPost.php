@@ -28,6 +28,8 @@ class MediaPost extends Model
 
     public const string TYPE_PRESS_RELEASE = 'press_release';
 
+    public const string TYPE_AWARENESS = 'awareness';
+
     public const string NEWS_VIDEO_DIRECTORY = 'media/news/videos';
 
     public const string NEWS_IMAGE_DIRECTORY = 'media/news/images';

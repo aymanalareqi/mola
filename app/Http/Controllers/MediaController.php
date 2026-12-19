@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AwarenessMessage;
 use App\Models\Event;
 use App\Models\MediaPost;
 use App\Models\PressRelease;
@@ -51,10 +52,11 @@ class MediaController extends Controller
         ]);
     }
 
-    /** @return Builder<Event>|Builder<MediaPost>|Builder<PressRelease> */
+    /** @return Builder<AwarenessMessage>|Builder<Event>|Builder<MediaPost>|Builder<PressRelease> */
     private function publishedPosts(string $section): Builder
     {
         $query = match ($section) {
+            'awareness' => AwarenessMessage::query(),
             'events' => Event::query(),
             'press-releases' => PressRelease::query(),
             default => MediaPost::query()->news(),

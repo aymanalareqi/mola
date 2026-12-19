@@ -26,7 +26,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Validation\Rule;
 use UnitEnum;
 
 class SiteSettings extends Page
@@ -168,17 +167,6 @@ class SiteSettings extends Page
                             ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
                         TextInput::make('value')->label(__('Value'))->integer()->minValue(0)->maxValue(999999999)->required(),
                         Select::make('icon')->label(__('Icon'))->options($icons)->required(),
-                    ]),
-            ]),
-            Section::make(__('Awareness messages'))->columnSpanFull()->schema([
-                Repeater::make('homepage_awareness')->hiddenLabel()->defaultItems(0)->columns(2)
-                    ->addActionLabel(__('Add an awareness message'))->schema([
-                        TextInput::make('title')->label(__('Title'))->maxLength(120)
-                            ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
-                        TextInput::make('target_url')->label(__('Destination URL'))->maxLength(2048)
-                            ->rule(Rule::anyOf(['url:http,https', 'regex:~\A/(?!/)[^\s\x5c]*\z~u'])),
-                        Textarea::make('description')->label(__('Description'))->rows(3)->maxLength(500)
-                            ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'))->columnSpanFull(),
                     ]),
             ]),
         ]);

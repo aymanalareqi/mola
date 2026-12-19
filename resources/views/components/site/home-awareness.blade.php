@@ -1,3 +1,4 @@
+@use(Illuminate\Support\Str)
 @props(['messages'])
 
 <section class="relative isolate overflow-clip bg-white pt-12.5 pb-12 lg:pb-17.5" aria-labelledby="home-awareness-title">
@@ -14,18 +15,16 @@
             @foreach ($messages as $message)
                 <li class="group flex min-w-0 flex-col rounded-2xl bg-[#f2f1ee] p-6 text-site-night hover:bg-site-night hover:text-site-paper focus-within:bg-site-night focus-within:text-site-paper motion-safe:transition-colors">
                     <div class="mb-4 h-1 w-10 rounded-sm bg-site-red group-hover:bg-site-gold group-focus-within:bg-site-gold motion-safe:transition-colors" aria-hidden="true"></div>
-                    <h3 class="text-2xl leading-[38px] font-bold wrap-break-word">{{ $message['title'] }}</h3>
-                    <p class="mt-1.5 wrap-break-word text-site-muted group-hover:text-site-on-dark group-focus-within:text-site-on-dark motion-safe:transition-colors">{{ $message['description'] }}</p>
-                    @if ($message['url'])
-                        <div class="mt-auto pt-5">
-                            <div class="border-t border-site-border pt-4 text-center group-hover:border-[#555154] group-focus-within:border-[#555154] motion-safe:transition-colors">
-                                <a href="{{ $message['url'] }}" aria-label="{{ __('website.home.view_details_for', ['title' => $message['title']]) }}"
-                                    class="inline-flex min-h-11 items-center justify-center rounded font-semibold text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold group-hover:text-site-gold group-focus-within:text-site-gold motion-safe:transition-colors">
-                                    {{ __('website.home.view_details') }}
-                                </a>
-                            </div>
+                    <h3 class="text-2xl leading-[38px] font-bold wrap-break-word">{{ $message->title }}</h3>
+                    <p class="mt-1.5 wrap-break-word text-site-muted group-hover:text-site-on-dark group-focus-within:text-site-on-dark motion-safe:transition-colors">{{ $message->summary ?: Str::limit($message->body, 180) }}</p>
+                    <div class="mt-auto pt-5">
+                        <div class="border-t border-site-border pt-4 text-center group-hover:border-[#555154] group-focus-within:border-[#555154] motion-safe:transition-colors">
+                            <a href="{{ $message->publicUrl() }}" aria-label="{{ __('website.home.view_details_for', ['title' => $message->title]) }}"
+                                class="inline-flex min-h-11 items-center justify-center rounded font-semibold text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold group-hover:text-site-gold group-focus-within:text-site-gold motion-safe:transition-colors">
+                                {{ __('website.home.view_details') }}
+                            </a>
                         </div>
-                    @endif
+                    </div>
                 </li>
             @endforeach
         </ul>

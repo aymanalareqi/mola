@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             AgreementCategorySeeder::class,
             TreatyCategorySeeder::class,
             ElectronicServiceSeeder::class,
+            AwarenessMessageSeeder::class,
         ]);
     }
 }

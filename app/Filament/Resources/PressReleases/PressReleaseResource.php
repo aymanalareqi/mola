@@ -40,12 +40,12 @@ class PressReleaseResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return MediaPostForm::configure($schema, press: true);
+        return MediaPostForm::configure($schema, PressRelease::TYPE_PRESS_RELEASE);
     }
 
     public static function infolist(Schema $schema): Schema
     {
-        return MediaPostInfolist::configure($schema, press: true);
+        return MediaPostInfolist::configure($schema, PressRelease::TYPE_PRESS_RELEASE);
     }
 
     public static function table(Table $table): Table

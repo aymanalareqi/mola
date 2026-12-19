@@ -57,11 +57,6 @@ it('protects the website settings page and applies each tab independently', func
         $publication = Publication::create(['type' => 'research', 'slug' => 'test-report', 'title' => ['ar' => 'دراسة'], 'published_at' => now()]);
         $page->set('data.homepage.homepage_publications', [(string) $publication->id])
             ->set('data.homepage.homepage_indicators', [['label' => ['ar' => 'المهام', 'en' => 'Mandates'], 'value' => 26, 'icon' => 'mandates']])
-            ->set('data.homepage.homepage_awareness', [[
-                'title' => ['ar' => 'استخدام المصادر', 'en' => 'Using sources'],
-                'description' => ['ar' => 'تصفّح المصادر الرسمية.'],
-                'target_url' => '/legal-library',
-            ]])
             ->call('save', 'homepage')->assertHasNoErrors();
     } finally {
         $restoreRepeater();
@@ -89,7 +84,6 @@ it('protects the website settings page and applies each tab independently', func
     $this->get('/contact')->assertOk()->assertSeeText('عنوان جديد')->assertSeeText('موقع الوزارة');
     $this->get('/en')->assertOk()
         ->assertSeeText('Mandates')
-        ->assertSeeText('Using sources')
         ->assertSee($facebookAnchor, escape: false)
         ->assertSee('images/mola/site/footer/facebook.svg')
         ->assertSee('mailto:help@example.test')

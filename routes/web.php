@@ -81,7 +81,7 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
     Route::get('/search', PublicSearchController::class)->name('search.index');
     Route::get('/{locale}/search', PublicSearchController::class)->whereIn('locale', $locales)->name('search.localized.index');
 
-    foreach (['news', 'events', 'press-releases'] as $section) {
+    foreach (['news', 'events', 'press-releases', 'awareness'] as $section) {
         Route::get('/'.$section, [MediaController::class, 'index'])->defaults('media', $section)->name($section.'.index');
         Route::get('/'.$section.'/{slug}', [MediaController::class, 'show'])->defaults('media', $section)->name($section.'.show');
         Route::get('/{locale}/'.$section, [MediaController::class, 'index'])

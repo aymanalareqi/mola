@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\AwarenessMessage;
 use App\Models\HomeQuickLink;
 use App\Models\HomeSlide;
 use App\Models\MediaPost;
@@ -12,7 +13,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
-use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 #[Layout('components.site.layout')]
 class Home extends Component
@@ -62,15 +62,8 @@ class Home extends Component
         }
 
         $indicators = $homepage['homepage_indicators'];
-        $awareness = collect($homepage['homepage_awareness'])->map(function (array $message): array {
-            $url = $this->safeUrl($message['target_url'] ?? null);
-
-            return [
-                'title' => SiteSettings::translation($message['title']),
-                'description' => SiteSettings::translation($message['description']),
-                'url' => $url !== null && str_starts_with($url, '/') ? LaravelLocalization::localizeURL($url) : $url,
-            ];
-        });
+        $awareness = AwarenessMessage::query()->published()->latestPublished()->limit(3)
+            ->get(['id', 'slug', 'title', 'summary', 'body']);
 
         return view('livewire.home', compact('slides', 'quickLinks', 'news', 'publications', 'indicators', 'awareness'))
             ->layoutData(['siteSettings' => $settings]);

@@ -40,12 +40,12 @@ class EventResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return MediaPostForm::configure($schema, event: true);
+        return MediaPostForm::configure($schema, Event::TYPE_EVENT);
     }
 
     public static function infolist(Schema $schema): Schema
     {
-        return MediaPostInfolist::configure($schema, event: true);
+        return MediaPostInfolist::configure($schema, Event::TYPE_EVENT);
     }
 
     public static function table(Table $table): Table

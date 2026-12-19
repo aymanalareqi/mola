@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MediaPosts\Schemas;
 
+use App\Models\MediaPost;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -11,28 +12,39 @@ use Illuminate\Support\HtmlString;
 
 class MediaPostInfolist
 {
-    public static function configure(Schema $schema, bool $event = false, bool $press = false): Schema
+    public static function configure(Schema $schema, string $type = MediaPost::TYPE_NEWS): Schema
     {
         $imageLabel = __('Image');
+        $contentLabel = match ($type) {
+            MediaPost::TYPE_EVENT => 'Event content',
+            MediaPost::TYPE_PRESS_RELEASE => 'Press release content',
+            MediaPost::TYPE_AWARENESS => 'Awareness message content',
+            default => 'News content',
+        };
+        $bodyLabel = match ($type) {
+            MediaPost::TYPE_EVENT => 'Event details',
+            MediaPost::TYPE_AWARENESS => 'Message body',
+            default => 'Article body',
+        };
 
         return $schema->components([
-            Section::make(__($press ? 'Press release content' : ($event ? 'Event content' : 'News content')))
+            Section::make(__($contentLabel))
                 ->columnSpanFull()
                 ->schema([
                     TextEntry::make('title')->label(__('Title'))->translatable(),
-                    ...($event ? [TextEntry::make('event_on')->label(__('Event date'))->date()->placeholder('—')] : []),
+                    ...($type === MediaPost::TYPE_EVENT ? [TextEntry::make('event_on')->label(__('Event date'))->date()->placeholder('—')] : []),
                     TextEntry::make('summary')->label(__('Summary'))->placeholder('—')->translatable(),
-                    TextEntry::make('body')->label(__($event ? 'Event details' : 'Article body'))
+                    TextEntry::make('body')->label(__($bodyLabel))
                         ->placeholder('—')
                         ->formatStateUsing(fn (string $state): HtmlString => new HtmlString('<div dir="auto">'.nl2br(e($state), false).'</div>'))
                         ->translatable(),
                 ]),
-            ...($press ? [] : [
+            ...($type === MediaPost::TYPE_PRESS_RELEASE ? [] : [
                 Section::make($imageLabel)->columnSpanFull()->schema([
                     ImageEntry::make('cover_path')->label($imageLabel)->hiddenLabel()->visibility('public')->height(160),
                 ]),
             ]),
-            ...($event || $press ? [] : [
+            ...($type === MediaPost::TYPE_NEWS ? [
                 Section::make(__('Attachments'))->columnSpanFull()->schema([
                     ImageEntry::make('news_images')->label(__('Attached images'))->disk('uploads')->visibility('public')->height(88)->placeholder('—'),
                     RepeatableEntry::make('news_videos')->label(__('Video clips'))->placeholder('—')->schema([
@@ -41,7 +53,7 @@ class MediaPostInfolist
                         TextEntry::make('youtube_id')->label(__('YouTube link or video ID'))->placeholder('—'),
                     ]),
                 ]),
-            ]),
+            ] : []),
             Section::make(__('Publication'))
                 ->columnSpanFull()
                 ->columns(2)
