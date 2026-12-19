@@ -173,6 +173,7 @@
     "website.videos.title": "Video Gallery",
     "website.videos.empty": "There are no published videos to display.",
     "website.videos.play": "Play video",
+    "website.videos.close": "Close video player",
     "website.videos.unavailable": "The video is currently unavailable.",
     "website.photos.close": "Close photo viewer",
     "website.photos.enlarge": "Enlarge photo"

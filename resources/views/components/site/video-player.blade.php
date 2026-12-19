@@ -1,24 +1,35 @@
 @props(['title', 'poster' => null, 'embedUrl' => null, 'streamUrl' => null, 'playLabel' => __('website.videos.play')])
 
-<div x-data="{ playing: false }" {{ $attributes->class('relative overflow-hidden rounded-2xl bg-site-night') }}>
-    @if ($embedUrl)
-        @if ($poster)
-            <img x-show="!playing" src="{{ $poster }}" alt="" loading="lazy" class="size-full object-cover brightness-[.60]">
-        @endif
-        <template x-if="playing">
-            <iframe src="{{ $embedUrl.'&autoplay=1' }}" title="{{ $title }}" class="size-full"
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-        </template>
-    @elseif ($streamUrl)
-        <video x-ref="video" @play="playing = true" aria-label="{{ $title }}" controls playsinline preload="none"
-            @if ($poster) poster="{{ $poster }}" @endif src="{{ $streamUrl }}" class="size-full">
-            {{ __('website.videos.unavailable') }}
-        </video>
+<div x-data="{ open: false }" {{ $attributes->class('relative overflow-hidden rounded-2xl bg-site-night') }}>
+    @if ($poster)
+        <img src="{{ $poster }}" alt="" loading="lazy" class="size-full object-cover brightness-[.60]">
     @endif
 
-    <button type="button" x-show="!playing" @click="{{ $embedUrl ? 'playing = true' : '$refs.video.play()' }}"
-        aria-label="{{ $playLabel }}"
-        class="absolute inset-0 m-auto grid size-14 place-items-center rounded-full bg-black/40 hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:size-[68px]">
-        <img src="{{ asset('images/mola/site/media/play.svg') }}" alt="">
+    <button x-ref="trigger" type="button" aria-label="{{ $playLabel }}" aria-haspopup="dialog"
+        @click="$refs.player.showModal(); open = true; $refs.video?.play().catch(() => {})"
+        class="group absolute inset-0 grid place-items-center rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
+        <span class="grid size-14 place-items-center rounded-full bg-black/40 group-hover:bg-black/65 sm:size-[68px]">
+            <img src="{{ asset('images/mola/site/media/play.svg') }}" alt="">
+        </span>
     </button>
+
+    <dialog x-ref="player" aria-label="{{ $title }}" @click.self="$refs.player.close()"
+        @close="$refs.video?.pause(); open = false; $refs.trigger.focus({ preventScroll: true })"
+        class="fixed inset-0 m-auto w-[min(960px,calc(100%-2rem),calc((100dvh-6rem)*1.7778))] max-w-none overflow-y-auto bg-transparent backdrop:bg-black/65">
+        <button type="button" autofocus @click="$refs.player.close()" aria-label="{{ __('website.videos.close') }}"
+            class="mb-2 grid size-11 place-items-center rounded-full bg-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-site-red">
+            <img src="{{ asset('images/mola/site/media/album-close.svg') }}" alt="">
+        </button>
+        @if ($embedUrl)
+            <template x-if="open">
+                <iframe src="{{ $embedUrl.'&autoplay=1' }}" title="{{ $title }}" class="aspect-video w-full rounded-2xl bg-site-night"
+                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+            </template>
+        @elseif ($streamUrl)
+            <video x-ref="video" aria-label="{{ $title }}" controls playsinline preload="none"
+                @if ($poster) poster="{{ $poster }}" @endif src="{{ $streamUrl }}" class="aspect-video w-full rounded-2xl bg-site-night">
+                {{ __('website.videos.unavailable') }}
+            </video>
+        @endif
+    </dialog>
 </div>
