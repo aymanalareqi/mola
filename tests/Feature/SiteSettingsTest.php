@@ -11,6 +11,8 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 it('protects the website settings page and applies each tab independently', function (): void {
+    $facebookUrl = 'https://www.facebook.com/p/وزارة-الشؤون-القانونية-123/';
+    $facebookAnchor = 'href="'.$facebookUrl.'" target="_blank" rel="noopener noreferrer"';
     $this->withoutVite();
     Filament::setCurrentPanel('admin');
     Filament::bootCurrentPanel();
@@ -41,7 +43,7 @@ it('protects the website settings page and applies each tab independently', func
             ->call('save', 'social')
             ->assertHasErrors(['data.social.social_links.facebook']);
 
-        $page->set('data.social.social_links.facebook', 'https://facebook.example.test/ministry')
+        $page->set('data.social.social_links.facebook', $facebookUrl)
             ->call('save', 'social')
             ->assertHasNoErrors();
 
@@ -69,7 +71,13 @@ it('protects the website settings page and applies each tab independently', func
         ->assertSee('mailto:help@example.test')
         ->assertSee('tel:+967700000000')
         ->assertSee('https://maps.example.test/office')
-        ->assertSee('https://facebook.example.test/ministry')
+        ->assertSee($facebookAnchor, escape: false)
+        ->assertSee('images/mola/site/contact/facebook.svg')
         ->assertDontSee('https://x.com/mola_yemen');
     $this->get('/contact')->assertOk()->assertSeeText('عنوان جديد')->assertSeeText('موقع الوزارة');
+    $this->get('/en')->assertOk()
+        ->assertSee($facebookAnchor, escape: false)
+        ->assertSee('images/mola/site/footer/facebook.svg')
+        ->assertSee('mailto:help@example.test')
+        ->assertDontSee('images/mola/site/footer/x.svg');
 });

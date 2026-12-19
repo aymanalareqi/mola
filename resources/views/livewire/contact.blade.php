@@ -71,7 +71,7 @@
                     <ul class="mt-3 flex flex-wrap gap-2 sm:gap-3">
                         @foreach ($socialLinks as $platform => $link)
                             <li>
-                                <a href="{{ $link['url'] }}" aria-label="{{ $link['name'] }}"
+                                <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $link['name'] }}"
                                     class="grid size-10 place-items-center rounded-[10px] bg-[#f2f1ee] hover:bg-white focus-visible:outline-2 focus-visible:outline-site-red">
                                     <img src="{{ asset('images/mola/site/contact/'.$platform.'.svg') }}" alt="">
                                 </a>

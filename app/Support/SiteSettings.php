@@ -6,6 +6,7 @@ use App\Models\Setting;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Str;
 
 final class SiteSettings
 {
@@ -54,7 +55,7 @@ final class SiteSettings
         foreach (Config::array('contact.social') as $platform => $definition) {
             $url = $this->values['social_links'][$platform] ?? null;
 
-            if (is_string($url) && filter_var($url, FILTER_VALIDATE_URL) !== false && parse_url($url, PHP_URL_SCHEME) === 'https') {
+            if (Str::isUrl($url, ['https'])) {
                 $links[$platform] = ['name' => $definition['name'], 'url' => $url];
             }
         }

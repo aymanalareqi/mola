@@ -1,8 +1,10 @@
 @use(App\Support\PublicUrl)
 
-@props(['siteName', 'description'])
+@props(['siteName', 'settings'])
 
 @php
+    $socialLinks = $settings->socialLinks();
+    $footerPlatforms = array_intersect(['youtube', 'instagram', 'facebook', 'telegram', 'linkedin', 'x'], array_keys($socialLinks));
     $links = [
         'website.navigation.ministry_overview' => 'ministry.index',
         'website.navigation.legislation' => 'legislation.laws.index',
@@ -31,8 +33,39 @@
                     <img src="{{ asset('images/mola/logo-dark.svg') }}" alt="{{ $siteName }}" class="h-11 w-auto">
                 </a>
                 <p class="mt-4 text-sm leading-7 text-site-on-dark">
-                    {{ $description }}
+                    {{ $settings->localized('footer_description') }}
                 </p>
+
+                <address class="mt-2 space-y-2 text-sm text-site-on-dark not-italic">
+                    <p>{{ $settings->localized('address') }}</p>
+                    <a href="mailto:{{ $settings->values['email'] }}" dir="ltr"
+                        class="inline-block rounded underline underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-site-gold">{{ $settings->values['email'] }}</a>
+                    @if ($settings->values['phones'] !== [])
+                        <ul class="flex flex-wrap gap-x-2 gap-y-1">
+                            @foreach ($settings->values['phones'] as $number)
+                                <li class="inline-flex items-center gap-2">
+                                    @unless ($loop->first)<span aria-hidden="true">·</span>@endunless
+                                    <a href="tel:{{ preg_replace('/[^+0-9]/', '', $number) }}" dir="ltr"
+                                        class="rounded whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-site-gold">{{ $number }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </address>
+
+                @if ($footerPlatforms !== [])
+                    <ul class="mt-2.5 flex flex-wrap gap-3" aria-label="{{ __('website.contact.social') }}">
+                        @foreach ($footerPlatforms as $platform)
+                            <li>
+                                <a href="{{ $socialLinks[$platform]['url'] }}" target="_blank" rel="noopener noreferrer"
+                                    aria-label="{{ $socialLinks[$platform]['name'] }}"
+                                    class="grid size-9 place-items-center rounded-[10px] bg-site-muted/40 hover:bg-site-muted/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-gold">
+                                    <img src="{{ asset('images/mola/site/footer/'.$platform.'.svg') }}" alt="">
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
 
             @foreach ($groups as $heading => $items)

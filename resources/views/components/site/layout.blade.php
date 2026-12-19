@@ -32,7 +32,7 @@
             </main>
         </div>
 
-        <x-site.footer :site-name="$siteName" :description="$siteSettings->localized('footer_description')" />
+        <x-site.footer :site-name="$siteName" :settings="$siteSettings" />
         @livewireScripts
     </body>
 </html>
