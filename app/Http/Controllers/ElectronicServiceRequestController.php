@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ServiceRequestFieldType;
-use App\Models\ConsultationRequest;
 use App\Models\ElectronicService;
-use App\Support\ConsultationAccess;
+use App\Models\ElectronicServiceRequest;
+use App\Support\ServiceRequestAccess;
 use App\Support\ServiceRequestSubmission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,7 +50,7 @@ class ElectronicServiceRequestController extends Controller
 
         $data = $request->validate($rules, ServiceRequestSubmission::messages(), $labels);
         $submission = RateLimiter::attempt('consultation-request:'.$request->ip(), 5,
-            fn (): ConsultationRequest => $this->save($service, $data, $fields));
+            fn (): ElectronicServiceRequest => $this->save($service, $data, $fields));
 
         if ($submission === false) {
             return redirect($service->requestUrl(), 303)->withInput()
@@ -59,7 +59,7 @@ class ElectronicServiceRequestController extends Controller
 
         return redirect($service->requestUrl(), 303)->with('service_request_receipt', [
             'reference' => $submission->id,
-            'link_sent' => ConsultationAccess::send($submission),
+            'link_sent' => ServiceRequestAccess::send($submission),
         ]);
     }
 
@@ -69,7 +69,7 @@ class ElectronicServiceRequestController extends Controller
             ->where('slug', $request->route('service'))->firstOrFail();
     }
 
-    private function save(ElectronicService $service, array $data, array $fields): ConsultationRequest
+    private function save(ElectronicService $service, array $data, array $fields): ElectronicServiceRequest
     {
         $paths = [];
         $answers = [];
@@ -96,7 +96,7 @@ class ElectronicServiceRequestController extends Controller
 
             unset($data['answers']);
 
-            return ConsultationRequest::create([
+            return ElectronicServiceRequest::create([
                 ...$data,
                 'electronic_service_id' => $service->id,
                 'locale' => app()->getLocale(),

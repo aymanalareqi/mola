@@ -1,13 +1,14 @@
 <?php
 
-use App\Filament\Resources\ConsultationRequests\ConsultationRequestResource;
-use App\Filament\Resources\ConsultationRequests\Pages\ListConsultationRequests;
-use App\Filament\Resources\ConsultationRequests\Pages\ViewConsultationRequest;
+use App\Filament\Resources\ElectronicServiceRequests\ElectronicServiceRequestResource;
+use App\Filament\Resources\ElectronicServiceRequests\Pages\ListElectronicServiceRequests;
+use App\Filament\Resources\ElectronicServiceRequests\Pages\ViewElectronicServiceRequest;
 use App\Filament\Resources\ElectronicServices\Pages\EditElectronicService;
-use App\Mail\ConsultationAccessMail;
+use App\Mail\ServiceRequestAccessMail;
 use App\Models\Admin;
-use App\Models\ConsultationRequest;
 use App\Models\ElectronicService;
+use App\Models\ElectronicServiceRequest;
+use Database\Seeders\ElectronicServiceSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -21,6 +22,8 @@ beforeEach(function (): void {
     $this->withoutVite();
     Mail::fake();
     Storage::fake('local');
+    Storage::fake('uploads');
+    $this->seed(ElectronicServiceSeeder::class);
     RateLimiter::clear('consultation-request:127.0.0.1');
     $this->service = ElectronicService::where('slug', 'draft-law-review')->firstOrFail();
     $this->apply = '/en/services/draft-law-review/request';
@@ -47,12 +50,12 @@ it('publishes configurable forms and preserves submitted fields and private atta
     $this->post($this->apply, [...$data, 'answers' => [
         'Test authority', UploadedFile::fake()->create('draft.pdf', 20, 'application/pdf'),
     ]])->assertRedirect($this->apply)->assertSessionHas('service_request_receipt');
-    $record = ConsultationRequest::sole();
+    $record = ElectronicServiceRequest::sole();
     expect($record->service->is($this->service))->toBeTrue()
         ->and($record->answers[0]['label'])->toBe(['ar' => 'الجهة', 'en' => 'Issuing entity'])
         ->and($record->answers[0]['value'])->toBe('Test authority');
     Storage::disk('local')->assertExists($record->answers[1]['value']);
-    $mail = Mail::sent(ConsultationAccessMail::class)->sole();
+    $mail = Mail::sent(ServiceRequestAccessMail::class)->sole();
     expect($mail->accessUrl)->toContain('/en/services/requests/')->and($mail->isConsultation)->toBeFalse();
     parse_str(parse_url($mail->accessUrl, PHP_URL_QUERY), $query);
     $tracking = '/en/services/requests/'.$record->id;
@@ -76,7 +79,7 @@ it('lets authorized staff configure fields and filter, read, reply and download 
     Filament::bootCurrentPanel();
     $this->actingAs($admin, Admin::GUARD);
 
-    $record = ConsultationRequest::create([
+    $record = ElectronicServiceRequest::create([
         'full_name' => 'Applicant', 'email' => 'applicant@example.test', 'subject' => 'Draft review',
         'message' => 'Private details', 'electronic_service_id' => $this->service->id,
         'answers' => [
@@ -84,10 +87,10 @@ it('lets authorized staff configure fields and filter, read, reply and download 
         ],
     ]);
     Storage::disk('local')->put($record->answers[0]['value'], '%PDF-1.4');
-    $url = route('filament.admin.service-requests.attachment', ['consultation' => $record->id, 'field' => 0]);
+    $url = route('filament.admin.service-requests.attachment', ['serviceRequest' => $record->id, 'field' => 0]);
     $this->get($url)->assertForbidden();
 
-    foreach (['ViewAny:ConsultationRequest', 'View:ConsultationRequest', 'Update:ConsultationRequest', 'ViewAny:ElectronicService', 'Update:ElectronicService'] as $permission) {
+    foreach (['ViewAny:ElectronicServiceRequest', 'View:ElectronicServiceRequest', 'Update:ElectronicServiceRequest', 'ViewAny:ElectronicService', 'Update:ElectronicService'] as $permission) {
         $admin->givePermissionTo(Permission::findOrCreate($permission, Admin::GUARD));
     }
 
@@ -102,23 +105,23 @@ it('lets authorized staff configure fields and filter, read, reply and download 
     expect($fields)->toHaveCount(3)
         ->and($fields[0]['label'])->toBe(['ar' => 'الجهة', 'en' => 'Responsible entity'])
         ->and($fields[0])->not->toHaveKey('label_ar');
-    $other = ConsultationRequest::create([
+    $other = ElectronicServiceRequest::create([
         'full_name' => 'Other applicant', 'email' => 'other@example.test', 'subject' => 'Consultation', 'message' => 'Another request',
         'electronic_service_id' => ElectronicService::where('slug', ElectronicService::CONSULTATION)->value('id'),
     ]);
 
-    $legacy = ConsultationRequest::create([
+    $legacy = ElectronicServiceRequest::create([
         'full_name' => 'Legacy applicant', 'email' => 'legacy@example.test', 'subject' => 'Legacy consultation', 'message' => 'Previous request',
     ]);
-    Livewire::test(ListConsultationRequests::class)
+    Livewire::test(ListElectronicServiceRequests::class)
         ->assertCanSeeTableRecords([$record, $other, $legacy])
         ->set('activeTab', 'service-'.$this->service->id)
         ->assertCanSeeTableRecords([$record])->assertCanNotSeeTableRecords([$other, $legacy])
         ->set('activeTab', 'service-'.$other->electronic_service_id)
         ->assertCanSeeTableRecords([$other, $legacy])->assertCanNotSeeTableRecords([$record]);
-    $this->get(ConsultationRequestResource::getUrl('view', ['record' => $record]))->assertOk()->assertSeeText('المسودة')->assertSee($url);
+    $this->get(ElectronicServiceRequestResource::getUrl('view', ['record' => $record]))->assertOk()->assertSeeText('المسودة')->assertSee($url);
     $this->get($url)->assertDownload("request-{$record->id}-attachment-1.pdf");
-    Livewire::test(ViewConsultationRequest::class, ['record' => $record->id])
+    Livewire::test(ViewElectronicServiceRequest::class, ['record' => $record->id])
         ->callAction('reply', data: ['message' => 'We received the draft.'])->assertHasNoActionErrors();
-    Mail::assertSent(ConsultationAccessMail::class, fn (ConsultationAccessMail $mail): bool => $mail->newReply && ! $mail->isConsultation);
+    Mail::assertSent(ServiceRequestAccessMail::class, fn (ServiceRequestAccessMail $mail): bool => $mail->newReply && ! $mail->isConsultation);
 });

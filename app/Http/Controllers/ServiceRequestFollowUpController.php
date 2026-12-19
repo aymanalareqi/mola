@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ConsultationRequest;
-use App\Support\ConsultationAccess;
+use App\Models\ElectronicServiceRequest;
 use App\Support\PublicUrl;
+use App\Support\ServiceRequestAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-class ConsultationFollowUpController extends Controller
+class ServiceRequestFollowUpController extends Controller
 {
     public function followUp(): Response
     {
-        return $this->privateView('services.consultation-follow-up');
+        return $this->privateView('services.request-follow-up');
     }
 
     public function sendLink(Request $request): RedirectResponse
@@ -43,10 +43,10 @@ class ConsultationFollowUpController extends Controller
 
         if (RateLimiter::attempt('consultation-recovery-ip:'.$request->ip(), 8, fn () => true, 300)) {
             defer(function () use ($data): void {
-                $consultation = ConsultationRequest::find($data['reference']);
+                $serviceRequest = ElectronicServiceRequest::find($data['reference']);
 
-                if ($consultation && hash_equals(Str::lower($consultation->email), Str::lower($data['email']))) {
-                    RateLimiter::attempt('consultation-recovery:'.$consultation->getKey(), 3, fn () => ConsultationAccess::send($consultation), 900);
+                if ($serviceRequest && hash_equals(Str::lower($serviceRequest->email), Str::lower($data['email']))) {
+                    RateLimiter::attempt('consultation-recovery:'.$serviceRequest->getKey(), 3, fn () => ServiceRequestAccess::send($serviceRequest), 900);
                 }
             });
         }
@@ -59,16 +59,16 @@ class ConsultationFollowUpController extends Controller
     {
         $token = $request->query('token');
 
-        return $this->privateView('services.consultation-access', [
-            'reference' => (int) $request->route('consultation'),
+        return $this->privateView('services.request-access', [
+            'reference' => (int) $request->route('serviceRequest'),
             'token' => is_string($token) && strlen($token) === 64 ? $token : '',
         ]);
     }
 
     public function redeem(Request $request): RedirectResponse
     {
-        $reference = (int) $request->route('consultation');
-        if (! ConsultationAccess::consume($reference, $request->input('token'))) {
+        $reference = (int) $request->route('serviceRequest');
+        if (! ServiceRequestAccess::consume($reference, $request->input('token'))) {
             return redirect(PublicUrl::route($this->trackingPrefix().'follow-up'), 303)
                 ->with('link_unavailable', true)->header('Referrer-Policy', 'no-referrer');
         }
@@ -81,21 +81,21 @@ class ConsultationFollowUpController extends Controller
 
     public function conversation(Request $request): Response|RedirectResponse
     {
-        $consultation = $this->authorizedConsultation($request);
-        if (! $consultation) {
+        $serviceRequest = $this->authorizedServiceRequest($request);
+        if (! $serviceRequest) {
             return redirect(PublicUrl::route($this->trackingPrefix().'follow-up'), 303);
         }
 
-        return $this->privateView('services.consultation-conversation', [
-            'consultation' => $consultation,
-            'replies' => $consultation->replies()->orderByDesc('id')->simplePaginate(25)->fragment('consultation-conversation'),
+        return $this->privateView('services.request-conversation', [
+            'serviceRequest' => $serviceRequest,
+            'replies' => $serviceRequest->replies()->orderByDesc('id')->simplePaginate(25)->fragment('consultation-conversation'),
         ]);
     }
 
     public function reply(Request $request): RedirectResponse
     {
-        $consultation = $this->authorizedConsultation($request);
-        if (! $consultation) {
+        $serviceRequest = $this->authorizedServiceRequest($request);
+        if (! $serviceRequest) {
             return redirect(PublicUrl::route($this->trackingPrefix().'follow-up'), 303);
         }
 
@@ -111,18 +111,18 @@ class ConsultationFollowUpController extends Controller
             'message' => __('website.consultation.reply'),
         ]);
 
-        $sent = RateLimiter::attempt('consultation-reply:'.$consultation->getKey(), 10, fn () => $consultation->replies()->create($data));
+        $sent = RateLimiter::attempt('consultation-reply:'.$serviceRequest->getKey(), 10, fn () => $serviceRequest->replies()->create($data));
 
-        return redirect($this->conversationUrl($consultation->getKey()).'#consultation-conversation', 303)
+        return redirect($this->conversationUrl($serviceRequest->getKey()).'#consultation-conversation', 303)
             ->with('reply_sent', $sent !== false);
     }
 
     public function attachment(Request $request): StreamedResponse
     {
-        $consultation = $this->authorizedConsultation($request);
-        abort_unless($consultation, 404);
+        $serviceRequest = $this->authorizedServiceRequest($request);
+        abort_unless($serviceRequest, 404);
 
-        return $consultation->downloadAttachment((int) $request->route('field'));
+        return $serviceRequest->downloadAttachment((int) $request->route('field'));
     }
 
     private function trackingPrefix(): string
@@ -133,15 +133,15 @@ class ConsultationFollowUpController extends Controller
 
     private function conversationUrl(int $reference): string
     {
-        return PublicUrl::route($this->trackingPrefix().'conversation', ['consultation' => $reference]);
+        return PublicUrl::route($this->trackingPrefix().'conversation', ['serviceRequest' => $reference]);
     }
 
-    private function authorizedConsultation(Request $request): ?ConsultationRequest
+    private function authorizedServiceRequest(Request $request): ?ElectronicServiceRequest
     {
-        $reference = (int) $request->route('consultation');
+        $reference = (int) $request->route('serviceRequest');
 
         return $request->session()->get("consultation_access.{$reference}", 0) > now()->timestamp
-            ? ConsultationRequest::find($reference) : null;
+            ? ElectronicServiceRequest::find($reference) : null;
     }
 
     private function privateView(string $view, array $data = []): Response

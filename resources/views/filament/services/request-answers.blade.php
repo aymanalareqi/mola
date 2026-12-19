@@ -8,7 +8,7 @@
             <dt class="font-medium">{{ ServiceRequestSubmission::fieldLabel($answer) }}</dt>
             <dd class="mt-1 wrap-break-word">
                 @if ($answer['type'] === 'pdf')
-                    <a href="{{ route('filament.admin.service-requests.attachment', ['consultation' => $requestRecord->id, 'field' => $position]) }}" class="text-primary-600 underline">{{ __('Download attachment') }}</a>
+                    <a href="{{ route('filament.admin.service-requests.attachment', ['serviceRequest' => $requestRecord->id, 'field' => $position]) }}" class="text-primary-600 underline">{{ __('Download attachment') }}</a>
                 @else
                     <span dir="auto" class="whitespace-pre-wrap">{{ $answer['value'] }}</span>
                 @endif

@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Filament\Resources\ConsultationRequests\Pages;
+namespace App\Filament\Resources\ElectronicServiceRequests\Pages;
 
-use App\Enums\ConsultationStatus;
-use App\Filament\Resources\ConsultationRequests\ConsultationRequestResource;
-use App\Models\ConsultationRequest;
-use App\Support\ConsultationAccess;
+use App\Enums\ServiceRequestStatus;
+use App\Filament\Resources\ElectronicServiceRequests\ElectronicServiceRequestResource;
+use App\Models\ElectronicServiceRequest;
+use App\Support\ServiceRequestAccess;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
@@ -14,9 +14,9 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Validation\Rule;
 
-class ViewConsultationRequest extends ViewRecord
+class ViewElectronicServiceRequest extends ViewRecord
 {
-    protected static string $resource = ConsultationRequestResource::class;
+    protected static string $resource = ElectronicServiceRequestResource::class;
 
     protected function getHeaderActions(): array
     {
@@ -27,7 +27,7 @@ class ViewConsultationRequest extends ViewRecord
                 ->schema([
                     Textarea::make('message')->label(__('Reply'))->required()->maxLength(5000)->trim()->rows(5),
                 ])
-                ->action(function (ConsultationRequest $record, array $data, Action $action): void {
+                ->action(function (ElectronicServiceRequest $record, array $data, Action $action): void {
                     $record->replies()->create([
                         'message' => $data['message'],
                         'from_staff' => true,
@@ -35,7 +35,7 @@ class ViewConsultationRequest extends ViewRecord
                     ]);
                     $record->unsetRelation('replies');
 
-                    if (ConsultationAccess::send($record, newReply: true)) {
+                    if (ServiceRequestAccess::send($record, newReply: true)) {
                         $action->success();
                     } else {
                         Notification::make()->warning()->title(__('Reply saved but email could not be sent'))->send();
@@ -45,12 +45,12 @@ class ViewConsultationRequest extends ViewRecord
             Action::make('changeStatus')
                 ->label(__('Update request status'))
                 ->authorize('update')
-                ->fillForm(fn (ConsultationRequest $record): array => ['status' => $record->status->value])
+                ->fillForm(fn (ElectronicServiceRequest $record): array => ['status' => $record->status->value])
                 ->schema([
-                    Select::make('status')->label(__('Status'))->options(ConsultationStatus::class)
-                        ->rule(Rule::enum(ConsultationStatus::class))->required(),
+                    Select::make('status')->label(__('Status'))->options(ServiceRequestStatus::class)
+                        ->rule(Rule::enum(ServiceRequestStatus::class))->required(),
                 ])
-                ->action(function (ConsultationRequest $record, array $data, Action $action): void {
+                ->action(function (ElectronicServiceRequest $record, array $data, Action $action): void {
                     $record->status = $data['status'];
                     $record->save();
                     $action->success();

@@ -3,8 +3,8 @@
 namespace App\Policies;
 
 use App\Models\Admin;
-use App\Models\ConsultationRequest;
 use App\Models\ElectronicService;
+use App\Models\ElectronicServiceRequest;
 
 class ElectronicServicePolicy
 {
@@ -37,7 +37,7 @@ class ElectronicServicePolicy
     {
         return ! $service->isConsultation()
             && $this->allows($admin, 'Delete:ElectronicService')
-            && ! ConsultationRequest::query()->whereBelongsTo($service, 'service')->exists();
+            && ! ElectronicServiceRequest::query()->whereBelongsTo($service, 'service')->exists();
     }
 
     private function allows(Admin $admin, string $permission): bool

@@ -6,7 +6,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-class ConsultationAccessMail extends Mailable
+class ServiceRequestAccessMail extends Mailable
 {
     public function __construct(
         public readonly int $reference,
@@ -22,7 +22,7 @@ class ConsultationAccessMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(text: 'mail.consultation-access', with: ['translationPrefix' => $this->translationPrefix()]);
+        return new Content(text: 'mail.service-request-access', with: ['translationPrefix' => $this->translationPrefix()]);
     }
 
     private function translationPrefix(): string

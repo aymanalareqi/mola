@@ -1,8 +1,8 @@
 <?php
 
-use App\Mail\ConsultationAccessMail;
-use App\Models\ConsultationRequest;
-use App\Support\ConsultationAccess;
+use App\Mail\ServiceRequestAccessMail;
+use App\Models\ElectronicServiceRequest;
+use App\Support\ServiceRequestAccess;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -11,7 +11,7 @@ beforeEach(function (): void {
     $this->withoutVite()->withoutDefer();
     Mail::fake();
     RateLimiter::clear('consultation-recovery-ip:127.0.0.1');
-    $this->consultation = ConsultationRequest::create([
+    $this->consultation = ElectronicServiceRequest::create([
         'full_name' => 'Test applicant',
         'email' => 'follow-up@example.test',
         'subject' => 'Confidential subject',
@@ -31,13 +31,13 @@ it('requires a valid single-use link and scopes the session and replies to one c
     $this->get($this->path)->assertRedirect($followUp);
     $this->post($this->path.'/reply', ['message' => 'Unauthorized'])->assertRedirect($followUp);
 
-    expect(ConsultationAccess::send($this->consultation))->toBeTrue();
-    $mail = Mail::sent(ConsultationAccessMail::class)->sole();
+    expect(ServiceRequestAccess::send($this->consultation))->toBeTrue();
+    $mail = Mail::sent(ServiceRequestAccessMail::class)->sole();
     $this->assertStringNotContainsString('Confidential', $mail->render());
     $this->assertStringContainsString('/en/services/legal-consultation/', $mail->accessUrl);
     parse_str(parse_url($mail->accessUrl, PHP_URL_QUERY), $query);
     $token = $query['token'];
-    expect(DB::table('consultation_access_links')->sole()->token_hash)->toBe(hash('sha256', $token));
+    expect(DB::table('service_request_access_links')->sole()->token_hash)->toBe(hash('sha256', $token));
 
     $this->get($this->path.'/access?token='.$token)
         ->assertOk()->assertHeader('Referrer-Policy', 'no-referrer')->assertDontSee('Confidential first message');
@@ -64,7 +64,7 @@ it('only emails the recorded address and rejects expired links and sessions', fu
         ->assertRedirect($followUp)->assertSessionHas('access_requested', true);
     Mail::assertNothingSent();
     $this->post($followUp, $data)->assertRedirect($followUp)->assertSessionHas('access_requested', true);
-    $mail = Mail::sent(ConsultationAccessMail::class)->sole();
+    $mail = Mail::sent(ServiceRequestAccessMail::class)->sole();
     expect($mail->hasTo($this->consultation->email))->toBeTrue();
     parse_str(parse_url($mail->accessUrl, PHP_URL_QUERY), $query);
 

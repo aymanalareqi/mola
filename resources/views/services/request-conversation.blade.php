@@ -6,17 +6,17 @@
 <x-site.layout :title="__($tracking === 'services.request-' ? 'website.service_requests.follow_up' : 'website.consultation.follow_up')">
     <x-site.services-layout :follow-up="true">
         <div class="rounded-2xl border border-site-border bg-white p-5 sm:p-8">
-            <h2 id="consultation-topic" dir="auto" class="text-2xl font-semibold wrap-break-word text-site-night">{{ $consultation->subject }}</h2>
-            <p class="mt-2 text-site-muted">{{ $consultation->serviceTitle() }}</p>
-            <p class="mt-2 text-site-muted">{{ __('website.consultation.reference', ['reference' => $consultation->getKey()]) }} · {{ $consultation->status->getLabel() }}</p>
-            @if ($consultation->answers)
+            <h2 id="consultation-topic" dir="auto" class="text-2xl font-semibold wrap-break-word text-site-night">{{ $serviceRequest->subject }}</h2>
+            <p class="mt-2 text-site-muted">{{ $serviceRequest->serviceTitle() }}</p>
+            <p class="mt-2 text-site-muted">{{ __('website.consultation.reference', ['reference' => $serviceRequest->getKey()]) }} · {{ $serviceRequest->status->getLabel() }}</p>
+            @if ($serviceRequest->answers)
                 <dl class="mt-4 grid gap-3 border-t border-site-border pt-4 sm:grid-cols-2">
-                    @foreach ($consultation->answers as $position => $answer)
+                    @foreach ($serviceRequest->answers as $position => $answer)
                         <div class="min-w-0">
                             <dt class="font-medium">{{ ServiceRequestSubmission::fieldLabel($answer) }}</dt>
                             <dd class="mt-1 wrap-break-word">
                                 @if ($answer['type'] === 'pdf')
-                                    <a href="{{ PublicUrl::route($tracking.'attachment', ['consultation' => $consultation->id, 'field' => $position]) }}" class="text-site-red underline">{{ __('website.service_requests.download') }}</a>
+                                    <a href="{{ PublicUrl::route($tracking.'attachment', ['serviceRequest' => $serviceRequest->id, 'field' => $position]) }}" class="text-site-red underline">{{ __('website.service_requests.download') }}</a>
                                 @else
                                     <span dir="auto" class="whitespace-pre-wrap">{{ $answer['value'] }}</span>
                                 @endif
@@ -31,10 +31,10 @@
             style="background-image: url('{{ asset('images/mola/site/services/pattern.svg') }}')">
             <ol class="grid min-w-0 gap-3">
                 @if (! $replies->hasMorePages())
-                    <x-site.consultation-bubble :message="$consultation->message" :sent-at="$consultation->created_at" />
+                    <x-site.service-request-bubble :message="$serviceRequest->message" :sent-at="$serviceRequest->created_at" />
                 @endif
                 @foreach ($replies->getCollection()->reverse() as $reply)
-                    <x-site.consultation-bubble :message="$reply->message" :sent-at="$reply->created_at" :staff="$reply->from_staff" />
+                    <x-site.service-request-bubble :message="$reply->message" :sent-at="$reply->created_at" :staff="$reply->from_staff" />
                 @endforeach
             </ol>
 
@@ -55,7 +55,7 @@
                 <p role="alert" class="rounded-lg bg-white p-3 text-site-red">{{ __('website.contact.rate_limit') }}</p>
             @endif
 
-            <form method="post" action="{{ PublicUrl::route($tracking.'reply', ['consultation' => $consultation->getKey()]) }}" class="grid gap-2">
+            <form method="post" action="{{ PublicUrl::route($tracking.'reply', ['serviceRequest' => $serviceRequest->getKey()]) }}" class="grid gap-2">
                 @csrf
                 <label for="consultation-reply" class="font-medium">{{ __('website.consultation.reply') }}</label>
                 <textarea id="consultation-reply" name="message" required maxlength="5000" rows="3" dir="auto"

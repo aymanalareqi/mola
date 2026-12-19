@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable(['message', 'from_staff', 'admin_id'])]
-class ConsultationReply extends Model
+class ServiceRequestReply extends Model
 {
     protected function casts(): array
     {

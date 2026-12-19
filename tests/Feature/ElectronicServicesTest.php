@@ -1,21 +1,42 @@
 <?php
 
-use App\Enums\ConsultationStatus;
-use App\Filament\Resources\ConsultationRequests\ConsultationRequestResource;
-use App\Filament\Resources\ConsultationRequests\Pages\ViewConsultationRequest;
+use App\Enums\ServiceRequestStatus;
+use App\Filament\Resources\ElectronicServiceRequests\ElectronicServiceRequestResource;
+use App\Filament\Resources\ElectronicServiceRequests\Pages\ViewElectronicServiceRequest;
 use App\Livewire\LegalConsultation;
-use App\Mail\ConsultationAccessMail;
+use App\Mail\ServiceRequestAccessMail;
 use App\Models\Admin;
-use App\Models\ConsultationRequest;
+use App\Models\ElectronicService;
+use App\Models\ElectronicServiceRequest;
+use Database\Seeders\ElectronicServiceSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function (): void {
     $this->withoutVite();
+    Storage::fake('uploads');
+    $this->seed(ElectronicServiceSeeder::class);
+});
+
+it('restores missing default services without overwriting existing services or artwork', function (): void {
+    $service = ElectronicService::where('slug', 'notarization')->sole();
+    $originalCount = ElectronicService::count();
+    $service->update(['title' => ['ar' => 'توثيق مخصص', 'en' => 'Custom notarization'], 'is_active' => false]);
+    Storage::disk('uploads')->put($service->cover_path, 'custom artwork');
+    ElectronicService::where('slug', 'draft-law-review')->delete();
+
+    $this->seed(ElectronicServiceSeeder::class);
+
+    expect(ElectronicService::count())->toBe($originalCount)
+        ->and($service->fresh()->getTranslation('title', 'en'))->toBe('Custom notarization')
+        ->and($service->fresh()->is_active)->toBeFalse()
+        ->and(Storage::disk('uploads')->get($service->cover_path))->toBe('custom artwork');
+    $this->assertDatabaseHas('electronic_services', ['slug' => 'draft-law-review']);
 });
 
 it('links the bilingual services directory and filters available services', function (): void {
@@ -58,11 +79,11 @@ it('validates and stores one private consultation per submission and limits repe
         Livewire::test(LegalConsultation::class)->set($values)->call('send')
             ->assertHasNoErrors()->assertSet('sent', true)->assertSet('message', '')
             ->call('send')->assertHasNoErrors();
-        $request = ConsultationRequest::sole();
+        $request = ElectronicServiceRequest::sole();
         expect($request->full_name)->toBe('Example Applicant')
             ->and($request->phone)->toBeNull()
-            ->and($request->status)->toBe(ConsultationStatus::Received);
-        Mail::assertSent(ConsultationAccessMail::class, fn (ConsultationAccessMail $mail): bool => $mail->reference === $request->id
+            ->and($request->status)->toBe(ServiceRequestStatus::Received);
+        Mail::assertSent(ServiceRequestAccessMail::class, fn (ServiceRequestAccessMail $mail): bool => $mail->reference === $request->id
             && $mail->hasTo($request->email) && ! $mail->newReply);
 
         for ($count = 0; $count < 4; $count++) {
@@ -71,7 +92,7 @@ it('validates and stores one private consultation per submission and limits repe
 
         Livewire::test(LegalConsultation::class)->set($values)->call('send')
             ->assertHasErrors('submission')->assertSet('sent', false)->assertSet('message', $values['message']);
-        expect(ConsultationRequest::count())->toBe(1);
+        expect(ElectronicServiceRequest::count())->toBe(1);
         $this->get('/services/legal-consultation')->assertOk()->assertDontSee('Private details');
     } finally {
         RateLimiter::clear($key);
@@ -79,7 +100,7 @@ it('validates and stores one private consultation per submission and limits repe
 });
 
 it('restricts case details and status changes to authorized panel users', function (): void {
-    $record = ConsultationRequest::create([
+    $record = ElectronicServiceRequest::create([
         'full_name' => 'Private Applicant',
         'email' => 'private@example.test',
         'subject' => 'Private topic',
@@ -90,32 +111,32 @@ it('restricts case details and status changes to authorized panel users', functi
 
     Filament::setCurrentPanel('admin');
     Filament::bootCurrentPanel();
-    $indexUrl = ConsultationRequestResource::getUrl();
-    $viewUrl = ConsultationRequestResource::getUrl('view', ['record' => $record]);
+    $indexUrl = ElectronicServiceRequestResource::getUrl();
+    $viewUrl = ElectronicServiceRequestResource::getUrl('view', ['record' => $record]);
 
     $this->get($viewUrl)->assertRedirect();
     $this->actingAs($admin, Admin::GUARD)->get($indexUrl)->assertForbidden();
     $this->get($viewUrl)->assertForbidden();
 
-    foreach (['ViewAny:ConsultationRequest', 'View:ConsultationRequest'] as $permission) {
+    foreach (['ViewAny:ElectronicServiceRequest', 'View:ElectronicServiceRequest'] as $permission) {
         $admin->givePermissionTo(Permission::findOrCreate($permission, Admin::GUARD));
     }
 
     $this->get($indexUrl)->assertOk()->assertSee('Private Applicant');
     $this->get($viewUrl)->assertOk()->assertSee('&lt;strong&gt;Private details&lt;/strong&gt;', false);
-    Livewire::test(ViewConsultationRequest::class, ['record' => $record->getKey()])->assertActionHidden('changeStatus');
-    Livewire::test(ViewConsultationRequest::class, ['record' => $record->getKey()])->assertActionHidden('reply');
+    Livewire::test(ViewElectronicServiceRequest::class, ['record' => $record->getKey()])->assertActionHidden('changeStatus');
+    Livewire::test(ViewElectronicServiceRequest::class, ['record' => $record->getKey()])->assertActionHidden('reply');
 
-    $admin->givePermissionTo(Permission::findOrCreate('Update:ConsultationRequest', Admin::GUARD));
+    $admin->givePermissionTo(Permission::findOrCreate('Update:ElectronicServiceRequest', Admin::GUARD));
     Mail::fake();
-    Livewire::test(ViewConsultationRequest::class, ['record' => $record->getKey()])
+    Livewire::test(ViewElectronicServiceRequest::class, ['record' => $record->getKey()])
         ->callAction('reply', data: ['message' => '<b>Private reply</b>'])
         ->assertHasNoActionErrors()
-        ->callAction('changeStatus', data: ['status' => ConsultationStatus::InReview->value])
+        ->callAction('changeStatus', data: ['status' => ServiceRequestStatus::InReview->value])
         ->assertHasNoActionErrors();
 
-    expect($record->fresh()->status)->toBe(ConsultationStatus::InReview);
+    expect($record->fresh()->status)->toBe(ServiceRequestStatus::InReview);
     expect($record->replies()->sole()->admin_id)->toBe($admin->id);
-    Mail::assertSent(ConsultationAccessMail::class, fn (ConsultationAccessMail $mail): bool => $mail->newReply && $mail->hasTo($record->email));
+    Mail::assertSent(ServiceRequestAccessMail::class, fn (ServiceRequestAccessMail $mail): bool => $mail->newReply && $mail->hasTo($record->email));
     $this->get($viewUrl)->assertOk()->assertSee('&lt;b&gt;Private reply&lt;/b&gt;', false);
 });

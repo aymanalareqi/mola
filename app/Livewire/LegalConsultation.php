@@ -2,9 +2,9 @@
 
 namespace App\Livewire;
 
-use App\Models\ConsultationRequest;
 use App\Models\ElectronicService;
-use App\Support\ConsultationAccess;
+use App\Models\ElectronicServiceRequest;
+use App\Support\ServiceRequestAccess;
 use App\Support\ServiceRequestSubmission;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
@@ -64,7 +64,7 @@ class LegalConsultation extends Component
             ServiceRequestSubmission::labels(consultation: true),
         );
 
-        $saved = RateLimiter::attempt('consultation-request:'.request()->ip(), 5, fn (): ConsultationRequest => ConsultationRequest::create([
+        $saved = RateLimiter::attempt('consultation-request:'.request()->ip(), 5, fn (): ElectronicServiceRequest => ElectronicServiceRequest::create([
             ...$data,
             'phone' => $data['phone'] === '' ? null : $data['phone'],
             'locale' => app()->getLocale(),
@@ -80,7 +80,7 @@ class LegalConsultation extends Component
         $this->reset('full_name', 'email', 'phone', 'subject', 'message');
         $this->reference = $saved->getKey();
         $this->sent = true;
-        $this->linkSent = ConsultationAccess::send($saved);
+        $this->linkSent = ServiceRequestAccess::send($saved);
     }
 
     public function render(): View

@@ -10,7 +10,7 @@ use App\Filament\Pages\Auth\Login;
 use App\Filament\Resources\LegislationCategories\LegislationCategoryResource;
 use App\Filament\Resources\LegislationDocumentTypes\LegislationDocumentTypeResource;
 use App\Models\Admin;
-use App\Models\ConsultationRequest;
+use App\Models\ElectronicServiceRequest;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Enums\ThemeMode;
@@ -67,11 +67,11 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->authenticatedRoutes(function (): void {
-                Route::get('service-requests/{consultation}/attachments/{field}', function (ConsultationRequest $consultation, int $field): StreamedResponse {
-                    Gate::authorize('view', $consultation);
+                Route::get('service-requests/{serviceRequest}/attachments/{field}', function (ElectronicServiceRequest $serviceRequest, int $field): StreamedResponse {
+                    Gate::authorize('view', $serviceRequest);
 
-                    return $consultation->downloadAttachment($field);
-                })->whereNumber(['consultation', 'field'])->name('service-requests.attachment');
+                    return $serviceRequest->downloadAttachment($field);
+                })->whereNumber(['serviceRequest', 'field'])->name('service-requests.attachment');
                 Route::get('legislation-classifications', function (): RedirectResponse {
                     foreach ([LegislationCategoryResource::class, LegislationDocumentTypeResource::class] as $resource) {
                         if ($resource::canAccess()) {

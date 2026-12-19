@@ -5,7 +5,7 @@ namespace App\Enums;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
-enum ConsultationStatus: string implements HasColor, HasLabel
+enum ServiceRequestStatus: string implements HasColor, HasLabel
 {
     case Received = 'received';
     case InReview = 'in_review';

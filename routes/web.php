@@ -4,7 +4,6 @@ use App\Enums\LegalCatalog;
 use App\Enums\MinistryPage;
 use App\Enums\PublicationType;
 use App\Http\Controllers\ConstitutionController;
-use App\Http\Controllers\ConsultationFollowUpController;
 use App\Http\Controllers\ElectronicServiceRequestController;
 use App\Http\Controllers\ElectronicServicesController;
 use App\Http\Controllers\GazetteController;
@@ -15,6 +14,7 @@ use App\Http\Controllers\MediaGalleryController;
 use App\Http\Controllers\MinistryOverviewController;
 use App\Http\Controllers\PublicationController;
 use App\Http\Controllers\PublicSearchController;
+use App\Http\Controllers\ServiceRequestFollowUpController;
 use App\Http\Middleware\SetPublicLocale;
 use App\Livewire\Contact;
 use App\Livewire\Home;
@@ -53,18 +53,18 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
         foreach ([
             ['GET', '/follow-up', 'followUp', 'follow-up'],
             ['POST', '/follow-up', 'sendLink', 'send-link'],
-            ['GET', '/{consultation}/access', 'access', 'access'],
-            ['POST', '/{consultation}/access', 'redeem', 'redeem'],
-            ['GET', '/{consultation}', 'conversation', 'conversation'],
-            ['POST', '/{consultation}/reply', 'reply', 'reply'],
-            ['GET', '/{consultation}/attachments/{field}', 'attachment', 'attachment'],
+            ['GET', '/{serviceRequest}/access', 'access', 'access'],
+            ['POST', '/{serviceRequest}/access', 'redeem', 'redeem'],
+            ['GET', '/{serviceRequest}', 'conversation', 'conversation'],
+            ['POST', '/{serviceRequest}/reply', 'reply', 'reply'],
+            ['GET', '/{serviceRequest}/attachments/{field}', 'attachment', 'attachment'],
         ] as [$method, $path, $action, $suffix]) {
             $name = $group.'-'.$suffix;
             $uri = $prefix.$path;
-            Route::match([$method], $uri, [ConsultationFollowUpController::class, $action])
-                ->whereNumber(['consultation', 'field'])->name('services.'.$name);
-            Route::match([$method], '/{locale}'.$uri, [ConsultationFollowUpController::class, $action])
-                ->whereIn('locale', $locales)->whereNumber(['consultation', 'field'])->name('services.localized.'.$name);
+            Route::match([$method], $uri, [ServiceRequestFollowUpController::class, $action])
+                ->whereNumber(['serviceRequest', 'field'])->name('services.'.$name);
+            Route::match([$method], '/{locale}'.$uri, [ServiceRequestFollowUpController::class, $action])
+                ->whereIn('locale', $locales)->whereNumber(['serviceRequest', 'field'])->name('services.localized.'.$name);
         }
     }
 

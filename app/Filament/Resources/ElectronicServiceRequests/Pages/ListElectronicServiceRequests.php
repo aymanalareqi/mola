@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Filament\Resources\ConsultationRequests\Pages;
+namespace App\Filament\Resources\ElectronicServiceRequests\Pages;
 
-use App\Filament\Resources\ConsultationRequests\ConsultationRequestResource;
+use App\Filament\Resources\ElectronicServiceRequests\ElectronicServiceRequestResource;
 use App\Models\ElectronicService;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
 
-class ListConsultationRequests extends ListRecords
+class ListElectronicServiceRequests extends ListRecords
 {
-    protected static string $resource = ConsultationRequestResource::class;
+    protected static string $resource = ElectronicServiceRequestResource::class;
 
     public function getTabs(): array
     {

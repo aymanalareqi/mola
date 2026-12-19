@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\ConsultationStatus;
+use App\Enums\ServiceRequestStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,14 +11,14 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 #[Fillable(['full_name', 'email', 'phone', 'subject', 'message', 'locale', 'electronic_service_id', 'answers'])]
-class ConsultationRequest extends Model
+class ElectronicServiceRequest extends Model
 {
-    protected $attributes = ['status' => ConsultationStatus::Received->value];
+    protected $attributes = ['status' => ServiceRequestStatus::Received->value];
 
-    /** @return HasMany<ConsultationReply, $this> */
+    /** @return HasMany<ServiceRequestReply, $this> */
     public function replies(): HasMany
     {
-        return $this->hasMany(ConsultationReply::class);
+        return $this->hasMany(ServiceRequestReply::class);
     }
 
     /** @return BelongsTo<ElectronicService, $this> */
@@ -54,6 +54,6 @@ class ConsultationRequest extends Model
 
     protected function casts(): array
     {
-        return ['status' => ConsultationStatus::class, 'answers' => 'array'];
+        return ['status' => ServiceRequestStatus::class, 'answers' => 'array'];
     }
 }

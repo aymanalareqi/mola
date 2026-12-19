@@ -6,7 +6,7 @@
             <h2 class="text-2xl font-semibold text-site-night">{{ __('website.consultation.open_conversation') }}</h2>
             <p class="mt-3 text-site-muted">{{ __('website.consultation.open_intro') }}</p>
 
-            <form action="{{ PublicUrl::route($tracking.'redeem', ['consultation' => $reference]) }}" method="post"
+            <form action="{{ PublicUrl::route($tracking.'redeem', ['serviceRequest' => $reference]) }}" method="post"
                 class="mt-5 flex flex-wrap items-center gap-4">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">

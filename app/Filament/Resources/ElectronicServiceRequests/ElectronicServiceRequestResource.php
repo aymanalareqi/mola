@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Filament\Resources\ConsultationRequests;
+namespace App\Filament\Resources\ElectronicServiceRequests;
 
 use App\Enums\AdminNavigationGroup;
-use App\Filament\Resources\ConsultationRequests\Pages\ListConsultationRequests;
-use App\Filament\Resources\ConsultationRequests\Pages\ViewConsultationRequest;
-use App\Filament\Resources\ConsultationRequests\Schemas\ConsultationRequestInfolist;
-use App\Filament\Resources\ConsultationRequests\Tables\ConsultationRequestsTable;
-use App\Models\ConsultationRequest;
+use App\Filament\Resources\ElectronicServiceRequests\Pages\ListElectronicServiceRequests;
+use App\Filament\Resources\ElectronicServiceRequests\Pages\ViewElectronicServiceRequest;
+use App\Filament\Resources\ElectronicServiceRequests\Schemas\ElectronicServiceRequestInfolist;
+use App\Filament\Resources\ElectronicServiceRequests\Tables\ElectronicServiceRequestsTable;
+use App\Models\ElectronicServiceRequest;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -15,9 +15,9 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use UnitEnum;
 
-class ConsultationRequestResource extends Resource
+class ElectronicServiceRequestResource extends Resource
 {
-    protected static ?string $model = ConsultationRequest::class;
+    protected static ?string $model = ElectronicServiceRequest::class;
 
     protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::ElectronicServices;
 
@@ -37,19 +37,19 @@ class ConsultationRequestResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        return ConsultationRequestInfolist::configure($schema);
+        return ElectronicServiceRequestInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table
     {
-        return ConsultationRequestsTable::configure($table);
+        return ElectronicServiceRequestsTable::configure($table);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => ListConsultationRequests::route('/'),
-            'view' => ViewConsultationRequest::route('/{record}'),
+            'index' => ListElectronicServiceRequests::route('/'),
+            'view' => ViewElectronicServiceRequest::route('/{record}'),
         ];
     }
 }

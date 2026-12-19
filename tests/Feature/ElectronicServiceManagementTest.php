@@ -5,8 +5,9 @@ use App\Filament\Resources\ElectronicServices\Pages\CreateElectronicService;
 use App\Filament\Resources\ElectronicServices\Pages\EditElectronicService;
 use App\Filament\Resources\ElectronicServices\Pages\ListElectronicServices;
 use App\Models\Admin;
-use App\Models\ConsultationRequest;
 use App\Models\ElectronicService;
+use App\Models\ElectronicServiceRequest;
+use Database\Seeders\ElectronicServiceSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -14,9 +15,13 @@ use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
+beforeEach(function (): void {
+    Storage::fake('uploads');
+    $this->seed(ElectronicServiceSeeder::class);
+});
+
 it('lets authorized editors add and update a bilingual service, upload its artwork and control visibility', function (): void {
     $this->withoutVite();
-    Storage::fake('uploads');
     Filament::setCurrentPanel('admin');
     Filament::bootCurrentPanel();
 
@@ -69,7 +74,7 @@ it('lets authorized editors add and update a bilingual service, upload its artwo
 
 it('hides unpublished consultation intake while keeping follow-up available to existing applicants', function (): void {
     $this->withoutVite();
-    $consultation = ConsultationRequest::create([
+    $serviceRequest = ElectronicServiceRequest::create([
         'full_name' => 'Applicant',
         'email' => 'applicant@example.test',
         'subject' => 'Existing consultation',
@@ -80,7 +85,7 @@ it('hides unpublished consultation intake while keeping follow-up available to e
     $this->get('/en/services')->assertOk()->assertDontSeeText('Request a legal consultation');
     $this->get('/en/services/legal-consultation')->assertNotFound();
     $this->get('/en/services/legal-consultation/follow-up')->assertOk();
-    $this->withSession(['consultation_access.'.$consultation->id => now()->addMinutes(5)->timestamp])
-        ->get('/en/services/legal-consultation/'.$consultation->id)
+    $this->withSession(['consultation_access.'.$serviceRequest->id => now()->addMinutes(5)->timestamp])
+        ->get('/en/services/legal-consultation/'.$serviceRequest->id)
         ->assertOk()->assertSeeText('Private consultation contents');
 });
