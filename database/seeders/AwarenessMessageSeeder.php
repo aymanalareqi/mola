@@ -95,6 +95,18 @@ class AwarenessMessageSeeder extends Seeder
                     'en' => "The legal library brings together references, guides, and bulletins. Search by title, author, or subject to find the material you need.\n\nWhen you save a reference, note its title, date, and number if available so you can return to the same source later.",
                 ],
             ],
+            'how-to-track-a-service-request' => [
+                'image' => 'home-slide-ministry.webp',
+                'title' => ['ar' => 'كيف تتابع طلب خدمة إلكترونية؟', 'en' => 'How do you track an electronic service request?'],
+                'summary' => [
+                    'ar' => 'احتفظ برقم الطلب واستخدم رابط المتابعة المرسل إلى بريدك للاطلاع على رد الوزارة.',
+                    'en' => 'Keep your request number and use the link sent to your email to view the Ministry’s response.',
+                ],
+                'body' => [
+                    'ar' => "بعد إرسال الطلب، احتفظ برقمه وافتح رابط المتابعة المرسل إلى البريد الإلكتروني الذي أدخلته في النموذج. من صفحة المتابعة يمكنك قراءة رد الوزارة وإضافة رسالة إلى الطلب.\n\nإذا انتهت صلاحية الرابط، افتح صفحة «متابعة الطلب» من دليل الخدمات الإلكترونية وأدخل رقم الطلب والبريد الإلكتروني نفسه لطلب رابط جديد.",
+                    'en' => "After submitting your request, keep the request number and open the tracking link sent to the email address you entered. On the tracking page, you can read the Ministry’s response and add a message to your request.\n\nIf the link expires, open Track request from the electronic services directory and enter your request number and the same email address to request a new link.",
+                ],
+            ],
         ];
     }
 }

@@ -4,53 +4,10 @@ import { A11y, Autoplay, EffectFade, Navigation, Pagination } from 'swiper/modul
 import 'swiper/css';
 import 'swiper/css/effect-fade';
 
-function syncActiveSlide(swiper) {
-    swiper.slides.forEach((slide, index) => {
-        const active = index === swiper.activeIndex;
+const carouselAutoplay = { delay: 5000, disableOnInteraction: false };
 
-        slide.inert = !active;
-        slide.setAttribute('aria-hidden', String(!active));
-    });
-}
-
-document.querySelectorAll('[data-homepage-carousel]').forEach((carousel) => {
-    const viewport = carousel.querySelector('[data-carousel-viewport]');
-    const pagination = carousel.querySelector('[data-carousel-pagination]');
-    const previous = carousel.querySelector('[data-carousel-prev]');
-    const next = carousel.querySelector('[data-carousel-next]');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+function bindCarouselAutoplay(carousel, swiper, reducedMotion) {
     let hovering = false;
-    const swiper = new Swiper(viewport, {
-        modules: [A11y, Autoplay, EffectFade, Navigation, Pagination],
-        effect: 'fade',
-        fadeEffect: { crossFade: true },
-        speed: reducedMotion.matches ? 0 : 300,
-        rewind: true,
-        lazyPreloadPrevNext: 1,
-        navigation: { prevEl: previous, nextEl: next },
-        pagination: {
-            el: pagination,
-            clickable: true,
-            bulletElement: 'button',
-            bulletClass: 'site-carousel-dot',
-            bulletActiveClass: 'is-active',
-        },
-        a11y: {
-            prevSlideMessage: previous.getAttribute('aria-label'),
-            nextSlideMessage: next.getAttribute('aria-label'),
-            paginationBulletMessage: pagination.dataset.slideLabel.replace(':number', '{{index}}'),
-            wrapperLiveRegion: false,
-        },
-        autoplay: {
-            enabled: !reducedMotion.matches,
-            delay: 5000,
-            disableOnInteraction: false,
-        },
-        on: {
-            init: syncActiveSlide,
-            slideChange: syncActiveSlide,
-        },
-    });
 
     const syncAutoplay = () => {
         swiper.params.speed = reducedMotion.matches ? 0 : 300;
@@ -77,6 +34,56 @@ document.querySelectorAll('[data-homepage-carousel]').forEach((carousel) => {
     carousel.addEventListener('focusout', () => queueMicrotask(syncAutoplay));
     document.addEventListener('visibilitychange', syncAutoplay);
     reducedMotion.addEventListener('change', syncAutoplay);
+    syncAutoplay();
+}
+
+function syncActiveSlide(swiper) {
+    swiper.slides.forEach((slide, index) => {
+        const active = index === swiper.activeIndex;
+
+        slide.inert = !active;
+        slide.setAttribute('aria-hidden', String(!active));
+    });
+}
+
+document.querySelectorAll('[data-homepage-carousel]').forEach((carousel) => {
+    const viewport = carousel.querySelector('[data-carousel-viewport]');
+    const pagination = carousel.querySelector('[data-carousel-pagination]');
+    const previous = carousel.querySelector('[data-carousel-prev]');
+    const next = carousel.querySelector('[data-carousel-next]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const swiper = new Swiper(viewport, {
+        modules: [A11y, Autoplay, EffectFade, Navigation, Pagination],
+        effect: 'fade',
+        fadeEffect: { crossFade: true },
+        speed: reducedMotion.matches ? 0 : 300,
+        rewind: true,
+        lazyPreloadPrevNext: 1,
+        navigation: { prevEl: previous, nextEl: next },
+        pagination: {
+            el: pagination,
+            clickable: true,
+            bulletElement: 'button',
+            bulletClass: 'site-carousel-dot',
+            bulletActiveClass: 'is-active',
+        },
+        a11y: {
+            prevSlideMessage: previous.getAttribute('aria-label'),
+            nextSlideMessage: next.getAttribute('aria-label'),
+            paginationBulletMessage: pagination.dataset.slideLabel.replace(':number', '{{index}}'),
+            wrapperLiveRegion: false,
+        },
+        autoplay: {
+            ...carouselAutoplay,
+            enabled: !reducedMotion.matches,
+        },
+        on: {
+            init: syncActiveSlide,
+            slideChange: syncActiveSlide,
+        },
+    });
+
+    bindCarouselAutoplay(carousel, swiper, reducedMotion);
 });
 
 document.querySelectorAll('[data-news-carousel]').forEach((carousel) => {
@@ -109,21 +116,29 @@ document.querySelectorAll('[data-news-carousel]').forEach((carousel) => {
 document.querySelectorAll('[data-awareness-carousel]').forEach((carousel) => {
     const previous = carousel.querySelector('[data-awareness-prev]');
     const next = carousel.querySelector('[data-awareness-next]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    new Swiper(carousel.querySelector('.swiper'), {
-        modules: [A11y, Navigation],
+    const swiper = new Swiper(carousel.querySelector('.swiper'), {
+        modules: [A11y, Autoplay, Navigation],
         slidesPerView: 1,
         spaceBetween: 24,
         breakpoints: {
             640: { slidesPerView: 2 },
             1024: { slidesPerView: 3 },
         },
-        speed: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300,
+        speed: reducedMotion.matches ? 0 : 300,
         navigation: { prevEl: previous, nextEl: next, addIcons: false },
         a11y: {
             slideRole: 'listitem',
             prevSlideMessage: previous.getAttribute('aria-label'),
             nextSlideMessage: next.getAttribute('aria-label'),
+            wrapperLiveRegion: false,
+        },
+        autoplay: {
+            ...carouselAutoplay,
+            enabled: !reducedMotion.matches,
         },
     });
+
+    bindCarouselAutoplay(carousel, swiper, reducedMotion);
 });

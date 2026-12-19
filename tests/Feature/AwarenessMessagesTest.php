@@ -22,6 +22,7 @@ beforeEach(function (): void {
 
 it('links published homepage messages to localized detail pages with related messages', function (): void {
     $this->seed(AwarenessMessageSeeder::class);
+    AwarenessMessage::where('slug', 'how-to-track-a-service-request')->sole()->update(['status' => MediaPostStatus::Draft]);
     $message = AwarenessMessage::where('slug', 'how-to-find-legislation')->sole();
     $related = AwarenessMessage::where('slug', 'why-the-official-gazette')->sole();
     Storage::assertExists($message->cover_path);
@@ -57,19 +58,13 @@ it('links published homepage messages to localized detail pages with related mes
 
 it('includes every published awareness message in the homepage carousel when there are more than three', function (): void {
     $this->seed(AwarenessMessageSeeder::class);
-    $fourth = AwarenessMessage::query()->firstOrFail()->replicate()->fill([
-        'slug' => 'another-awareness-message',
-        'title' => ['ar' => 'رسالة إضافية'],
-        'published_at' => now(),
-    ]);
-    $fourth->save();
 
     $this->get('/')->assertOk()->assertSee('data-awareness-carousel', false)
         ->assertSee('aria-label="الرسالة التالية"', false)
-        ->assertSeeTextInOrder(['رسالة إضافية', 'كيف تبحث عن تشريع؟', 'لماذا الجريدة الرسمية؟', 'مصادر قانونية موثوقة']);
+        ->assertSeeTextInOrder(['كيف تبحث عن تشريع؟', 'لماذا الجريدة الرسمية؟', 'مصادر قانونية موثوقة', 'كيف تتابع طلب خدمة إلكترونية؟']);
     $this->get('/en')->assertOk()->assertSee('data-awareness-carousel', false)
         ->assertSee('aria-label="Next message"', false)
-        ->assertSee('href="'.url('/en/awareness/another-awareness-message').'"', false);
+        ->assertSee('href="'.url('/en/awareness/how-to-track-a-service-request').'"', false);
 });
 
 it('gives awareness messages a separate resource and permissions for managing bilingual content', function (): void {
