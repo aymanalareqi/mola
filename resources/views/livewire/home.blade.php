@@ -91,4 +91,16 @@
     @if ($gazetteIssues->isNotEmpty())
         <x-site.home-gazette :issues="$gazetteIssues" />
     @endif
+
+    @if ($publications->isNotEmpty())
+        <x-site.home-publications :publications="$publications" />
+    @endif
+
+    @if ($indicators !== [])
+        <x-site.home-indicators :indicators="$indicators" />
+    @endif
+
+    @if ($awareness->isNotEmpty())
+        <x-site.home-awareness :messages="$awareness" />
+    @endif
 </div>

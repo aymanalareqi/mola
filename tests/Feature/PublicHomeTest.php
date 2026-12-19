@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\HomeSlide;
+use App\Models\Publication;
+use App\Support\SiteSettings;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -30,6 +32,42 @@ it('redirects the Arabic language prefix to the canonical homepage and rejects u
         ->assertRedirect(url('/').'/?source=home');
 
     $this->get('/fr')->assertNotFound();
+});
+
+it('shows published homepage selections, configured indicators, and localized awareness messages', function (): void {
+    $this->get('/en')->assertOk()->assertDontSee('home-indicators-title', false)
+        ->assertSeeText('How do you find legislation?')
+        ->assertSee('href="'.url('/en/legislation/laws').'"', false);
+
+    $publications = collect([
+        ['chosen-guide', 'Selected guide', now()->subDays(2)],
+        ['new-research', 'Recent research', now()->subDay()],
+        ['second-guide', 'Another selected publication', now()->subDays(3)],
+        ['future-report', 'Scheduled report', now()->addDay()],
+    ])->map(fn (array $record) => Publication::create([
+        'type' => 'guides', 'slug' => $record[0], 'title' => ['ar' => $record[1]], 'published_at' => $record[2],
+    ]));
+
+    $this->get('/en')->assertOk()->assertSeeTextInOrder(['Recent research', 'Selected guide', 'Another selected publication'])
+        ->assertDontSeeText('Scheduled report');
+
+    SiteSettings::save('homepage', [
+        'homepage_publications' => [$publications[2]->id, $publications[3]->id, $publications[0]->id],
+        'homepage_indicators' => [['label' => ['ar' => 'أقسام الموقع'], 'icon' => 'sections', 'value' => 9]],
+        'homepage_awareness' => [[
+            'title' => ['ar' => 'كيف أجد العدد؟', 'en' => 'Finding an issue'],
+            'description' => ['ar' => 'استخدم بيانات النشر.', 'en' => 'Use the publication details.'],
+            'target_url' => '/gazette?year=2025',
+        ]],
+    ]);
+
+    $this->get('/en')->assertOk()
+        ->assertSeeTextInOrder(['Another selected publication', 'Selected guide', 'Ministry indicators', 'أقسام الموقع', 'Finding an issue'])
+        ->assertSee('href="'.url('/en/publications/guides').'?item=chosen-guide"', false)
+        ->assertSee('href="'.url('/en/gazette').'?year=2025"', false)
+        ->assertDontSeeText('Recent research')
+        ->assertDontSeeText('Scheduled report');
+    $this->get('/')->assertOk()->assertSeeText('كيف أجد العدد؟')->assertDontSeeText('Finding an issue');
 });
 
 it('renders all published slides in order on the initial response', function (): void {

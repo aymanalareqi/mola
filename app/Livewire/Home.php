@@ -6,11 +6,14 @@ use App\Models\GazetteIssue;
 use App\Models\HomeQuickLink;
 use App\Models\HomeSlide;
 use App\Models\MediaPost;
+use App\Models\Publication;
 use App\Support\PublicUrl;
+use App\Support\SiteSettings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 #[Layout('components.site.layout')]
 class Home extends Component
@@ -52,7 +55,31 @@ class Home extends Component
         $gazetteIssues = GazetteIssue::query()->published()->latestPublished()
             ->limit(3)->get(['id', 'slug', 'title', 'issue_number', 'published_on', 'cover_path']);
 
-        return view('livewire.home', ['slides' => $slides, 'quickLinks' => $quickLinks, 'news' => $news, 'gazetteIssues' => $gazetteIssues]);
+        $settings = SiteSettings::current();
+        $homepage = $settings->group('homepage');
+        $publicationIds = $homepage['homepage_publications'];
+        $published = Publication::query()->published();
+
+        if ($publicationIds === []) {
+            $publications = $published->latest('published_at')->latest('id')->limit(3)->get();
+        } else {
+            $selected = $published->whereKey($publicationIds)->get()->keyBy('id');
+            $publications = collect($publicationIds)->map(fn ($id) => $selected->get($id))->filter();
+        }
+
+        $indicators = $homepage['homepage_indicators'];
+        $awareness = collect($homepage['homepage_awareness'])->map(function (array $message): array {
+            $url = $this->safeUrl($message['target_url'] ?? null);
+
+            return [
+                'title' => SiteSettings::translation($message['title']),
+                'description' => SiteSettings::translation($message['description']),
+                'url' => $url !== null && str_starts_with($url, '/') ? LaravelLocalization::localizeURL($url) : $url,
+            ];
+        });
+
+        return view('livewire.home', compact('slides', 'quickLinks', 'news', 'gazetteIssues', 'publications', 'indicators', 'awareness'))
+            ->layoutData(['siteSettings' => $settings]);
     }
 
     private function safeUrl(?string $url): ?string

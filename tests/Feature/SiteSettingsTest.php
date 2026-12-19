@@ -2,6 +2,7 @@
 
 use App\Filament\Pages\SiteSettings;
 use App\Models\Admin;
+use App\Models\Publication;
 use App\Models\Setting;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Filament\Facades\Filament;
@@ -52,6 +53,16 @@ it('protects the website settings page and applies each tab independently', func
             ->set('data.general.footer_description.en', 'Updated ministry information')
             ->call('save', 'general')
             ->assertHasNoErrors();
+
+        $publication = Publication::create(['type' => 'research', 'slug' => 'test-report', 'title' => ['ar' => 'دراسة'], 'published_at' => now()]);
+        $page->set('data.homepage.homepage_publications', [(string) $publication->id])
+            ->set('data.homepage.homepage_indicators', [['label' => ['ar' => 'المهام', 'en' => 'Mandates'], 'value' => 26, 'icon' => 'mandates']])
+            ->set('data.homepage.homepage_awareness', [[
+                'title' => ['ar' => 'استخدام المصادر', 'en' => 'Using sources'],
+                'description' => ['ar' => 'تصفّح المصادر الرسمية.'],
+                'target_url' => '/legal-library',
+            ]])
+            ->call('save', 'homepage')->assertHasNoErrors();
     } finally {
         $restoreRepeater();
     }
@@ -62,6 +73,7 @@ it('protects the website settings page and applies each tab independently', func
         ->toEqualCanonicalizing(['address', 'working_hours', 'email', 'phones', 'map_url'])
         ->and(Setting::query()->where('key', 'social_links')->sole()->group)->toBe('social')
         ->and(Setting::query()->where('key', 'site_name')->sole()->value['en'])->toBe('Ministry website')
+        ->and(Setting::query()->where('key', 'homepage_indicators')->sole()->value[0]['label']['en'])->toBe('Mandates')
         ->and(Setting::query()->where('key', 'social_links')->sole()->value['x'])->toBeNull();
     $this->get('/en/contact')->assertOk()
         ->assertSeeText('Ministry website')
@@ -76,6 +88,8 @@ it('protects the website settings page and applies each tab independently', func
         ->assertDontSee('https://x.com/mola_yemen');
     $this->get('/contact')->assertOk()->assertSeeText('عنوان جديد')->assertSeeText('موقع الوزارة');
     $this->get('/en')->assertOk()
+        ->assertSeeText('Mandates')
+        ->assertSeeText('Using sources')
         ->assertSee($facebookAnchor, escape: false)
         ->assertSee('images/mola/site/footer/facebook.svg')
         ->assertSee('mailto:help@example.test')

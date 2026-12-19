@@ -14,6 +14,14 @@ final class SiteSettings
         'general' => ['site_name', 'footer_description'],
         'contact' => ['address', 'working_hours', 'email', 'phones', 'map_url'],
         'social' => ['social_links'],
+        'homepage' => ['homepage_publications', 'homepage_indicators', 'homepage_awareness'],
+    ];
+
+    public const array HOMEPAGE_INDICATOR_ICONS = [
+        'mandates' => 'Mandates',
+        'organization' => 'Organizational groups',
+        'legislation' => 'Legislation categories',
+        'sections' => 'Main sections',
     ];
 
     /** @param array<string, mixed> $values */
@@ -41,7 +49,12 @@ final class SiteSettings
 
     public function localized(string $key): string
     {
-        $translations = $this->values[$key];
+        return self::translation($this->values[$key]);
+    }
+
+    /** @param array<string, string|null> $translations */
+    public static function translation(array $translations): string
+    {
         $value = $translations[app()->getLocale()] ?? null;
 
         return filled($value) ? $value : ($translations['ar'] ?? '');
@@ -78,6 +91,34 @@ final class SiteSettings
                 fn (array $link): ?string => is_string($link['url'] ?? null) ? $link['url'] : null,
                 Config::array('contact.social'),
             ),
+            'homepage_publications' => [],
+            'homepage_indicators' => [],
+            'homepage_awareness' => [
+                [
+                    'title' => ['ar' => 'كيف تبحث عن تشريع؟', 'en' => 'How do you find legislation?'],
+                    'description' => [
+                        'ar' => 'ابدأ باسم التشريع أو رقم القرار، ثم استخدم نوع التشريع وسنة الإصدار لتضييق النتائج.',
+                        'en' => 'Start with the title or decision number, then use the document type and year to narrow the results.',
+                    ],
+                    'target_url' => '/legislation/laws',
+                ],
+                [
+                    'title' => ['ar' => 'لماذا الجريدة الرسمية؟', 'en' => 'Why consult the Official Gazette?'],
+                    'description' => [
+                        'ar' => 'تضم الجريدة الرسمية النصوص القانونية المنشورة. يمكنك تصفح أعدادها والبحث فيها بحسب السنة والشهر.',
+                        'en' => 'The Official Gazette contains published legal texts. You can browse its issues and search by year and month.',
+                    ],
+                    'target_url' => '/gazette',
+                ],
+                [
+                    'title' => ['ar' => 'مصادر قانونية موثوقة', 'en' => 'Reliable legal sources'],
+                    'description' => [
+                        'ar' => 'ارجع إلى الوثائق والأعداد الرسمية المنشورة، وتأكد من النص وتعديلاته عند الاستشهاد به.',
+                        'en' => 'Refer to official documents and published issues, and check the text and its amendments before citing it.',
+                    ],
+                    'target_url' => '/legal-library',
+                ],
+            ],
         ];
     }
 }
