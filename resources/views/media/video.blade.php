@@ -12,7 +12,7 @@
                 @if ($embedUrl)
                     <img x-show="!playing" src="{{ $poster }}" alt="" fetchpriority="high" class="aspect-[1.75] w-full object-cover brightness-[.60]">
                     <template x-if="playing">
-                        <iframe src="{{ $embedUrl }}&autoplay=1" title="{{ $video->title }}" class="aspect-[1.75] w-full"
+                        <iframe src="{{ $embedUrl.'&autoplay=1' }}" title="{{ $video->title }}" class="aspect-[1.75] w-full"
                             allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
                     </template>
                 @elseif ($hasUpload)

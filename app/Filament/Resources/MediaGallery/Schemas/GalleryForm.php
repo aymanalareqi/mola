@@ -7,8 +7,8 @@ use App\Support\YouTube;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -73,13 +73,15 @@ class GalleryForm
         $youtube = fn (Get $get): bool => $get('video_source') === 'youtube';
 
         return Section::make(__('Video source'))->columnSpanFull()->schema([
-            Select::make('video_source')->label(__('Video source'))->options([
+            Radio::make('video_source')->label(__('Video source'))->hiddenLabel()->options([
                 'upload' => __('Upload a video'),
                 'youtube' => 'YouTube',
-            ])->default('upload')->afterStateHydrated(fn (Select $component, ?GalleryVideo $record) => $component->state(filled($record?->youtube_id) ? 'youtube' : 'upload')
-            )->required()->live()->saved(false),
+            ])->inline()->default('upload')
+                ->afterStateHydrated(fn (Radio $component, ?GalleryVideo $record) => $component->state(filled($record?->youtube_id) ? 'youtube' : 'upload'))
+                ->required()->live()->saved(false),
             FileUpload::make('video_path')->label(__('Video file'))->disk('local')->directory(GalleryVideo::FILE_DIRECTORY)
                 ->visibility('private')->acceptedFileTypes(['video/mp4', 'video/webm'])->maxSize(12288)
+                ->helperText(__('Upload an MP4 or WebM file up to 12 MB.'))
                 ->previewable(false)->preventFilePathTampering()
                 ->visible($upload)->required($upload),
             TextInput::make('youtube_id')->label(__('YouTube link or video ID'))

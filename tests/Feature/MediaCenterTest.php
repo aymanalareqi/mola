@@ -119,4 +119,14 @@ it('manages press releases, ordered album photos and interchangeable video sourc
         'video_source' => 'youtube', 'youtube_id' => 'https://www.youtube.com/shorts/M7lc1UVf-VE',
     ])->assertHasNoActionErrors();
     expect($video->refresh()->video_path)->toBeNull()->and($video->youtube_id)->toBe('M7lc1UVf-VE');
+
+    $video->update(['published_at' => now()]);
+    $this->withoutVite();
+    foreach (['', '/en'] as $prefix) {
+        $url = $prefix.'/videos/'.$video->slug;
+        $this->get($url)->assertOk()
+            ->assertSee('https://www.youtube.com/embed/M7lc1UVf-VE?playsinline=1&autoplay=1')
+            ->assertDontSee($url.'/stream');
+        $this->get($url.'/stream')->assertNotFound();
+    }
 });
