@@ -1,6 +1,8 @@
 @use(App\Support\PublicUrl)
 @use(Mcamara\LaravelLocalization\Facades\LaravelLocalization)
 
+@props(['siteName'])
+
 @php
     $isArabic = app()->getLocale() === 'ar';
     $homeUrl = route('home', ['locale' => $isArabic ? null : app()->getLocale()]);
@@ -30,7 +32,7 @@
 <header class="relative z-10">
     <div class="site-container flex min-h-(--site-header-height) items-center justify-between gap-4">
         <a href="{{ $homeUrl }}" class="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold">
-            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="{{ __('website.brand.name') }}" class="h-9 w-auto min-[380px]:h-11 sm:h-13">
+            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="{{ $siteName }}" class="h-9 w-auto min-[380px]:h-11 sm:h-13">
         </a>
 
         <nav aria-label="{{ __('website.navigation.main') }}" class="hidden min-[1320px]:block">

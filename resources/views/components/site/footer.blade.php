@@ -1,5 +1,7 @@
 @use(App\Support\PublicUrl)
 
+@props(['siteName', 'description'])
+
 @php
     $links = [
         'website.navigation.ministry_overview' => 'ministry.index',
@@ -26,10 +28,10 @@
         <div class="grid gap-x-8 gap-y-9 pb-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
             <div class="max-w-90">
                 <a href="{{ route('home', ['locale' => app()->getLocale() === 'ar' ? null : app()->getLocale()]) }}" class="inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold">
-                    <img src="{{ asset('images/mola/logo-dark.svg') }}" alt="{{ __('website.brand.name') }}" class="h-11 w-auto">
+                    <img src="{{ asset('images/mola/logo-dark.svg') }}" alt="{{ $siteName }}" class="h-11 w-auto">
                 </a>
                 <p class="mt-4 text-sm leading-7 text-site-on-dark">
-                    {{ __('website.footer.description') }}
+                    {{ $description }}
                 </p>
             </div>
 

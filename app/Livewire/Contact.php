@@ -4,8 +4,8 @@ namespace App\Livewire;
 
 use App\Enums\ContactSubject;
 use App\Models\ContactMessage;
+use App\Support\SiteSettings;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -73,13 +73,12 @@ class Contact extends Component
 
     public function render(): View
     {
-        $socialLinks = array_filter(Config::array('contact.social'), fn ($link): bool => is_array($link) && is_string($link['url'] ?? null) && filter_var($link['url'], FILTER_VALIDATE_URL) !== false
-                && parse_url($link['url'], PHP_URL_SCHEME) === 'https',
-        );
+        $settings = SiteSettings::current();
 
         return view('livewire.contact', [
             'subjects' => ContactSubject::cases(),
-            'socialLinks' => $socialLinks,
-        ])->title(__('website.contact.title'));
+            'settings' => $settings,
+            'socialLinks' => $settings->socialLinks(),
+        ])->title(__('website.contact.title'))->layoutData(['siteSettings' => $settings]);
     }
 }

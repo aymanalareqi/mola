@@ -282,5 +282,18 @@
     "General inquiry": "استفسار عام",
     "Suggestion": "اقتراح",
     "Complaint": "شكوى",
-    "Other": "أخرى"
+    "Other": "أخرى",
+    "Settings": "الإعدادات",
+    "Save": "حفظ",
+    "Site settings": "إعدادات الموقع",
+    "Site name": "اسم الموقع",
+    "General settings": "إعدادات عامة",
+    "Footer description": "نبذة التذييل",
+    "Contact information": "بيانات التواصل",
+    "Address": "العنوان",
+    "Map link": "رابط الخريطة",
+    "Office hours": "ساعات العمل",
+    "Phone numbers": "أرقام الهاتف",
+    "Social media links": "روابط التواصل الاجتماعي",
+    "Settings saved": "تم حفظ الإعدادات"
 }

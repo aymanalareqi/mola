@@ -1,11 +1,17 @@
+@use(App\Support\SiteSettings)
 @use(Mcamara\LaravelLocalization\Facades\LaravelLocalization)
+
+@php
+    $siteSettings ??= SiteSettings::current();
+    $siteName = $siteSettings->localized('site_name');
+@endphp
 
 <!DOCTYPE html>
 <html lang="{{ LaravelLocalization::getCurrentLocale() }}" dir="{{ LaravelLocalization::getCurrentLocaleDirection() }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ isset($title) ? $title.' | '.__('website.brand.name') : __('website.brand.name') }}</title>
+        <title>{{ isset($title) ? $title.' | '.$siteName : $siteName }}</title>
         <link rel="icon" type="image/svg+xml" href="{{ asset('images/mola/emblem.svg') }}">
         @foreach (LaravelLocalization::getSupportedLanguagesKeys() as $locale)
             <link rel="alternate" hreflang="{{ $locale }}" href="{{ LaravelLocalization::getLocalizedURL($locale === 'ar' ? false : $locale, request()->url(), [], true) }}">
@@ -19,14 +25,14 @@
         </a>
 
         <div class="relative isolate flex flex-1 flex-col bg-white [--site-header-height:92px] min-[1320px]:[--site-header-height:108px]">
-            <x-site.header />
+            <x-site.header :site-name="$siteName" />
 
             <main id="main-content" class="relative z-0 flex flex-1 flex-col" tabindex="-1">
                 {{ $slot }}
             </main>
         </div>
 
-        <x-site.footer />
+        <x-site.footer :site-name="$siteName" :description="$siteSettings->localized('footer_description')" />
         @livewireScripts
     </body>
 </html>

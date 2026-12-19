@@ -13,30 +13,34 @@
                     </div>
                     <div>
                         <dt class="text-lg font-semibold text-site-night">{{ __('website.contact.address') }}</dt>
-                        <dd class="mt-1 text-site-muted">{{ __('website.contact.address_value') }}</dd>
-                        <dd class="mt-1">
-                            <a href="{{ config('contact.map_url') }}" class="inline-flex min-h-7 items-center gap-1.5 rounded text-sm font-semibold text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-site-red">
-                                {{ __('website.contact.map') }}
-                                <img src="{{ asset('images/mola/site/contact/external.svg') }}" alt="">
-                            </a>
-                        </dd>
+                        <dd class="mt-1 text-site-muted">{{ $settings->localized('address') }}</dd>
+                        @if ($settings->values['map_url'])
+                            <dd class="mt-1">
+                                <a href="{{ $settings->values['map_url'] }}" class="inline-flex min-h-7 items-center gap-1.5 rounded text-sm font-semibold text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-site-red">
+                                    {{ __('website.contact.map') }}
+                                    <img src="{{ asset('images/mola/site/contact/external.svg') }}" alt="">
+                                </a>
+                            </dd>
+                        @endif
                     </div>
                 </div>
 
-                <div class="mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 sm:mt-6">
-                    <div class="grid size-14 shrink-0 place-items-center rounded-full bg-[#f2f1ee] sm:size-16">
-                        <img src="{{ asset('images/mola/site/contact/phone.svg') }}" alt="">
+                @if ($settings->values['phones'] !== [])
+                    <div class="mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 sm:mt-6">
+                        <div class="grid size-14 shrink-0 place-items-center rounded-full bg-[#f2f1ee] sm:size-16">
+                            <img src="{{ asset('images/mola/site/contact/phone.svg') }}" alt="">
+                        </div>
+                        <div>
+                            <dt class="text-lg font-semibold text-site-night">{{ __('website.contact.telephone') }}</dt>
+                            <dd class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-site-muted">
+                                @foreach ($settings->values['phones'] as $number)
+                                    @unless ($loop->first)<span aria-hidden="true">•</span>@endunless
+                                    <a href="tel:{{ preg_replace('/[^+0-9]/', '', $number) }}" dir="ltr" class="rounded whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-site-red">{{ $number }}</a>
+                                @endforeach
+                            </dd>
+                        </div>
                     </div>
-                    <div>
-                        <dt class="text-lg font-semibold text-site-night">{{ __('website.contact.telephone') }}</dt>
-                        <dd class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-site-muted">
-                            @foreach (config('contact.phones') as $number => $label)
-                                @unless ($loop->first)<span aria-hidden="true">•</span>@endunless
-                                <a href="tel:{{ $number }}" dir="ltr" class="rounded whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-site-red">{{ $label }}</a>
-                            @endforeach
-                        </dd>
-                    </div>
-                </div>
+                @endif
 
                 <div class="mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 sm:mt-6">
                     <div class="grid size-14 shrink-0 place-items-center rounded-full bg-[#f2f1ee] sm:size-16">
@@ -45,7 +49,7 @@
                     <div>
                         <dt class="text-lg font-semibold text-site-night">{{ __('website.contact.email') }}</dt>
                         <dd class="mt-1 break-all text-site-muted">
-                            <a dir="ltr" href="mailto:{{ config('contact.email') }}" class="rounded hover:underline focus-visible:outline-2 focus-visible:outline-site-red">{{ config('contact.email') }}</a>
+                            <a dir="ltr" href="mailto:{{ $settings->values['email'] }}" class="rounded hover:underline focus-visible:outline-2 focus-visible:outline-site-red">{{ $settings->values['email'] }}</a>
                         </dd>
                     </div>
                 </div>
@@ -56,7 +60,7 @@
                     </div>
                     <div>
                         <dt class="text-lg font-semibold text-site-night">{{ __('website.contact.hours') }}</dt>
-                        <dd class="mt-1 text-site-muted">{{ __('website.contact.hours_value') }}</dd>
+                        <dd class="mt-1 text-site-muted">{{ $settings->localized('working_hours') ?: __('website.contact.hours_value') }}</dd>
                     </div>
                 </div>
             </dl>

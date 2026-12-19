@@ -282,5 +282,18 @@
     "General inquiry": "General inquiry",
     "Suggestion": "Suggestion",
     "Complaint": "Complaint",
-    "Other": "Other"
+    "Other": "Other",
+    "Settings": "Settings",
+    "Save": "Save",
+    "Site settings": "Site settings",
+    "Site name": "Site name",
+    "General settings": "General settings",
+    "Footer description": "Footer description",
+    "Contact information": "Contact information",
+    "Address": "Address",
+    "Map link": "Map link",
+    "Office hours": "Office hours",
+    "Phone numbers": "Phone numbers",
+    "Social media links": "Social media links",
+    "Settings saved": "Settings saved"
 }
