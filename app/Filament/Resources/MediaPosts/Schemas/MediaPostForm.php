@@ -19,28 +19,34 @@ class MediaPostForm
 {
     public static function configure(Schema $schema, bool $event = false, bool $press = false): Schema
     {
+        $imageLabel = __('Image');
+
         return $schema->components([
             Section::make(__($press ? 'Press release content' : ($event ? 'Event content' : 'News content')))
                 ->columnSpanFull()
-                ->columns(2)
                 ->schema([
                     TextInput::make('title')->label(__('Title'))->maxLength(255)
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
-                    TextInput::make('slug')->label(__('Slug'))->maxLength(150)
-                        ->regex('/\A[\pL\pN]+(?:-[\pL\pN]+)*\z/u')
-                        ->required()->unique(ignoreRecord: true),
-                    Textarea::make('summary')->label(__('Summary'))->maxLength(2000)->translatable(),
-                    ...($press ? [] : [FileUpload::make('cover_path')->label(__('Image'))->directory($event ? 'events' : 'news')
-                        ->visibility('public')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                        ->maxSize(5120)->preventFilePathTampering()->required()]),
                     ...($event ? [DatePicker::make('event_on')->label(__('Event date'))] : []),
-                    Textarea::make('body')->label(__($event ? 'Event details' : 'Article body'))->rows(10)->columnSpanFull()
+                    Textarea::make('summary')->label(__('Summary'))->rows(3)->maxLength(2000)->translatable(),
+                    Textarea::make('body')->label(__($event ? 'Event details' : 'Article body'))->rows(6)
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
                 ]),
+            ...($press ? [] : [
+                Section::make($imageLabel)->columnSpanFull()->schema([
+                    FileUpload::make('cover_path')->label($imageLabel)->hiddenLabel()->directory($event ? 'events' : 'news')
+                        ->visibility('public')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        ->imagePreviewHeight('160')
+                        ->maxSize(5120)->preventFilePathTampering()->required(),
+                ]),
+            ]),
             Section::make(__('Publication'))
                 ->columnSpanFull()
                 ->columns(2)
                 ->schema([
+                    TextInput::make('slug')->label(__('Slug'))->maxLength(150)
+                        ->regex('/\A[\pL\pN]+(?:-[\pL\pN]+)*\z/u')
+                        ->required()->unique(ignoreRecord: true)->columnSpanFull(),
                     Select::make('status')->label(__('Status'))->options(MediaPostStatus::class)
                         ->rule(Rule::enum(MediaPostStatus::class))->default(MediaPostStatus::Draft->value)->required()->live(),
                     DateTimePicker::make('published_at')->label(__('Publication date'))->seconds(false)

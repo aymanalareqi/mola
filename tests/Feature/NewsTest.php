@@ -93,7 +93,7 @@ it('manages bilingual news in Filament and requires a publication date for publi
     $form = [
         'title' => ['ar' => 'عنوان الخبر', 'en' => 'News headline'],
         'summary' => ['ar' => 'ملخص الخبر', 'en' => 'News summary'],
-        'body' => ['ar' => 'محتوى الخبر', 'en' => 'News body'],
+        'body' => ['ar' => "محتوى الخبر\nالفقرة الثانية", 'en' => 'News body with <em>literal text</em>'],
         'slug' => 'bilingual-news',
         'status' => MediaPostStatus::Published->value,
     ];
@@ -113,5 +113,9 @@ it('manages bilingual news in Filament and requires a publication date for publi
     expect($article->refresh()->getTranslations('title'))->toBe(['ar' => 'عنوان الخبر', 'en' => 'Updated headline'])
         ->and($article->type)->toBe(MediaPost::TYPE_NEWS)
         ->and($article->status)->toBe(MediaPostStatus::Published);
-    $this->get('/admin/news/'.$article->getKey())->assertOk()->assertSee('Updated headline');
+    $this->get('/admin/news/'.$article->getKey())->assertOk()
+        ->assertSee('Updated headline')
+        ->assertSee('<div dir="auto">محتوى الخبر<br>', false)
+        ->assertSee('<div dir="auto">News body with &lt;em&gt;literal text&lt;/em&gt;</div>', false)
+        ->assertDontSee('whitespace-pre-wrap', false);
 });
