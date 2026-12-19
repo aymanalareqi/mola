@@ -4,7 +4,7 @@
     <h2 id="consultation-heading" class="flex items-center gap-3 rounded-2xl border border-site-border bg-white p-4 text-2xl font-semibold text-site-night sm:p-8">
         <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
         @if ($service->icon_path)
-            <img src="{{ $service->iconUrl() }}" alt="" class="max-h-14 max-w-14 shrink-0 object-contain">
+            <x-site.service-icon :src="$service->iconUrl()" />
         @endif
         <span class="min-w-0 wrap-break-word">{{ $service->title }}</span>
     </h2>

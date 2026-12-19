@@ -46,6 +46,7 @@ it('links the bilingual services directory and filters available services', func
         ->assertSee('href="'.url('/services/draft-law-review').'"', false);
     $this->get('/services?q='.urlencode('استشارة'))
         ->assertOk()->assertSee('lang="ar" dir="rtl"', false)->assertSee('images/mola/site/services/scales.svg', false)
+        ->assertSee('images/mola/site/services/icon-background.svg', false)
         ->assertSeeText('طلب استشارة قانونية')->assertDontSeeText('طلب مراجعة مشروع قانون');
     $this->get('/en/services?q=draft+law')->assertOk()
         ->assertSeeText('Request a draft law review')->assertDontSeeText('Request legal document notarization');
@@ -59,6 +60,22 @@ it('links the bilingual services directory and filters available services', func
     $this->get('/en/services/legal-consultation')
         ->assertOk()->assertSee('lang="en" dir="ltr"', false)->assertSeeText('Send request');
     $this->get('/services/legal-consultation')->assertOk()->assertSeeText('إرسال الطلب');
+});
+
+it('displays an uploaded icon over the same background on the directory and service pages', function (): void {
+    $background = asset('images/mola/site/services/icon-background.svg');
+    $iconPath = 'electronic-services/icons/custom.svg';
+    $iconUrl = Storage::disk('uploads')->url($iconPath);
+
+    foreach (['draft-law-review', ElectronicService::CONSULTATION] as $slug) {
+        ElectronicService::where('slug', $slug)->sole()->update(['icon_path' => $iconPath]);
+
+        $this->get('/en/services/'.$slug)->assertOk()->assertSeeInOrder([$background, $iconUrl], false);
+    }
+
+    $this->get('/services?q='.urlencode('مراجعة'))
+        ->assertOk()->assertSeeInOrder([$background, $iconUrl], false)
+        ->assertDontSee('images/mola/site/services/scales.svg', false);
 });
 
 it('validates and stores one private consultation per submission and limits repeat attempts', function (): void {

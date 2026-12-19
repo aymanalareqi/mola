@@ -5,7 +5,7 @@
         <article class="rounded-2xl border border-site-border bg-white px-4 py-6 shadow-sm sm:py-10" aria-labelledby="service-title">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <h2 id="service-title" class="flex min-w-0 items-center gap-4 text-2xl leading-8 font-bold wrap-break-word text-site-night sm:gap-6">
-                    <img src="{{ $service->iconUrl() }}" alt="" class="max-h-14 max-w-14 shrink-0 object-contain">
+                    <x-site.service-icon :src="$service->iconUrl()" />
                     <span class="min-w-0">{{ $service->title }}</span>
                 </h2>
                 <a href="{{ $service->accepts_requests ? $service->requestUrl() : PublicUrl::route('contact.index') }}" class="inline-flex min-h-12 w-full items-center justify-center rounded-[10px] bg-site-red px-5 py-2 text-center font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red sm:max-w-[302px]">

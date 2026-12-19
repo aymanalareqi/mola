@@ -25,7 +25,7 @@
                     <li class="min-w-0">
                         <a href="{{ $service->publicUrl() }}"
                             class="group flex h-full flex-col items-center gap-5 rounded-2xl border border-site-border bg-white px-4 py-7 hover:border-site-red focus-visible:outline-2 focus-visible:outline-site-red">
-                            <img src="{{ $service->iconUrl() }}" alt="" class="max-h-14 max-w-14 object-contain">
+                            <x-site.service-icon :src="$service->iconUrl()" />
                             <div class="w-full">
                                 <h3 class="text-center text-xl leading-8 font-bold wrap-break-word text-site-night group-hover:text-site-red">{{ $service->title }}</h3>
                                 @if (filled($service->summary))

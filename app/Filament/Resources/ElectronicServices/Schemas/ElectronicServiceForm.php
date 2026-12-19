@@ -31,6 +31,7 @@ class ElectronicServiceForm
                 Textarea::make('summary')->label(__('Summary'))->rows(2)->maxLength(500)->columnSpanFull()->translatable(),
                 Textarea::make('description')->label(__('Description'))->rows(5)->maxLength(8000)->columnSpanFull()->translatable(),
                 SvgUpload::make('icon_path')->label(__('Icon'))->disk('uploads')->directory('electronic-services/icons')
+                    ->helperText(__('Upload the SVG icon by itself. The website adds the background automatically.'))
                     ->preventFilePathTampering(),
                 FileUpload::make('cover_path')->label(__('Cover image'))->disk('uploads')->directory('electronic-services/covers')
                     ->visibility('public')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])

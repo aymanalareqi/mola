@@ -82,6 +82,7 @@
     "Quick link settings": "Quick link settings",
     "Description": "Description",
     "Icon": "Icon",
+    "Upload the SVG icon by itself. The website adds the background automatically.": "Upload the SVG icon by itself. The website adds the background automatically.",
     "Page icon": "Page icon",
     "Destination URL": "Destination URL",
     "Upload a valid SVG image.": "Upload a valid SVG image.",

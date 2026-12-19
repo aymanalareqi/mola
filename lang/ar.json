@@ -82,6 +82,7 @@
     "Quick link settings": "إعدادات الرابط",
     "Description": "الوصف",
     "Icon": "الأيقونة",
+    "Upload the SVG icon by itself. The website adds the background automatically.": "ارفع الأيقونة وحدها بصيغة SVG. تُضاف الخلفية تلقائيًا في الموقع.",
     "Page icon": "أيقونة الصفحة",
     "Destination URL": "رابط الوجهة",
     "Upload a valid SVG image.": "ارفع صورة SVG صالحة.",
