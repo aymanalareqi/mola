@@ -43,9 +43,15 @@ it('links the bilingual services directory and filters available services', func
     $this->get('/en')->assertOk()->assertSee('href="'.url('/en/services').'"', false);
     $this->get('/services')->assertOk()
         ->assertSeeTextInOrder(['خدمة التوثيق', 'طلب مراجعة مشروع قانون', 'طلب توثيق مستند قانوني', 'طلب استشارة قانونية'])
+        ->assertSeeInOrder([
+            'images/mola/site/services/notarization-stamp.svg',
+            'images/mola/site/services/draft-law-review.svg',
+            'images/mola/site/services/legal-document-notarization.svg',
+            'images/mola/site/services/legal-consultation.svg',
+        ], false)
         ->assertSee('href="'.url('/services/draft-law-review').'"', false);
     $this->get('/services?q='.urlencode('استشارة'))
-        ->assertOk()->assertSee('lang="ar" dir="rtl"', false)->assertSee('images/mola/site/services/scales.svg', false)
+        ->assertOk()->assertSee('lang="ar" dir="rtl"', false)->assertSee('images/mola/site/services/legal-consultation.svg', false)
         ->assertSee('images/mola/site/services/icon-background.svg', false)
         ->assertSeeText('طلب استشارة قانونية')->assertDontSeeText('طلب مراجعة مشروع قانون');
     $this->get('/en/services?q=draft+law')->assertOk()
@@ -58,7 +64,8 @@ it('links the bilingual services directory and filters available services', func
     $this->get('/en/services/legal-document-notarization')->assertOk()->assertSeeText('Request legal document notarization');
     $this->get('/services/unknown')->assertNotFound();
     $this->get('/en/services/legal-consultation')
-        ->assertOk()->assertSee('lang="en" dir="ltr"', false)->assertSeeText('Send request');
+        ->assertOk()->assertSee('lang="en" dir="ltr"', false)
+        ->assertSee('images/mola/site/services/legal-consultation.svg', false)->assertSeeText('Send request');
     $this->get('/services/legal-consultation')->assertOk()->assertSeeText('إرسال الطلب');
 });
 
@@ -75,7 +82,7 @@ it('displays an uploaded icon over the same background on the directory and serv
 
     $this->get('/services?q='.urlencode('مراجعة'))
         ->assertOk()->assertSeeInOrder([$background, $iconUrl], false)
-        ->assertDontSee('images/mola/site/services/scales.svg', false);
+        ->assertDontSee('images/mola/site/services/draft-law-review.svg', false);
 });
 
 it('validates and stores one private consultation per submission and limits repeat attempts', function (): void {

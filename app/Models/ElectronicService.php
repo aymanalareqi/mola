@@ -71,9 +71,19 @@ class ElectronicService extends Model
 
     public function iconUrl(): string
     {
-        return $this->icon_path
-            ? Storage::disk('uploads')->url($this->icon_path)
-            : asset('images/mola/site/services/scales.svg');
+        if ($this->icon_path) {
+            return Storage::disk('uploads')->url($this->icon_path);
+        }
+
+        $icon = match ($this->slug) {
+            'notarization' => 'notarization-stamp.svg',
+            'draft-law-review' => 'draft-law-review.svg',
+            'legal-document-notarization' => 'legal-document-notarization.svg',
+            self::CONSULTATION => 'legal-consultation.svg',
+            default => 'scales.svg',
+        };
+
+        return asset('images/mola/site/services/'.$icon);
     }
 
     public function coverUrl(): ?string

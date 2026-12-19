@@ -3,9 +3,7 @@
 <x-site.services-layout :consultation="true">
     <h2 id="consultation-heading" class="flex items-center gap-3 rounded-2xl border border-site-border bg-white p-4 text-2xl font-semibold text-site-night sm:p-8">
         <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
-        @if ($service->icon_path)
-            <x-site.service-icon :src="$service->iconUrl()" />
-        @endif
+        <x-site.service-icon :src="$service->iconUrl()" />
         <span class="min-w-0 wrap-break-word">{{ $service->title }}</span>
     </h2>
 
