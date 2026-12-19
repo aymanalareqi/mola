@@ -78,3 +78,30 @@ document.querySelectorAll('[data-homepage-carousel]').forEach((carousel) => {
     document.addEventListener('visibilitychange', syncAutoplay);
     reducedMotion.addEventListener('change', syncAutoplay);
 });
+
+document.querySelectorAll('[data-news-carousel]').forEach((carousel) => {
+    const previous = carousel.querySelector('[data-news-prev]');
+    const next = carousel.querySelector('[data-news-next]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const singlePreview = carousel.hasAttribute('data-single-preview');
+
+    new Swiper(carousel.querySelector('.swiper'), {
+        modules: [A11y, Navigation],
+        spaceBetween: 12,
+        slidesPerView: singlePreview ? 1 : 1.35,
+        breakpointsBase: 'container',
+        breakpoints: singlePreview ? {} : {
+            420: { slidesPerView: 2.25 },
+            620: { slidesPerView: 3 },
+            780: { slidesPerView: 4 },
+        },
+        speed: reducedMotion.matches ? 0 : 300,
+        noSwipingSelector: 'dialog',
+        navigation: { prevEl: previous, nextEl: next, addIcons: false },
+        a11y: {
+            slideRole: 'listitem',
+            prevSlideMessage: previous.getAttribute('aria-label'),
+            nextSlideMessage: next.getAttribute('aria-label'),
+        },
+    });
+});
