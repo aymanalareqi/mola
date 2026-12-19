@@ -12,6 +12,7 @@
         'website.navigation.legal_library' => 'legal-library',
         'website.navigation.official_gazette' => 'gazette',
         'website.navigation.media_center' => 'news',
+        'website.navigation.contact_support' => 'contact',
     ];
     $sectionIndexRoutes = ['legislation' => 'legislation.laws.index'];
     $sections = [

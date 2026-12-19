@@ -12,6 +12,7 @@ use App\Http\Controllers\MediaGalleryController;
 use App\Http\Controllers\MinistryOverviewController;
 use App\Http\Controllers\PublicationController;
 use App\Http\Middleware\SetPublicLocale;
+use App\Livewire\Contact;
 use App\Livewire\Home;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,9 @@ foreach ([
 
 Route::middleware(SetPublicLocale::class)->group(function (): void {
     $locales = array_keys(Config::array('laravellocalization.supportedLocales'));
+
+    Route::livewire('/contact', Contact::class)->name('contact.index');
+    Route::livewire('/{locale}/contact', Contact::class)->whereIn('locale', $locales)->name('contact.localized.index');
 
     foreach (['news', 'events', 'press-releases'] as $section) {
         Route::get('/'.$section, [MediaController::class, 'index'])->defaults('media', $section)->name($section.'.index');

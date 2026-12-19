@@ -3,6 +3,7 @@
 use App\Filament\Resources\Admins\AdminResource;
 use App\Filament\Resources\Agreements\AgreementResource;
 use App\Filament\Resources\Agreements\Resources\AgreementChapters\AgreementChapterResource;
+use App\Filament\Resources\ContactMessages\ContactMessageResource;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\GalleryAlbums\GalleryAlbumResource;
 use App\Filament\Resources\GalleryVideos\GalleryVideoResource;
@@ -66,6 +67,7 @@ return [
             MinistryOverviewResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             LegalDocumentResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             OrganizationResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            ContactMessageResource::class => ['viewAny', 'view', 'update'],
         ],
         'exclude' => [
             LegislationCategoryResource::class, LegislationDocumentTypeResource::class,

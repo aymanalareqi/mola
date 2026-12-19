@@ -266,5 +266,21 @@
     "Video information": "Video information",
     "Thumbnail": "Thumbnail",
     "Alternative text": "Alternative text",
-    "Caption": "Caption"
+    "Caption": "Caption",
+    "Contact & Support": "Contact & Support",
+    "Contact message": "Contact message",
+    "Contact messages": "Contact messages",
+    "Full name": "Full name",
+    "Phone number": "Phone number",
+    "Message": "Message",
+    "Received at": "Received at",
+    "Reviewed at": "Reviewed at",
+    "Reviewed": "Reviewed",
+    "Awaiting review": "Awaiting review",
+    "Mark as reviewed": "Mark as reviewed",
+    "Message reviewed": "Message reviewed",
+    "General inquiry": "General inquiry",
+    "Suggestion": "Suggestion",
+    "Complaint": "Complaint",
+    "Other": "Other"
 }

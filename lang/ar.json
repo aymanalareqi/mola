@@ -266,5 +266,21 @@
     "Video information": "بيانات الفيديو",
     "Thumbnail": "الصورة المصغّرة",
     "Alternative text": "النص البديل",
-    "Caption": "وصف الصورة"
+    "Caption": "وصف الصورة",
+    "Contact & Support": "التواصل والدعم",
+    "Contact message": "رسالة تواصل",
+    "Contact messages": "رسائل التواصل",
+    "Full name": "الاسم الكامل",
+    "Phone number": "رقم الهاتف",
+    "Message": "الرسالة",
+    "Received at": "تاريخ الاستلام",
+    "Reviewed at": "تاريخ المراجعة",
+    "Reviewed": "تمت المراجعة",
+    "Awaiting review": "بانتظار المراجعة",
+    "Mark as reviewed": "تعليم كمراجَعة",
+    "Message reviewed": "تمت مراجعة الرسالة",
+    "General inquiry": "استفسار عام",
+    "Suggestion": "اقتراح",
+    "Complaint": "شكوى",
+    "Other": "أخرى"
 }

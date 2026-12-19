@@ -91,9 +91,9 @@ The Figma price is sample content. The final price, payment methods, and downloa
 | Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
 | --- | --- | --- | --- |
 | `ElectronicService` | Service title, directory summary, detail text, image, and a request button. Examples include document certification, draft-law review, and a navigation link for legal consultation. | `title`, `summary`, `body` | `slug`, `image_path`, `sort_order`, `status`, optional `request_url` for an approved external destination. Confirm the submission workflow and fields before defining `ServiceRequest` for an internal flow. |
-| `ContactMessage` | Required full name, email, subject, and message, plus an optional phone number. | — | `full_name`, `email`, `subject`, optional `phone`, `message`. Add `status` and `handled_at` if messages will be managed in the panel. |
-| `ContactDetails` | Address, map link, phone numbers, email, and office hours. | `address`, `working_hours` when stored as descriptive text | `map_url`, `phone_numbers`, `email`. |
-| `SocialLink` | Social media links displayed with the contact information. | — | `platform`, `url`, `sort_order`, `is_active`. Translate a platform label in the UI if needed. |
+| `ContactMessage` | Required full name, email, subject, and message, plus an optional phone number. | — | `full_name`, `email`, `subject`, optional `phone`, `message`, and nullable `handled_at` for the Filament inbox. |
+| Contact details | Address, map link, phone numbers, email, and office hours. | — | The website locale files supply the address and office-hours copy. `config/contact.php` supplies the map URL, phone numbers, and email. |
+| Social links | Social media links displayed with the contact information. | — | `config/contact.php` supplies the HTTPS URLs. Each link appears once its `CONTACT_*_URL` setting is filled. |
 
 [Service directory](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=239-3175) · [Service details and request button](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=447-5940) · [Contact form and details](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=372-7887)
 

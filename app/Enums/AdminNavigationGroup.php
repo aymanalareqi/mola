@@ -12,6 +12,7 @@ enum AdminNavigationGroup: string implements HasLabel
     case LegislationLookups = 'legislation_lookups';
     case LegalLibrary = 'legal_library';
     case MediaCenter = 'media_center';
+    case ContactSupport = 'contact_support';
     case UsersRoles = 'users_roles';
 
     public function getLabel(): string
@@ -23,6 +24,7 @@ enum AdminNavigationGroup: string implements HasLabel
             self::LegislationLookups => __('Legislation Categories and Authorities'),
             self::LegalLibrary => __('Legal Library'),
             self::MediaCenter => __('Media Center'),
+            self::ContactSupport => __('Contact & Support'),
             self::UsersRoles => __('User & Roles Management'),
         };
     }
