@@ -151,5 +151,7 @@
     "website.events.title": "الفعاليات",
     "website.events.search": "ابحث في الفعاليات…",
     "website.events.empty": "لا توجد فعاليات منشورة لعرضها.",
-    "website.events.related": "المزيد من الفعاليات"
+    "website.events.related": "المزيد من الفعاليات",
+    "website.media.photos": "معرض الصور",
+    "website.media.videos": "الفيديو"
 }

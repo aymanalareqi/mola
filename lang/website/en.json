@@ -151,5 +151,7 @@
     "website.events.title": "Events",
     "website.events.search": "Search events…",
     "website.events.empty": "There are no published events to display.",
-    "website.events.related": "More events"
+    "website.events.related": "More events",
+    "website.media.photos": "Photo Gallery",
+    "website.media.videos": "Video"
 }
