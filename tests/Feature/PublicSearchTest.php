@@ -41,7 +41,10 @@ it('searches the four public legal sections and opens results in the selected la
         'published_at' => now(),
     ]);
 
-    $this->get('/en')->assertOk()->assertSee('action="'.url('/en/search').'"', escape: false);
+    $this->get('/en')->assertOk()
+        ->assertSee('action="'.url('/en/search').'"', escape: false)
+        ->assertSee('href="'.url('/en/search').'" aria-label="Search"', escape: false)
+        ->assertSee('images/mola/site/search/header-magnifier.svg');
     $this->get('/en/search?'.http_build_query(['q' => 'العدالة']))
         ->assertOk()
         ->assertSeeText('دستور العدالة')

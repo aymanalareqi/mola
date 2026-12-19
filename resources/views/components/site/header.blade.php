@@ -30,12 +30,12 @@
 @endphp
 
 <header class="relative z-10">
-    <div class="site-container flex min-h-(--site-header-height) items-center justify-between gap-4">
-        <a href="{{ $homeUrl }}" class="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold">
-            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="{{ $siteName }}" class="h-9 w-auto min-[380px]:h-11 sm:h-13">
+    <div class="site-container flex min-h-(--site-header-height) items-center justify-between gap-3 sm:gap-4">
+        <a href="{{ $homeUrl }}" class="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold">
+            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="{{ $siteName }}" class="h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 rtl:object-right">
         </a>
 
-        <nav aria-label="{{ __('website.navigation.main') }}" class="hidden min-[1320px]:block">
+        <nav aria-label="{{ __('website.navigation.main') }}" class="hidden min-[1440px]:block">
             <ul class="flex items-center gap-3.5 whitespace-nowrap text-base rtl:text-lg">
                 <li>
                     <a href="{{ $homeUrl }}" @if ($onHome) aria-current="page" @endif @class(['relative py-3 focus-visible:outline-2 focus-visible:outline-site-gold', 'font-bold after:absolute after:start-1/2 after:top-full after:h-3 after:w-0.5 after:rounded-full after:bg-site-red' => $onHome])>
@@ -55,7 +55,12 @@
             </ul>
         </nav>
 
-        <div class="flex shrink-0 items-center gap-2">
+        <div class="flex shrink-0 items-center gap-1.25">
+            <a href="{{ PublicUrl::route('search.index') }}" aria-label="{{ __('website.news.search_button') }}"
+                class="grid size-10 place-items-center rounded-full hover:bg-site-night/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
+                <img src="{{ asset('images/mola/site/search/header-magnifier.svg') }}" alt="">
+            </a>
+
             <a href="{{ LaravelLocalization::getLocalizedURL($isArabic ? 'en' : false, request()->fullUrl(), [], true) }}"
                 hreflang="{{ $isArabic ? 'en' : 'ar' }}"
                 lang="{{ $isArabic ? 'en' : 'ar' }}"
@@ -65,7 +70,7 @@
                 {{ $isArabic ? 'EN' : 'عربي' }}
             </a>
 
-            <details class="min-[1320px]:hidden">
+            <details class="min-[1440px]:hidden">
                 <summary class="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-site-border text-site-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red [&::-webkit-details-marker]:hidden">
                     <span class="sr-only">{{ __('website.navigation.main') }}</span>
                     <span aria-hidden="true" class="grid gap-1.25">
