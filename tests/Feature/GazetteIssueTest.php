@@ -13,7 +13,7 @@ use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-it('publishes eligible issues on the homepage and filters the archive without exposing PDFs', function (): void {
+it('links the archive from the homepage and filters published issues without exposing PDFs', function (): void {
     $this->withoutVite();
     $this->travelTo(now()->setDate(2026, 12, 17));
     Storage::fake();
@@ -39,10 +39,14 @@ it('publishes eligible issues on the homepage and filters the archive without ex
         ]);
     }
 
-    $this->get('/en')->assertOk()
-        ->assertSee('id="home-gazette-title"', false)
-        ->assertSee('href="'.url('/en/gazette').'"', false)
-        ->assertSee(Storage::url(GazetteIssue::query()->findOrFail(4)->cover_path), false)
+    foreach (['', '/en'] as $prefix) {
+        $this->get($prefix === '' ? '/' : $prefix)->assertOk()
+            ->assertSee('href="'.url($prefix.'/gazette').'"', false)
+            ->assertDontSee('id="home-gazette-title"', false)
+            ->assertDontSee(Storage::url(GazetteIssue::query()->findOrFail(4)->cover_path), false);
+    }
+
+    $this->get('/en/gazette')->assertOk()
         ->assertSeeTextInOrder(['Issue number: 216', 'Issue number: 215', 'Issue number: 214'])
         ->assertDontSeeText('Issue number: 217');
 

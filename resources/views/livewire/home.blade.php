@@ -88,10 +88,6 @@
 
     <x-site.home-search />
 
-    @if ($gazetteIssues->isNotEmpty())
-        <x-site.home-gazette :issues="$gazetteIssues" />
-    @endif
-
     @if ($publications->isNotEmpty())
         <x-site.home-publications :publications="$publications" />
     @endif

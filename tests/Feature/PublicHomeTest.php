@@ -3,6 +3,8 @@
 use App\Models\HomeSlide;
 use App\Models\Publication;
 use App\Support\SiteSettings;
+use Database\Seeders\HomeQuickLinkSeeder;
+use Database\Seeders\HomeSlideSeeder;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -32,6 +34,25 @@ it('redirects the Arabic language prefix to the canonical homepage and rejects u
         ->assertRedirect(url('/').'/?source=home');
 
     $this->get('/fr')->assertNotFound();
+});
+
+it('links the seeded hero and quick-access cards to their public destinations in both languages', function (): void {
+    Storage::fake();
+    $this->seed([HomeSlideSeeder::class, HomeQuickLinkSeeder::class]);
+
+    foreach (['', '/en'] as $prefix) {
+        $response = $this->get($prefix === '' ? '/' : $prefix)->assertOk();
+        $document = new DOMDocument;
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+
+        expect($xpath->query('//section[@data-homepage-carousel]//a')->item(0)?->getAttribute('href'))
+            ->toBe(url($prefix.'/legislation/constitution'));
+
+        $quickLinks = iterator_to_array($xpath->query('//section[@aria-labelledby="quick-links-title"]//a'));
+        expect(array_map(fn (DOMElement $link): string => $link->getAttribute('href'), $quickLinks))
+            ->toBe(array_map(fn (string $destination): string => url($prefix.$destination), ['/services', '/legislation/laws', '/gazette', '/legal-library']));
+    }
 });
 
 it('shows published homepage selections, configured indicators, and localized awareness messages', function (): void {

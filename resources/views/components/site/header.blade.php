@@ -70,12 +70,12 @@
         'site-container flex min-h-(--site-header-height) items-center justify-between gap-3 sm:gap-4',
         'min-[1440px]:translate-y-6' => $onHome,
     ])>
-        <a href="{{ $homeUrl }}" aria-label="{{ $siteName }}" class="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold">
+        <a href="{{ $homeUrl }}" aria-label="{{ $siteName }}" class="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold min-[1440px]:shrink-0">
             <img src="{{ asset('images/mola/logo-light.svg') }}" alt="" class="h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 rtl:object-right">
         </a>
 
         <nav aria-label="{{ __('website.navigation.main') }}" class="hidden min-[1440px]:block">
-            <ul class="flex items-center gap-3.5 whitespace-nowrap text-base leading-[26px] text-site-night rtl:text-lg">
+            <ul class="flex items-center gap-3.5 whitespace-nowrap text-base leading-[26px] text-site-night ltr:gap-2 ltr:text-sm rtl:text-lg">
                 @foreach ($sections as $label => $section)
                     @php
                         $route = $section['route'] ?? null;

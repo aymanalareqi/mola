@@ -26,6 +26,7 @@ class HomeSlideSeeder extends Seeder
                     'ar' => 'الدستور اليمني',
                     'en' => 'Yemeni Constitution',
                 ],
+                'action_url' => route('legislation.index', absolute: false),
                 'sort_order' => 0,
             ],
             'home-slide-ministry.webp' => [

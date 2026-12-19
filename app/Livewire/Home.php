@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Models\GazetteIssue;
 use App\Models\HomeQuickLink;
 use App\Models\HomeSlide;
 use App\Models\MediaPost;
@@ -43,17 +42,12 @@ class Home extends Component
                 'title' => $link->title,
                 'description' => $link->description,
                 'iconUrl' => Storage::url($link->icon_path),
-                'url' => $link->target_url === route('gazette.index', absolute: false)
-                    ? PublicUrl::route('gazette.index')
-                    : $this->safeUrl($link->target_url),
+                'url' => $this->safeUrl($link->target_url),
             ])
             ->all();
 
         $news = MediaPost::query()->news()->published()->latestPublished()
             ->limit(4)->get(['id', 'slug', 'title', 'cover_path', 'published_at']);
-
-        $gazetteIssues = GazetteIssue::query()->published()->latestPublished()
-            ->limit(3)->get(['id', 'slug', 'title', 'issue_number', 'published_on', 'cover_path']);
 
         $settings = SiteSettings::current();
         $homepage = $settings->group('homepage');
@@ -78,7 +72,7 @@ class Home extends Component
             ];
         });
 
-        return view('livewire.home', compact('slides', 'quickLinks', 'news', 'gazetteIssues', 'publications', 'indicators', 'awareness'))
+        return view('livewire.home', compact('slides', 'quickLinks', 'news', 'publications', 'indicators', 'awareness'))
             ->layoutData(['siteSettings' => $settings]);
     }
 
@@ -89,7 +83,14 @@ class Home extends Component
         }
 
         if (preg_match('~\A/(?!/)[^\s\x5c]*\z~u', $url) === 1) {
-            return $url;
+            return match ($url) {
+                '/legislation/constitution' => PublicUrl::route('legislation.index'),
+                '/services' => PublicUrl::route('services.index'),
+                '/legislation/laws' => PublicUrl::route('legislation.laws.index'),
+                '/gazette' => PublicUrl::route('gazette.index'),
+                '/legal-library' => PublicUrl::route('legal-library.index'),
+                default => $url,
+            };
         }
 
         return filter_var($url, FILTER_VALIDATE_URL) && in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)

@@ -15,6 +15,7 @@ class HomeQuickLinkSeeder extends Seeder
         $links = [
             1 => [
                 'file' => 'services.svg',
+                'route' => 'services.index',
                 'title' => ['ar' => 'دليل الخدمات', 'en' => 'Services guide'],
                 'description' => [
                     'ar' => 'تعرّف على الخدمات القانونية وإجراءات الاستفادة منها',
@@ -23,6 +24,7 @@ class HomeQuickLinkSeeder extends Seeder
             ],
             2 => [
                 'file' => 'legislation.svg',
+                'route' => 'legislation.laws.index',
                 'title' => ['ar' => 'دليل التشريعات', 'en' => 'Legislation guide'],
                 'description' => [
                     'ar' => 'الدستور والقوانين النافذة واللوائح',
@@ -31,6 +33,7 @@ class HomeQuickLinkSeeder extends Seeder
             ],
             3 => [
                 'file' => 'gazette.svg',
+                'route' => 'gazette.index',
                 'title' => ['ar' => 'الجريدة الرسمية', 'en' => 'Official Gazette'],
                 'description' => [
                     'ar' => 'الأعداد المنشورة والبحث والفهرسة والتفاصيل',
@@ -39,6 +42,7 @@ class HomeQuickLinkSeeder extends Seeder
             ],
             4 => [
                 'file' => 'library.svg',
+                'route' => 'legal-library.index',
                 'title' => ['ar' => 'المكتبة القانونية', 'en' => 'Legal library'],
                 'description' => [
                     'ar' => 'كتب ومراجع قانونية ومواد متاحة للاطلاع',
@@ -47,7 +51,7 @@ class HomeQuickLinkSeeder extends Seeder
             ],
         ];
 
-        foreach ($links as $id => ['file' => $filename, 'title' => $title, 'description' => $description]) {
+        foreach ($links as $id => ['file' => $filename, 'route' => $route, 'title' => $title, 'description' => $description]) {
             if (HomeQuickLink::query()->whereKey($id)->exists()) {
                 continue;
             }
@@ -69,7 +73,7 @@ class HomeQuickLinkSeeder extends Seeder
                     'title' => $title,
                     'description' => $description,
                     'icon_path' => $iconPath,
-                    'target_url' => $id === 3 ? route('gazette.index', absolute: false) : null,
+                    'target_url' => route($route, absolute: false),
                     'is_active' => true,
                     'sort_order' => $id - 1,
                 ],
