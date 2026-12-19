@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MediaPosts\Schemas;
 
 use Filament\Infolists\Components\ImageEntry;
+use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -29,6 +30,16 @@ class MediaPostInfolist
             ...($press ? [] : [
                 Section::make($imageLabel)->columnSpanFull()->schema([
                     ImageEntry::make('cover_path')->label($imageLabel)->hiddenLabel()->visibility('public')->height(160),
+                ]),
+            ]),
+            ...($event || $press ? [] : [
+                Section::make(__('Attachments'))->columnSpanFull()->schema([
+                    ImageEntry::make('news_images')->label(__('Attached images'))->disk('uploads')->visibility('public')->height(88)->placeholder('—'),
+                    RepeatableEntry::make('news_videos')->label(__('Video clips'))->placeholder('—')->schema([
+                        TextEntry::make('video_source')->label(__('Video source'))
+                            ->formatStateUsing(fn (string $state): string => $state === 'youtube' ? 'YouTube' : __('Video file')),
+                        TextEntry::make('youtube_id')->label(__('YouTube link or video ID'))->placeholder('—'),
+                    ]),
                 ]),
             ]),
             Section::make(__('Publication'))

@@ -115,5 +115,46 @@ EN,
                 'published_at' => now()->setDate(2026, 11, 26)->setTime(12, 0)->subMinutes($id - 1),
             ]);
         }
+
+        $this->seedForumAttachments();
+    }
+
+    private function seedForumAttachments(): void
+    {
+        $forum = MediaPost::query()->news()->where('slug', 'legal-and-legislative-forum-2026')
+            ->whereNull('news_images')->whereNull('news_videos');
+
+        if (! $forum->exists()) {
+            return;
+        }
+
+        $photos = [];
+
+        foreach (['news/womens-day.webp', 'ministry/meeting-table.webp', 'news/legal-forum.webp', 'ministry/meeting-council.webp'] as $asset) {
+            $file = new File(__DIR__.'/assets/'.$asset);
+            $path = Storage::disk('uploads')->putFileAs(MediaPost::NEWS_IMAGE_DIRECTORY, $file, $file->getFilename(), 'public');
+
+            if ($path === false) {
+                throw new RuntimeException("Could not store the news photo [{$asset}].");
+            }
+
+            $photos[] = $path;
+        }
+
+        $video = Storage::disk('local')->putFileAs(
+            MediaPost::NEWS_VIDEO_DIRECTORY,
+            new File(__DIR__.'/assets/media-gallery/meeting.mp4'),
+            'legal-forum-preview.mp4',
+        );
+
+        if ($video === false) {
+            throw new RuntimeException('Could not store the news video preview.');
+        }
+
+        // An empty array means an editor explicitly removed the attachments.
+        $forum->update([
+            'news_images' => json_encode($photos, JSON_THROW_ON_ERROR),
+            'news_videos' => json_encode([['video_source' => 'upload', 'video_path' => $video]], JSON_THROW_ON_ERROR),
+        ]);
     }
 }

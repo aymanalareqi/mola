@@ -41,6 +41,11 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
             ->whereIn('locale', $locales)->defaults('media', $section)->name($section.'.localized.show');
     }
 
+    Route::get('/news/{slug}/videos/{clip}/stream', [MediaController::class, 'streamNewsVideo'])
+        ->whereNumber('clip')->name('news.video-stream');
+    Route::get('/{locale}/news/{slug}/videos/{clip}/stream', [MediaController::class, 'streamNewsVideo'])
+        ->whereIn('locale', $locales)->whereNumber('clip')->name('news.localized.video-stream');
+
     foreach (['photos' => ['albums', 'album'], 'videos' => ['videos', 'video']] as $section => [$index, $show]) {
         Route::get('/'.$section, [MediaGalleryController::class, $index])->name($section.'.index');
         Route::get('/'.$section.'/{slug}', [MediaGalleryController::class, $show])->name($section.'.show');

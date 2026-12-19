@@ -7,6 +7,7 @@ use App\Models\Admin;
 use App\Models\MediaPost;
 use Database\Seeders\NewsSeeder;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Repeater;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -16,11 +17,16 @@ use Spatie\Permission\Models\Role;
 it('shows only eligible news on the homepage, in search, and at the public article URL', function (): void {
     $this->withoutVite();
     Storage::fake();
+    Storage::fake('uploads');
+    Storage::fake('local');
     $this->travelTo(now()->setDate(2026, 12, 17));
 
     $this->seed(NewsSeeder::class);
     $lead = MediaPost::query()->findOrFail(1);
     Storage::assertExists($lead->cover_path);
+    expect($lead->news_images)->toHaveCount(4)->and($lead->news_videos)->toHaveCount(1);
+    Storage::disk('uploads')->assertExists($lead->news_images);
+    Storage::disk('local')->assertExists($lead->news_videos[0]['video_path']);
 
     foreach ([
         ['slug' => 'draft-news', 'status' => MediaPostStatus::Draft, 'published_at' => now()->subDay()],
@@ -66,9 +72,10 @@ it('shows only eligible news on the homepage, in search, and at the public artic
         $this->get('/en/news/'.$slug)->assertNotFound();
     }
 
-    $lead->update(['status' => MediaPostStatus::Draft]);
+    $lead->update(['status' => MediaPostStatus::Draft, 'news_images' => [], 'news_videos' => []]);
     $this->seed(NewsSeeder::class);
-    expect($lead->refresh()->status)->toBe(MediaPostStatus::Draft);
+    expect($lead->refresh()->status)->toBe(MediaPostStatus::Draft)
+        ->and($lead->news_images)->toBe([])->and($lead->news_videos)->toBe([]);
     $this->get('/news/'.$lead->slug)->assertNotFound();
 });
 
@@ -118,4 +125,51 @@ it('manages bilingual news in Filament and requires a publication date for publi
         ->assertSee('<div dir="auto">محتوى الخبر<br>', false)
         ->assertSee('<div dir="auto">News body with &lt;em&gt;literal text&lt;/em&gt;</div>', false)
         ->assertDontSee('whitespace-pre-wrap', false);
+
+    Storage::fake('local');
+    $restoreRepeater = Repeater::fake();
+
+    try {
+        Livewire::test(EditNews::class, ['record' => $article->getKey()])
+            ->fillForm([
+                'news_images' => [UploadedFile::fake()->image('first.jpg'), UploadedFile::fake()->image('second.jpg')],
+                'news_videos' => [
+                    ['video_source' => 'upload', 'video_path' => [
+                        UploadedFile::fake()->createWithContent('news.mp4', file_get_contents(database_path('seeders/assets/media-gallery/meeting.mp4')))
+                            ->mimeType('video/mp4'),
+                    ]],
+                    ['video_source' => 'youtube', 'youtube_id' => 'https://youtu.be/M7lc1UVf-VE'],
+                ],
+            ])->call('save')->assertHasNoFormErrors();
+
+        $article->refresh();
+        expect($article->news_images)->toHaveCount(2)
+            ->and($article->news_videos)->toHaveCount(2)
+            ->and($article->news_videos[1]['youtube_id'])->toBe('M7lc1UVf-VE');
+        Storage::disk('uploads')->assertExists($article->news_images);
+        Storage::disk('local')->assertExists($article->news_videos[0]['video_path']);
+        $this->get('/admin/news/'.$article->getKey())->assertOk()
+            ->assertSee($article->news_images[0])->assertSee('M7lc1UVf-VE');
+
+        Livewire::test(EditNews::class, ['record' => $article->getKey()])
+            ->fillForm(['title.en' => 'Latest headline'])->call('save')->assertHasNoFormErrors();
+        expect($article->fresh()->news_videos)->toBe($article->news_videos);
+    } finally {
+        $restoreRepeater();
+    }
+
+    $this->withoutVite();
+    foreach (['', '/en'] as $prefix) {
+        $url = $prefix.'/news/'.$article->slug;
+        $this->get($url)->assertOk()->assertSeeInOrder([
+            $article->news_images[0],
+            $article->news_images[1],
+            $url.'/videos/0/stream',
+            'https://www.youtube.com/embed/M7lc1UVf-VE',
+        ]);
+        $this->get($url.'/videos/0/stream', ['Range' => 'bytes=0-63'])->assertStatus(206);
+        $this->get($url.'/videos/1/stream')->assertNotFound();
+    }
+    $article->update(['status' => MediaPostStatus::Draft]);
+    $this->get('/news/'.$article->slug.'/videos/0/stream')->assertNotFound();
 });

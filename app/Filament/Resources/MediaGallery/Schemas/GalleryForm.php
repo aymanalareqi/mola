@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\MediaGallery\Schemas;
 
+use App\Filament\Schemas\VideoSourceFields;
 use App\Models\GalleryVideo;
-use App\Support\YouTube;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
@@ -12,7 +12,6 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
@@ -69,33 +68,12 @@ class GalleryForm
 
     private static function videoSource(): Section
     {
-        $upload = fn (Get $get): bool => $get('video_source') === 'upload';
-        $youtube = fn (Get $get): bool => $get('video_source') === 'youtube';
+        [$source, $upload, $youtube] = VideoSourceFields::make(GalleryVideo::FILE_DIRECTORY);
 
-        return Section::make(__('Video source'))->columnSpanFull()->schema([
-            Radio::make('video_source')->label(__('Video source'))->hiddenLabel()->options([
-                'upload' => __('Upload a video'),
-                'youtube' => 'YouTube',
-            ])->inline()->default('upload')
-                ->afterStateHydrated(fn (Radio $component, ?GalleryVideo $record) => $component->state(filled($record?->youtube_id) ? 'youtube' : 'upload'))
-                ->required()->live()->saved(false),
-            FileUpload::make('video_path')->label(__('Video file'))->disk('local')->directory(GalleryVideo::FILE_DIRECTORY)
-                ->visibility('private')->acceptedFileTypes(['video/mp4', 'video/webm'])->maxSize(12288)
-                ->helperText(__('Upload an MP4 or WebM file up to 12 MB.'))
-                ->previewable(false)->preventFilePathTampering()
-                ->visible($upload)->required($upload),
-            TextInput::make('youtube_id')->label(__('YouTube link or video ID'))
-                ->helperText(__('Paste a YouTube link to extract the video ID automatically.'))
-                ->extraInputAttributes(['dir' => 'ltr'])->live(onBlur: true)
-                ->afterStateUpdated(function (TextInput $component, ?string $state): void {
-                    if (($id = YouTube::extractId($state)) !== null) {
-                        $component->state($id);
-                    }
-                })
-                ->mutateStateForValidationUsing(fn (?string $state): ?string => YouTube::extractId($state) ?? $state)
-                ->dehydrateStateUsing(fn (?string $state): ?string => YouTube::extractId($state))
-                ->regex(YouTube::YOUTUBE_ID_PATTERN)->visible($youtube)->required($youtube),
-        ]);
+        $source->afterStateHydrated(fn (Radio $component, ?GalleryVideo $record) => $component->state(filled($record?->youtube_id) ? 'youtube' : 'upload'))
+            ->saved(false);
+
+        return Section::make(__('Video source'))->columnSpanFull()->schema([$source, $upload, $youtube]);
     }
 
     private static function image(string $name, string $label, string $directory): FileUpload

@@ -9,10 +9,15 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
 
-/** @property-read CarbonImmutable|null $published_at */
-#[Fillable(['type', 'title', 'summary', 'body', 'slug', 'cover_path', 'published_at', 'status', 'event_on'])]
+/**
+ * @property-read CarbonImmutable|null $published_at
+ * @property list<string>|null $news_images
+ * @property list<array{video_source: string, video_path?: string|null, youtube_id?: string|null}>|null $news_videos
+ */
+#[Fillable(['type', 'title', 'summary', 'body', 'slug', 'cover_path', 'published_at', 'status', 'event_on', 'news_images', 'news_videos'])]
 class MediaPost extends Model
 {
     use HasTranslations;
@@ -22,6 +27,10 @@ class MediaPost extends Model
     public const string TYPE_EVENT = 'event';
 
     public const string TYPE_PRESS_RELEASE = 'press_release';
+
+    public const string NEWS_VIDEO_DIRECTORY = 'media/news/videos';
+
+    public const string NEWS_IMAGE_DIRECTORY = 'media/news/images';
 
     /** @var list<string> */
     public array $translatable = ['title', 'summary', 'body'];
@@ -85,6 +94,20 @@ class MediaPost extends Model
         return [
             'status' => MediaPostStatus::class,
             'published_at' => 'immutable_datetime',
+            'news_images' => 'array',
+            'news_videos' => 'array',
         ];
+    }
+
+    public function newsVideoPath(int $index): ?string
+    {
+        $video = $this->news_videos[$index] ?? [];
+        $path = $video['video_path'] ?? null;
+
+        return ($video['video_source'] ?? null) === 'upload'
+            && is_string($path)
+            && dirname($path) === self::NEWS_VIDEO_DIRECTORY
+            && in_array(pathinfo($path, PATHINFO_EXTENSION), ['mp4', 'webm'], true)
+            && Storage::disk('local')->exists($path) ? $path : null;
     }
 }

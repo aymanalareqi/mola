@@ -36,6 +36,8 @@
     "website.news.intro": "The latest news from the ministry",
     "website.news.view_all": "View all",
     "website.news.related": "More news",
+    "website.news.attached_images": "Attached images",
+    "website.news.video_clip": "Video clip :number",
     "website.news.search": "Search news",
     "website.news.search_button": "Search",
     "website.news.empty": "No news to display.",

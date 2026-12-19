@@ -3,10 +3,13 @@
 namespace App\Filament\Resources\MediaPosts\Schemas;
 
 use App\Enums\MediaPostStatus;
+use App\Filament\Schemas\VideoSourceFields;
+use App\Models\MediaPost;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -40,6 +43,7 @@ class MediaPostForm
                         ->maxSize(5120)->preventFilePathTampering()->required(),
                 ]),
             ]),
+            ...($event || $press ? [] : [self::attachments()]),
             Section::make(__('Publication'))
                 ->columnSpanFull()
                 ->columns(2)
@@ -52,6 +56,22 @@ class MediaPostForm
                     DateTimePicker::make('published_at')->label(__('Publication date'))->seconds(false)
                         ->required(fn (Get $get): bool => in_array($get('status'), [MediaPostStatus::Published, MediaPostStatus::Published->value], true)),
                 ]),
+        ]);
+    }
+
+    private static function attachments(): Section
+    {
+        return Section::make(__('Attachments'))->columnSpanFull()->schema([
+            FileUpload::make('news_images')->label(__('Attached images'))->disk('uploads')
+                ->directory(MediaPost::NEWS_IMAGE_DIRECTORY)->visibility('public')->multiple()->reorderable()->appendFiles()
+                ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                ->imagePreviewHeight('100')->maxSize(5120)->preventFilePathTampering(),
+            Repeater::make('news_videos')->label(__('Video clips'))->addActionLabel(__('Add video'))
+                ->defaultItems(0)->collapsible()->reorderableWithButtons()
+                ->schema(VideoSourceFields::make(
+                    MediaPost::NEWS_VIDEO_DIRECTORY,
+                    allowFilePathUsing: fn (?MediaPost $record, string $file): bool => in_array($file, array_column($record?->getOriginal('news_videos') ?? [], 'video_path'), true),
+                )),
         ]);
     }
 }

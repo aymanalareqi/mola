@@ -8,7 +8,9 @@ use App\Models\PressRelease;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class MediaController extends Controller
 {
@@ -35,6 +37,18 @@ class MediaController extends Controller
             ->get(['id', 'slug', 'title', 'cover_path', 'published_at', 'event_on']);
 
         return view('media.show', compact('article', 'related', 'section'));
+    }
+
+    public function streamNewsVideo(Request $request): BinaryFileResponse
+    {
+        $article = MediaPost::query()->news()->published()->where('slug', $request->route('slug'))->firstOrFail();
+        $path = $article->newsVideoPath((int) $request->route('clip'));
+        abort_if($path === null, 404);
+
+        return response()->file(Storage::disk('local')->path($path), [
+            'Content-Type' => str_ends_with($path, '.webm') ? 'video/webm' : 'video/mp4',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /** @return Builder<Event>|Builder<MediaPost>|Builder<PressRelease> */

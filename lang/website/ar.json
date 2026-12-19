@@ -36,6 +36,8 @@
     "website.news.intro": "أحدث أخبار الوزارة",
     "website.news.view_all": "عرض الكل",
     "website.news.related": "المزيد من الأخبار",
+    "website.news.attached_images": "الصور المرفقة",
+    "website.news.video_clip": "مقطع الفيديو :number",
     "website.news.search": "ابحث في الأخبار",
     "website.news.search_button": "بحث",
     "website.news.empty": "لا توجد أخبار لعرضها.",
