@@ -1,8 +1,21 @@
+@use(App\Support\YouTube)
+
 @props(['title', 'poster' => null, 'embedUrl' => null, 'streamUrl' => null, 'playLabel' => __('website.videos.play')])
 
-<div x-data="{ open: false }" {{ $attributes->class('relative overflow-hidden rounded-2xl bg-site-night') }}>
+<div x-data="{ open: false, previewReady: false }" {{ $attributes->class('relative overflow-hidden rounded-2xl bg-site-night') }}>
     @if ($poster)
         <img src="{{ $poster }}" alt="" loading="lazy" class="size-full object-cover brightness-[.60]">
+    @endif
+    @if ($thumbnail = YouTube::thumbnailUrl($embedUrl))
+        <img src="{{ $thumbnail }}" alt="" loading="lazy" referrerpolicy="no-referrer"
+            x-init="previewReady = $el.complete && $el.naturalWidth > 0" @load="previewReady = true"
+            :class="{ 'opacity-0': !previewReady }"
+            class="pointer-events-none absolute inset-0 size-full object-cover brightness-[.60]">
+    @elseif ($streamUrl)
+        <video muted playsinline preload="metadata" aria-hidden="true"
+            x-intersect.once="$el.src = @js($streamUrl.'#t=0.1')" @loadeddata="previewReady = true"
+            :class="{ 'opacity-0': !previewReady }"
+            class="pointer-events-none absolute inset-0 size-full object-cover brightness-[.60]"></video>
     @endif
 
     <button x-ref="trigger" type="button" aria-label="{{ $playLabel }}" aria-haspopup="dialog"

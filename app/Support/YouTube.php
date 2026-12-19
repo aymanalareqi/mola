@@ -13,6 +13,13 @@ final class YouTube
             : null;
     }
 
+    public static function thumbnailUrl(?string $source): ?string
+    {
+        $id = self::extractId($source);
+
+        return $id === null ? null : 'https://i.ytimg.com/vi/'.$id.'/hqdefault.jpg';
+    }
+
     public static function extractId(?string $value): ?string
     {
         $value = trim($value ?? '');
