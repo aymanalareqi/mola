@@ -49,6 +49,14 @@ class GazetteIssueForm
                         ->required(fn (Get $get): bool => (bool) $get('is_active')),
                     Toggle::make('is_active')->label(__('Active'))->default(false)->live(),
                 ]),
+            Section::make(__('Issue pricing'))->columnSpanFull()->columns(2)->schema([
+                TextInput::make('price')->label(__('Price'))->numeric()->step(0.01)->minValue(0.01)
+                    ->maxValue(9999999999.99)->rule('decimal:0,2')
+                    ->required(fn (Get $get): bool => filled($get('currency_code'))),
+                TextInput::make('currency_code')->label(__('Currency code'))->length(3)->regex('/\A[A-Z]{3}\z/')
+                    ->dehydrateStateUsing(fn (?string $state): ?string => $state === null ? null : strtoupper($state))
+                    ->required(fn (Get $get): bool => filled($get('price'))),
+            ]),
         ]);
     }
 }

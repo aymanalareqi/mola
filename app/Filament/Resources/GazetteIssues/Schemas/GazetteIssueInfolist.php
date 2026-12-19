@@ -32,6 +32,10 @@ class GazetteIssueInfolist
                     TextEntry::make('published_on')->label(__('Publication date'))->date()->placeholder('—'),
                     IconEntry::make('is_active')->label(__('Active'))->boolean(),
                 ]),
+            Section::make(__('Issue pricing'))->columnSpanFull()->columns(2)->schema([
+                TextEntry::make('price')->label(__('Price'))->placeholder('—'),
+                TextEntry::make('currency_code')->label(__('Currency code'))->placeholder('—'),
+            ]),
         ]);
     }
 }

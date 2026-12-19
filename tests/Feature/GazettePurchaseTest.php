@@ -1,0 +1,176 @@
+<?php
+
+use App\Enums\GazettePurchaseStatus;
+use App\Filament\Resources\GazettePurchases\Pages\ViewGazettePurchase;
+use App\Filament\Resources\PaymentMethods\Pages\ManagePaymentMethods;
+use App\Mail\GazetteInvoiceMail;
+use App\Models\Admin;
+use App\Models\GazetteIssue;
+use App\Models\GazettePurchase;
+use App\Models\PaymentMethod;
+use Database\Seeders\PaymentMethodSeeder;
+use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Transport\TransportInterface;
+
+beforeEach(function (): void {
+    $this->withoutVite();
+    $this->seed(PaymentMethodSeeder::class);
+});
+
+it('offers both configurable transfer methods and preserves edited payment instructions when reseeded', function (): void {
+    expect(PaymentMethod::orderBy('sort_order')->pluck('code')->all())->toBe(['money-transfer', 'bank-transfer'])
+        ->and(PaymentMethod::available()->count())->toBe(0);
+
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    $admin = Admin::create(['name' => 'Payments editor', 'email' => 'payments@example.test', 'password' => 'test-password']);
+    $admin->assignRole(Role::findOrCreate('panel_user', Admin::GUARD));
+    $this->actingAs($admin, Admin::GUARD)->get('/admin/payment-methods')->assertForbidden();
+    foreach (['ViewAny', 'Update'] as $action) {
+        $admin->givePermissionTo(Permission::findOrCreate($action.':PaymentMethod', Admin::GUARD));
+    }
+
+    $method = PaymentMethod::where('code', 'bank-transfer')->sole();
+    $this->get('/admin/payment-methods')->assertOk();
+    $page = Livewire::test(ManagePaymentMethods::class);
+    $page->callAction(TestAction::make('edit')->table($method), ['is_active' => true])
+        ->assertHasActionErrors(['instructions.ar' => 'required']);
+    $page->setActionData(['instructions' => ['ar' => 'تعليمات حوالة تجريبية', 'en' => 'Test transfer instructions']])
+        ->callMountedAction()->assertHasNoActionErrors();
+
+    $this->seed(PaymentMethodSeeder::class);
+    expect($method->fresh()->is_active)->toBeTrue()
+        ->and($method->fresh()->getTranslation('instructions', 'en'))->toBe('Test transfer instructions')
+        ->and(PaymentMethod::count())->toBe(2);
+});
+
+it('records the quoted price, requires authorized transfer approval and restricts PDF downloads to a valid signed link', function (): void {
+    Storage::fake('local')->put('gazette/issues/fixture.pdf', '%PDF-1.4');
+    Mail::fake();
+
+    $issue = GazetteIssue::create([
+        'issue_number' => '100',
+        'slug' => 'purchase-example',
+        'title' => ['ar' => 'عدد تجريبي', 'en' => 'Sample issue'],
+        'published_on' => today()->subDay(),
+        'pdf_path' => 'gazette/issues/fixture.pdf',
+        'is_active' => true,
+    ]);
+    $method = PaymentMethod::where('code', 'bank-transfer')->sole();
+    $method->update(['is_active' => true, 'instructions' => ['ar' => 'تعليمات تجريبية', 'en' => 'Test transfer instructions']]);
+    $detail = '/en/gazette/purchase-example';
+    $url = $detail.'/purchase';
+    $this->get($url)->assertNotFound();
+    $issue->update(['price' => '1500.00', 'currency_code' => 'YER']);
+
+    $this->get($detail)->assertOk()->assertSee('href="'.url($url).'"', false);
+    $this->get($url)->assertOk()->assertSeeText('Bank transfer')->assertSeeText('Test transfer instructions')
+        ->assertDontSeeText('Money transfer')->assertSeeText('1500.00 YER');
+    $input = [
+        'buyer_name' => 'Test buyer',
+        'buyer_email' => 'buyer@example.test',
+        'payment_method_id' => $method->id,
+        'transfer_reference' => 'TR-001',
+        'quote' => '1500.00 YER',
+    ];
+    $this->from($url)->post($url, [...$input, 'quote' => '100.00 YER'])->assertSessionHasErrors('quote');
+    $this->post($url, $input)->assertRedirect($detail)->assertSessionHas('gazette_purchase_reference');
+    $purchase = GazettePurchase::sole();
+    expect($purchase->amount)->toBe('1500.00')->and($purchase->status)->toBe(GazettePurchaseStatus::Pending);
+    Mail::assertNothingSent();
+    $link = URL::temporarySignedRoute('gazette.purchases.download', now()->addDay(), ['reference' => $purchase->reference]);
+    $this->get($link)->assertNotFound();
+    $this->get(route('gazette.purchases.download', ['reference' => $purchase->reference]))->assertForbidden();
+
+    $issue->update(['price' => '1850.00']);
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    $admin = Admin::create(['name' => 'Transfer reviewer', 'email' => 'reviewer@example.test', 'password' => 'test-password']);
+    $admin->assignRole(Role::findOrCreate('panel_user', Admin::GUARD));
+    foreach (['ViewAny', 'View'] as $action) {
+        $admin->givePermissionTo(Permission::findOrCreate($action.':GazettePurchase', Admin::GUARD));
+    }
+    $this->actingAs($admin, Admin::GUARD);
+    Livewire::test(ViewGazettePurchase::class, ['record' => $purchase->id])->assertActionHidden('approve');
+    $admin->givePermissionTo(Permission::findOrCreate('Update:GazettePurchase', Admin::GUARD));
+    Livewire::test(ViewGazettePurchase::class, ['record' => $purchase->id])->callAction('approve')->assertHasNoActionErrors();
+
+    $mail = Mail::sent(GazetteInvoiceMail::class)->sole();
+    expect($purchase->fresh()->status)->toBe(GazettePurchaseStatus::Approved)
+        ->and($purchase->fresh()->reviewed_by)->toBe($admin->id)
+        ->and($purchase->fresh()->invoice_sent_at)->not->toBeNull()
+        ->and($mail->purchase->amountLabel())->toBe('1500.00 YER');
+    $this->get($mail->downloadUrl)->assertDownload('gazette-'.$issue->id.'.pdf');
+    $this->get('/uploads/gazette/issues/fixture.pdf')->assertNotFound();
+
+    $duplicate = $purchase->replicate(['reference', 'status', 'confirmed_transfer_reference', 'reviewed_by', 'reviewed_at', 'invoice_sent_at']);
+    $duplicate->reference = (string) Str::uuid();
+    $duplicate->transfer_reference = 'tr-001';
+    $duplicate->save();
+    Livewire::test(ViewGazettePurchase::class, ['record' => $duplicate->id])->callAction('approve')->assertHasNoActionErrors();
+    expect($duplicate->fresh()->status)->toBe(GazettePurchaseStatus::Pending);
+    Mail::assertSentCount(1);
+
+    $this->travel(8)->days();
+    $this->get($mail->downloadUrl)->assertForbidden();
+});
+
+it('lets staff retry a failed invoice and keeps rejected transfers ineligible for download', function (): void {
+    Storage::fake('local')->put('gazette/issues/fixture.pdf', '%PDF-1.4');
+    $issue = GazetteIssue::create([
+        'issue_number' => '101', 'slug' => 'transfer-review', 'title' => ['ar' => 'عدد تجريبي'],
+        'pdf_path' => 'gazette/issues/fixture.pdf',
+    ]);
+    $method = PaymentMethod::where('code', 'money-transfer')->sole();
+    $purchase = GazettePurchase::create([
+        'reference' => (string) Str::uuid(),
+        'gazette_issue_id' => $issue->id,
+        'payment_method_id' => $method->id,
+        'buyer_name' => 'Test buyer',
+        'buyer_email' => 'invoice@example.test',
+        'locale' => 'ar',
+        'issue_title' => $issue->title,
+        'payment_method_name' => $method->getTranslation('name', 'ar'),
+        'amount' => '50.00',
+        'currency_code' => 'YER',
+        'transfer_reference' => 'RETRY-01',
+    ]);
+    $rejected = $purchase->replicate();
+    $rejected->reference = (string) Str::uuid();
+    $rejected->transfer_reference = 'REJECT-01';
+    $rejected->save();
+
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    $admin = Admin::create(['name' => 'Reviewer', 'email' => 'review@example.test', 'password' => 'test-password']);
+    $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
+    $this->actingAs($admin, Admin::GUARD);
+
+    $transport = Mockery::mock(TransportInterface::class);
+    $transport->shouldReceive('send')->once()->andThrow(new TransportException('Test mail transport failure'));
+    Mail::setSymfonyTransport($transport);
+    Livewire::test(ViewGazettePurchase::class, ['record' => $purchase->id])->callAction('approve')->assertHasNoActionErrors();
+    expect($purchase->fresh()->status)->toBe(GazettePurchaseStatus::Approved)
+        ->and($purchase->fresh()->invoice_sent_at)->toBeNull();
+
+    Mail::fake();
+    Livewire::test(ViewGazettePurchase::class, ['record' => $purchase->id])
+        ->callAction('sendInvoice')->assertHasNoActionErrors()->assertActionHidden('sendInvoice');
+    expect($purchase->fresh()->invoice_sent_at)->not->toBeNull();
+
+    Livewire::test(ViewGazettePurchase::class, ['record' => $rejected->id])->callAction('reject')->assertHasNoActionErrors();
+    expect($rejected->fresh()->status)->toBe(GazettePurchaseStatus::Rejected)
+        ->and($rejected->fresh()->invoice_sent_at)->toBeNull();
+    $link = URL::temporarySignedRoute('gazette.purchases.download', now()->addDay(), ['reference' => $rejected->reference]);
+    $this->get($link)->assertNotFound();
+    Mail::assertSentCount(1);
+});

@@ -6,9 +6,11 @@ use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['issue_number', 'slug', 'title', 'description', 'published_on', 'cover_path', 'pdf_path', 'is_active'])]
+#[Fillable(['issue_number', 'slug', 'title', 'description', 'published_on', 'cover_path', 'pdf_path', 'is_active', 'price', 'currency_code'])]
 class GazetteIssue extends Model
 {
     use HasTranslations;
@@ -38,11 +40,33 @@ class GazetteIssue extends Model
         return PublicUrl::route('gazette.show', ['slug' => $this->slug]);
     }
 
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(GazettePurchase::class);
+    }
+
+    public function downloadablePath(): ?string
+    {
+        $path = $this->pdf_path;
+
+        return is_string($path) && dirname($path) === 'gazette/issues'
+            && strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'pdf'
+            && Storage::disk('local')->exists($path) ? $path : null;
+    }
+
+    public function canBePurchased(): bool
+    {
+        return $this->price > 0 && is_string($this->currency_code)
+            && preg_match('/\A[A-Z]{3}\z/', $this->currency_code) === 1
+            && $this->downloadablePath() !== null;
+    }
+
     protected function casts(): array
     {
         return [
             'published_on' => 'immutable_date',
             'is_active' => 'boolean',
+            'price' => 'decimal:2',
         ];
     }
 }

@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             TreatyCategorySeeder::class,
             ElectronicServiceSeeder::class,
             AwarenessMessageSeeder::class,
+            PaymentMethodSeeder::class,
         ]);
     }
 }

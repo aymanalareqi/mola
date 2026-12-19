@@ -11,6 +11,7 @@ use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\GalleryAlbums\GalleryAlbumResource;
 use App\Filament\Resources\GalleryVideos\GalleryVideoResource;
 use App\Filament\Resources\GazetteIssues\GazetteIssueResource;
+use App\Filament\Resources\GazettePurchases\GazettePurchaseResource;
 use App\Filament\Resources\HomeQuickLinks\HomeQuickLinkResource;
 use App\Filament\Resources\HomeSlides\HomeSlideResource;
 use App\Filament\Resources\Laws\LawResource;
@@ -24,6 +25,7 @@ use App\Filament\Resources\LibraryItems\LibraryItemResource;
 use App\Filament\Resources\MinistryOverview\MinistryOverviewResource;
 use App\Filament\Resources\News\NewsResource;
 use App\Filament\Resources\Organizations\OrganizationResource;
+use App\Filament\Resources\PaymentMethods\PaymentMethodResource;
 use App\Filament\Resources\PressReleases\PressReleaseResource;
 use App\Filament\Resources\Publications\PublicationResource;
 use App\Filament\Resources\Regulations\RegulationResource;
@@ -65,6 +67,8 @@ return [
             PressReleaseResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             AwarenessMessageResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             GazetteIssueResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
+            GazettePurchaseResource::class => ['viewAny', 'view', 'update'],
+            PaymentMethodResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             PublicationResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             LibraryItemResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             LibraryCategoryResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],

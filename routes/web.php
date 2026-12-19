@@ -7,6 +7,7 @@ use App\Http\Controllers\ConstitutionController;
 use App\Http\Controllers\ElectronicServiceRequestController;
 use App\Http\Controllers\ElectronicServicesController;
 use App\Http\Controllers\GazetteController;
+use App\Http\Controllers\GazettePurchaseController;
 use App\Http\Controllers\LegalCatalogController;
 use App\Http\Controllers\LegalLibraryController;
 use App\Http\Controllers\MediaController;
@@ -114,6 +115,14 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
     Route::get('/gazette/{slug}', [GazetteController::class, 'show'])->name('gazette.show');
     Route::get('/{locale}/gazette', [GazetteController::class, 'index'])->whereIn('locale', $locales)->name('gazette.localized.index');
     Route::get('/{locale}/gazette/{slug}', [GazetteController::class, 'show'])->whereIn('locale', $locales)->name('gazette.localized.show');
+    Route::get('/gazette/{slug}/purchase', [GazettePurchaseController::class, 'create'])->name('gazette.purchase');
+    Route::post('/gazette/{slug}/purchase', [GazettePurchaseController::class, 'store'])->middleware('throttle:5,1')->name('gazette.purchase.store');
+    Route::get('/{locale}/gazette/{slug}/purchase', [GazettePurchaseController::class, 'create'])
+        ->whereIn('locale', $locales)->name('gazette.localized.purchase');
+    Route::post('/{locale}/gazette/{slug}/purchase', [GazettePurchaseController::class, 'store'])
+        ->whereIn('locale', $locales)->middleware('throttle:5,1')->name('gazette.localized.purchase.store');
+    Route::get('/gazette/purchases/{reference}/download', [GazettePurchaseController::class, 'download'])
+        ->whereUuid('reference')->middleware('signed')->name('gazette.purchases.download');
 
     foreach (PublicationType::cases() as $type) {
         $path = $type === PublicationType::Research ? '/publications' : '/publications/'.$type->value;

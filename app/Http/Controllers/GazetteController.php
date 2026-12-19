@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GazetteIssue;
+use App\Models\PaymentMethod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -48,8 +49,10 @@ class GazetteController extends Controller
     public function show(Request $request): View
     {
         $issue = GazetteIssue::query()->published()->where('slug', $request->route('slug'))
-            ->firstOrFail(['id', 'issue_number', 'slug', 'title', 'description', 'cover_path', 'published_on']);
+            ->firstOrFail();
 
-        return view('gazette.show', ['issue' => $issue]);
+        $purchaseAvailable = $issue->canBePurchased() && PaymentMethod::query()->available()->exists();
+
+        return view('gazette.show', compact('issue', 'purchaseAvailable'));
     }
 }

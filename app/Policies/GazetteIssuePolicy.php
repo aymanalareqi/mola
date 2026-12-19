@@ -29,7 +29,7 @@ class GazetteIssuePolicy
 
     public function delete(Admin $admin, GazetteIssue $issue): bool
     {
-        return $this->allows($admin, 'Delete:GazetteIssue');
+        return $this->allows($admin, 'Delete:GazetteIssue') && ! $issue->purchases()->exists();
     }
 
     private function allows(Admin $admin, string $permission): bool
