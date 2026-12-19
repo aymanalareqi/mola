@@ -11,6 +11,7 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MediaGalleryController;
 use App\Http\Controllers\MinistryOverviewController;
 use App\Http\Controllers\PublicationController;
+use App\Http\Controllers\PublicSearchController;
 use App\Http\Middleware\SetPublicLocale;
 use App\Livewire\Contact;
 use App\Livewire\Home;
@@ -35,6 +36,9 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
 
     Route::livewire('/contact', Contact::class)->name('contact.index');
     Route::livewire('/{locale}/contact', Contact::class)->whereIn('locale', $locales)->name('contact.localized.index');
+
+    Route::get('/search', PublicSearchController::class)->name('search.index');
+    Route::get('/{locale}/search', PublicSearchController::class)->whereIn('locale', $locales)->name('search.localized.index');
 
     foreach (['news', 'events', 'press-releases'] as $section) {
         Route::get('/'.$section, [MediaController::class, 'index'])->defaults('media', $section)->name($section.'.index');

@@ -32,8 +32,10 @@ class LegalLibraryController extends Controller
         $year = $this->positiveInteger($request->query('year'));
         $year = $years->containsStrict($year) ? $year : null;
         $locale = app()->getLocale();
+        $item = $request->query('item');
 
         $items = $published->with('category')
+            ->when(is_string($item) && $item !== '', fn (Builder $query) => $query->where('slug', $item))
             ->when($category, fn (Builder $query, LibraryCategory $category) => $query->whereBelongsTo($category, 'category'))
             ->when($organization, fn (Builder $query) => $query->where('organization_id', $organization))
             ->when($year, fn (Builder $query) => $query->where('publication_year', $year))

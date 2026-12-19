@@ -86,6 +86,8 @@
         <x-site.home-news :news="$news" />
     @endif
 
+    <x-site.home-search />
+
     @if ($gazetteIssues->isNotEmpty())
         <x-site.home-gazette :issues="$gazetteIssues" />
     @endif

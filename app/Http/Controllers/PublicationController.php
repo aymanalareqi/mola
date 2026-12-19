@@ -19,8 +19,10 @@ class PublicationController extends Controller
         $term = $request->query('q');
         $search = is_string($term) ? Str::limit(trim($term), 100, '') : '';
         $locale = app()->getLocale();
+        $item = $request->query('item');
 
         $publications = Publication::query()->published()->where('type', $type->value)
+            ->when(is_string($item) && $item !== '', fn (Builder $query) => $query->where('slug', $item))
             ->when($search !== '', function (Builder $query) use ($locale, $search): void {
                 $pattern = "%{$search}%";
 
