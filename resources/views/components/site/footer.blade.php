@@ -17,6 +17,7 @@
         'website.navigation.official_gazette' => 'gazette.index',
         'website.navigation.publications' => 'publications.index',
         'website.navigation.contact_information' => 'contact.index',
+        'website.navigation.electronic_services' => 'services.index',
     ];
     $groups = [
         'website.navigation.about_ministry' => ['website.navigation.ministry_overview', 'website.navigation.minister_message', 'website.navigation.sectors_departments', 'website.navigation.organizational_structure'],

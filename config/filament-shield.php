@@ -3,7 +3,9 @@
 use App\Filament\Resources\Admins\AdminResource;
 use App\Filament\Resources\Agreements\AgreementResource;
 use App\Filament\Resources\Agreements\Resources\AgreementChapters\AgreementChapterResource;
+use App\Filament\Resources\ConsultationRequests\ConsultationRequestResource;
 use App\Filament\Resources\ContactMessages\ContactMessageResource;
+use App\Filament\Resources\ElectronicServices\ElectronicServiceResource;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\GalleryAlbums\GalleryAlbumResource;
 use App\Filament\Resources\GalleryVideos\GalleryVideoResource;
@@ -68,6 +70,8 @@ return [
             LegalDocumentResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             OrganizationResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
             ContactMessageResource::class => ['viewAny', 'view', 'update'],
+            ConsultationRequestResource::class => ['viewAny', 'view', 'update'],
+            ElectronicServiceResource::class => ['viewAny', 'view', 'create', 'update', 'delete'],
         ],
         'exclude' => [
             LegislationCategoryResource::class, LegislationDocumentTypeResource::class,

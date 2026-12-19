@@ -4,6 +4,9 @@ use App\Enums\LegalCatalog;
 use App\Enums\MinistryPage;
 use App\Enums\PublicationType;
 use App\Http\Controllers\ConstitutionController;
+use App\Http\Controllers\ConsultationFollowUpController;
+use App\Http\Controllers\ElectronicServiceRequestController;
+use App\Http\Controllers\ElectronicServicesController;
 use App\Http\Controllers\GazetteController;
 use App\Http\Controllers\LegalCatalogController;
 use App\Http\Controllers\LegalLibraryController;
@@ -15,6 +18,7 @@ use App\Http\Controllers\PublicSearchController;
 use App\Http\Middleware\SetPublicLocale;
 use App\Livewire\Contact;
 use App\Livewire\Home;
+use App\Livewire\LegalConsultation;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +40,43 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
 
     Route::livewire('/contact', Contact::class)->name('contact.index');
     Route::livewire('/{locale}/contact', Contact::class)->whereIn('locale', $locales)->name('contact.localized.index');
+
+    Route::get('/services', ElectronicServicesController::class)->name('services.index');
+    Route::get('/{locale}/services', ElectronicServicesController::class)->whereIn('locale', $locales)->name('services.localized.index');
+    Route::livewire('/services/legal-consultation', LegalConsultation::class)->name('services.consultation');
+    Route::livewire('/{locale}/services/legal-consultation', LegalConsultation::class)->whereIn('locale', $locales)->name('services.localized.consultation');
+
+    foreach ([
+        '/services/legal-consultation' => 'consultation',
+        '/services/requests' => 'request',
+    ] as $prefix => $group) {
+        foreach ([
+            ['GET', '/follow-up', 'followUp', 'follow-up'],
+            ['POST', '/follow-up', 'sendLink', 'send-link'],
+            ['GET', '/{consultation}/access', 'access', 'access'],
+            ['POST', '/{consultation}/access', 'redeem', 'redeem'],
+            ['GET', '/{consultation}', 'conversation', 'conversation'],
+            ['POST', '/{consultation}/reply', 'reply', 'reply'],
+            ['GET', '/{consultation}/attachments/{field}', 'attachment', 'attachment'],
+        ] as [$method, $path, $action, $suffix]) {
+            $name = $group.'-'.$suffix;
+            $uri = $prefix.$path;
+            Route::match([$method], $uri, [ConsultationFollowUpController::class, $action])
+                ->whereNumber(['consultation', 'field'])->name('services.'.$name);
+            Route::match([$method], '/{locale}'.$uri, [ConsultationFollowUpController::class, $action])
+                ->whereIn('locale', $locales)->whereNumber(['consultation', 'field'])->name('services.localized.'.$name);
+        }
+    }
+
+    Route::get('/services/{service}/request', [ElectronicServiceRequestController::class, 'create'])->name('services.apply');
+    Route::post('/services/{service}/request', [ElectronicServiceRequestController::class, 'store'])->name('services.submit');
+    Route::get('/{locale}/services/{service}/request', [ElectronicServiceRequestController::class, 'create'])
+        ->whereIn('locale', $locales)->name('services.localized.apply');
+    Route::post('/{locale}/services/{service}/request', [ElectronicServiceRequestController::class, 'store'])
+        ->whereIn('locale', $locales)->name('services.localized.submit');
+    Route::get('/services/{service}', [ElectronicServicesController::class, 'show'])->name('services.show');
+    Route::get('/{locale}/services/{service}', [ElectronicServicesController::class, 'show'])
+        ->whereIn('locale', $locales)->name('services.localized.show');
 
     Route::get('/search', PublicSearchController::class)->name('search.index');
     Route::get('/{locale}/search', PublicSearchController::class)->whereIn('locale', $locales)->name('search.localized.index');
