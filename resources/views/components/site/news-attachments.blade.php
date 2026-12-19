@@ -5,19 +5,25 @@
 @props(['article'])
 
 @if ($article->news_images)
-    <ul class="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4" aria-label="{{ __('website.news.attached_images') }}">
-        @foreach ($article->news_images as $path)
-            @php
-                $imageUrl = Storage::disk('uploads')->url($path);
-            @endphp
-            <li>
-                <a href="{{ $imageUrl }}" class="block overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
-                    <img src="{{ $imageUrl }}" alt="{{ __('website.photos.image') }} {{ $loop->iteration }}"
-                        loading="lazy" decoding="async" class="aspect-[3/2] w-full object-cover">
-                </a>
-            </li>
-        @endforeach
-    </ul>
+    @php
+        $slides = collect($article->news_images)->map(fn (string $path, int $index): array => [
+            'url' => Storage::disk('uploads')->url($path),
+            'alt' => __('website.photos.image').' '.($index + 1),
+        ])->all();
+    @endphp
+    <x-site.photo-viewer :slides="$slides" :label="__('website.news.attached_images')">
+        <ul class="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            @foreach ($slides as $index => $slide)
+                <li>
+                    <a href="{{ $slide['url'] }}" @click="openPhoto($event, {{ $index }})" aria-haspopup="dialog"
+                        class="block cursor-zoom-in overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
+                        <img src="{{ $slide['url'] }}" alt="{{ __('website.photos.enlarge') }} — {{ $slide['alt'] }}"
+                            loading="lazy" decoding="async" class="aspect-[3/2] w-full object-cover">
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </x-site.photo-viewer>
 @endif
 
 @foreach ($article->news_videos ?? [] as $index => $clip)
