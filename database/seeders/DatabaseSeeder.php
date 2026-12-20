@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
             TreatyCategorySeeder::class,
             ElectronicServiceSeeder::class,
             AwarenessMessageSeeder::class,
-            PaymentMethodSeeder::class,
+            app()->environment('local') ? GazetteIssueSeeder::class : PaymentMethodSeeder::class,
         ]);
     }
 }

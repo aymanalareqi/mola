@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['reference', 'gazette_issue_id', 'payment_method_id', 'buyer_name', 'buyer_email', 'locale', 'issue_title', 'payment_method_name', 'amount', 'currency_code', 'transfer_reference'])]
 class GazettePurchase extends Model
 {
+    /** @return BelongsTo<GazetteIssue, $this> */
     public function issue(): BelongsTo
     {
         return $this->belongsTo(GazetteIssue::class, 'gazette_issue_id');

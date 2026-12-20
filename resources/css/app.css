@@ -17,6 +17,10 @@
     --color-site-red-hover: #af0f28;
 }
 
+html:has(#gazette-purchase-dialog:modal) {
+    overflow: hidden;
+}
+
 @utility site-container {
     width: min(100% - 2.5rem, 83.75rem);
     margin-inline: auto;

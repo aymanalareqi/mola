@@ -51,8 +51,14 @@ class GazetteController extends Controller
         $issue = GazetteIssue::query()->published()->where('slug', $request->route('slug'))
             ->firstOrFail();
 
-        $purchaseAvailable = $issue->canBePurchased() && PaymentMethod::query()->available()->exists();
+        $methods = $issue->canBePurchased()
+            ? PaymentMethod::query()->available()->orderBy('sort_order')->orderBy('id')->get()
+            : collect();
 
-        return view('gazette.show', compact('issue', 'purchaseAvailable'));
+        return view('gazette.show', [
+            'issue' => $issue,
+            'methods' => $methods,
+            'openPurchase' => $request->boolean('purchase'),
+        ]);
     }
 }

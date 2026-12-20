@@ -7,7 +7,6 @@ use App\Models\GazetteIssue;
 use App\Models\GazettePurchase;
 use App\Models\PaymentMethod;
 use App\Support\PublicUrl;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -17,37 +16,40 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class GazettePurchaseController extends Controller
 {
-    public function create(Request $request): View
+    public function redirectToPurchase(Request $request): RedirectResponse
     {
         $issue = $this->purchasableIssue($request);
-        $methods = PaymentMethod::query()->available()->orderBy('sort_order')->orderBy('id')->get();
-        abort_if($methods->isEmpty(), 404);
+        abort_unless(PaymentMethod::query()->available()->exists(), 404);
 
-        return view('gazette.purchase', compact('issue', 'methods'));
+        return redirect($issue->publicUrl().'?purchase=1');
     }
 
     public function store(Request $request): RedirectResponse
     {
         $issue = $this->purchasableIssue($request);
-        $data = $request->validate([
-            'buyer_name' => ['required', 'string', 'max:150'],
-            'buyer_email' => ['required', 'email:rfc', 'max:255'],
-            'payment_method_id' => ['required', 'integer'],
-            'transfer_reference' => ['required', 'string', 'max:100'],
-            'quote' => ['required', 'string', 'max:40'],
-        ], attributes: [
-            'buyer_name' => __('website.gazette.purchase.name'),
-            'buyer_email' => __('website.contact.email'),
-            'payment_method_id' => __('website.gazette.purchase.method'),
-            'transfer_reference' => __('website.gazette.purchase.transfer_reference'),
-        ]);
+        try {
+            $data = $request->validate([
+                'buyer_name' => ['required', 'string', 'max:150'],
+                'buyer_email' => ['required', 'email:rfc', 'max:255'],
+                'payment_method_id' => ['required', 'integer'],
+                'transfer_reference' => ['required', 'string', 'max:100'],
+                'quote' => ['required', 'string', 'max:40'],
+            ], attributes: [
+                'buyer_name' => __('website.gazette.purchase.name'),
+                'buyer_email' => __('website.contact.email'),
+                'payment_method_id' => __('website.gazette.purchase.method'),
+                'transfer_reference' => __('website.gazette.purchase.transfer_reference'),
+            ]);
 
-        $method = PaymentMethod::query()->available()->find($data['payment_method_id']);
-        if ($method === null) {
-            throw ValidationException::withMessages(['payment_method_id' => __('website.gazette.purchase.method_unavailable')]);
-        }
-        if ($data['quote'] !== $issue->price.' '.$issue->currency_code) {
-            throw ValidationException::withMessages(['quote' => __('website.gazette.purchase.price_changed')]);
+            $method = PaymentMethod::query()->available()->whereKey($data['payment_method_id'])->first();
+            if ($method === null) {
+                throw ValidationException::withMessages(['payment_method_id' => __('website.gazette.purchase.method_unavailable')]);
+            }
+            if ($data['quote'] !== $issue->price.' '.$issue->currency_code) {
+                throw ValidationException::withMessages(['quote' => __('website.gazette.purchase.price_changed')]);
+            }
+        } catch (ValidationException $exception) {
+            throw $exception->errorBag('gazettePurchase')->redirectTo($issue->publicUrl());
         }
 
         $purchase = GazettePurchase::create([

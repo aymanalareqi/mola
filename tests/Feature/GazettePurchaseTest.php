@@ -8,6 +8,7 @@ use App\Models\Admin;
 use App\Models\GazetteIssue;
 use App\Models\GazettePurchase;
 use App\Models\PaymentMethod;
+use Database\Seeders\GazetteIssueSeeder;
 use Database\Seeders\PaymentMethodSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -24,6 +25,39 @@ use Symfony\Component\Mailer\Transport\TransportInterface;
 beforeEach(function (): void {
     $this->withoutVite();
     $this->seed(PaymentMethodSeeder::class);
+});
+
+it('makes seeded sample issues purchasable in development and preserves edited details', function (): void {
+    $this->travelTo(now()->setDate(2026, 12, 20));
+    Storage::fake();
+    $privateDisk = Storage::fake('local');
+
+    $this->seed(GazetteIssueSeeder::class);
+
+    foreach (GazetteIssue::all() as $issue) {
+        expect($issue->canBePurchased())->toBeTrue()
+            ->and($privateDisk->get($issue->pdf_path))->toStartWith('%PDF-');
+    }
+    expect(GazetteIssue::count())->toBe(4)
+        ->and(PaymentMethod::available()->count())->toBe(2);
+
+    $url = '/en/gazette/sample-gazette-212';
+    $this->get($url)->assertOk()->assertSee('aria-controls="gazette-purchase-dialog"', false)
+        ->assertSee('action="'.url($url.'/purchase').'"', false)->assertSeeText('1000.00 YER')
+        ->assertSeeText('DEMO-MONEY-001')->assertSeeText('DEMO-BANK-001');
+    $this->get($url.'/purchase')->assertRedirect($url.'?purchase=1');
+    $this->get('/uploads/gazette/issues/sample-gazette-212.pdf')->assertNotFound();
+
+    $issue = GazetteIssue::where('slug', 'sample-gazette-212')->sole();
+    $issue->update(['price' => '150.00', 'currency_code' => 'USD']);
+    $method = PaymentMethod::where('code', 'money-transfer')->sole();
+    $method->update(['is_active' => false]);
+
+    $this->seed(GazetteIssueSeeder::class);
+
+    expect($issue->refresh()->price)->toBe('150.00')
+        ->and($issue->currency_code)->toBe('USD')
+        ->and($method->refresh()->is_active)->toBeFalse();
 });
 
 it('offers both configurable transfer methods and preserves edited payment instructions when reseeded', function (): void {
@@ -72,8 +106,9 @@ it('records the quoted price, requires authorized transfer approval and restrict
     $this->get($url)->assertNotFound();
     $issue->update(['price' => '1500.00', 'currency_code' => 'YER']);
 
-    $this->get($detail)->assertOk()->assertSee('href="'.url($url).'"', false);
-    $this->get($url)->assertOk()->assertSeeText('Bank transfer')->assertSeeText('Test transfer instructions')
+    $this->get($url)->assertRedirect($detail.'?purchase=1');
+    $this->get($detail)->assertOk()->assertSee('action="'.url($url).'"', false)
+        ->assertSeeText('Bank transfer')->assertSeeText('Test transfer instructions')
         ->assertDontSeeText('Money transfer')->assertSeeText('1500.00 YER');
     $input = [
         'buyer_name' => 'Test buyer',
@@ -82,7 +117,13 @@ it('records the quoted price, requires authorized transfer approval and restrict
         'transfer_reference' => 'TR-001',
         'quote' => '1500.00 YER',
     ];
-    $this->from($url)->post($url, [...$input, 'quote' => '100.00 YER'])->assertSessionHasErrors('quote');
+    $invalidPurchase = $this->from($detail)->post($url, [...$input, 'quote' => '100.00 YER'])
+        ->assertRedirect($detail)->assertSessionHasErrorsIn('gazettePurchase', 'quote')
+        ->assertSessionHasInput('buyer_name', $input['buyer_name']);
+    $this->withCookie(config('session.cookie'), $invalidPurchase->getCookie(config('session.cookie'))->getValue())
+        ->get($detail)->assertOk()->assertSeeText(__('website.gazette.purchase.price_changed'))
+        ->assertSee('value="Test buyer"', false)
+        ->assertSee('x-init="if (true)', false);
     $this->post($url, $input)->assertRedirect($detail)->assertSessionHas('gazette_purchase_reference');
     $purchase = GazettePurchase::sole();
     expect($purchase->amount)->toBe('1500.00')->and($purchase->status)->toBe(GazettePurchaseStatus::Pending);

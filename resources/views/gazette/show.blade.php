@@ -33,11 +33,10 @@
                 <p class="mt-3 leading-[1.85] wrap-break-word whitespace-pre-line text-site-muted">{{ $issue->description }}</p>
             @endif
 
-            @if ($purchaseAvailable)
-                <a href="{{ PublicUrl::route('gazette.purchase', ['slug' => $issue->slug]) }}" class="mt-5 inline-flex min-h-12 items-center gap-2 rounded-[10px] bg-site-red px-5 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
-                    {{ __('website.gazette.purchase.title') }}
-                    <bdi>{{ $issue->price }} {{ $issue->currency_code }}</bdi>
-                </a>
+            @if ($methods->isNotEmpty())
+                <x-site.gazette.purchase-dialog :$issue :$methods :open="$openPurchase || $errors->gazettePurchase->any()" />
+            @elseif ($errors->gazettePurchase->any())
+                <p role="alert" class="mt-5 rounded-lg bg-site-paper p-3 text-site-red">{{ $errors->gazettePurchase->first() }}</p>
             @endif
 
             <x-site.share-links :url="$issue->publicUrl()" />
