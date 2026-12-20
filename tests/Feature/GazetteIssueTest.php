@@ -44,6 +44,11 @@ it('links the archive from the homepage and filters published issues without exp
             ->assertSee('href="'.url($prefix.'/gazette').'"', false)
             ->assertDontSee('id="home-gazette-title"', false)
             ->assertDontSee(Storage::url(GazetteIssue::query()->findOrFail(4)->cover_path), false);
+
+        $this->get($prefix.'/gazette/sections/about')->assertOk()
+            ->assertSee('images/mola/site/gazette/about.webp')
+            ->assertSee('href="'.url($prefix.'/gazette').'"', false)
+            ->assertSee('href="'.url($prefix.'/publications').'"', false);
     }
 
     $this->get('/en/gazette')->assertOk()
@@ -52,7 +57,8 @@ it('links the archive from the homepage and filters published issues without exp
 
     $this->get('/en/gazette?q=212&year=2026&month=11')->assertOk()
         ->assertSeeText($sample->getTranslation('title', 'en'))
-        ->assertSee(Storage::url($sample->cover_path), false)
+        ->assertSee('href="'.url('/en/gazette/'.$sample->slug.'?purchase=1').'"', false)
+        ->assertDontSee(Storage::url($sample->cover_path), false)
         ->assertDontSeeText('Issue number: 213')
         ->assertDontSeeText('Issue number: 100-A');
     $this->get('/en/gazette?year=2025&month=11')->assertOk()
@@ -62,6 +68,7 @@ it('links the archive from the homepage and filters published issues without exp
     $this->get('/gazette/'.$sample->slug)->assertOk()
         ->assertSee('lang="ar" dir="rtl"', false)
         ->assertSeeText($sample->title)
+        ->assertSee(Storage::url($sample->cover_path), false)
         ->assertSee('href="'.url('/en/gazette/'.$sample->slug).'"', false)
         ->assertDontSee('private-sample.pdf');
 

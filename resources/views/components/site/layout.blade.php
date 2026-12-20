@@ -24,7 +24,7 @@
             {{ __('website.navigation.skip_to_content') }}
         </a>
 
-        <div class="relative isolate flex flex-1 flex-col bg-white [--site-header-height:92px] min-[1320px]:[--site-header-height:108px]">
+        <div class="relative isolate flex flex-1 flex-col bg-white [--site-header-height:92px] xl:[--site-header-height:110px]">
             <x-site.header :site-name="$siteName" />
 
             <main id="main-content" class="relative z-0 flex flex-1 flex-col" tabindex="-1">

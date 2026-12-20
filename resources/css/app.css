@@ -17,8 +17,20 @@
     --color-site-red-hover: #af0f28;
 }
 
-html:has(#gazette-purchase-dialog:modal) {
+html:has(.site-gazette-dialog:modal) {
     overflow: hidden;
+}
+
+@keyframes gazette-receipt-bounce {
+    0% { transform: scale(.88); animation-timing-function: ease-out; }
+    48% { transform: scale(1.035); animation-timing-function: ease-in-out; }
+    100% { transform: scale(1); }
+}
+
+@keyframes gazette-receipt-check {
+    0%, 19% { opacity: 0; transform: translateY(4px); animation-timing-function: ease-out; }
+    81% { opacity: 1; }
+    100% { opacity: 1; transform: translateY(0); }
 }
 
 @utility site-container {
@@ -164,6 +176,38 @@ html:has(#gazette-purchase-dialog:modal) {
 
 .site-page-heading:dir(ltr)::before {
     mask-image: linear-gradient(to left, black, transparent);
+}
+
+.site-page-heading--gazette::before {
+    inset: calc(50% - 1053px) auto auto 60rem;
+    width: 90rem;
+    height: 60rem;
+    background: url('../images/gazette-heading-pattern.svg') center / 100% 100% no-repeat;
+    mask-image: none;
+    opacity: 0.5;
+    transform: rotate(90deg);
+    transform-origin: top left;
+}
+
+.site-page-heading--gazette:dir(ltr)::before {
+    inset-inline: auto 60rem;
+    mask-image: none;
+    transform: rotate(-90deg);
+    transform-origin: top right;
+}
+
+.site-page-heading--gazette h1 {
+    @media (min-width: 640px) {
+        font-size: 34px;
+        line-height: 54px;
+    }
+}
+
+.site-page-heading--gazette-detail h1 {
+    @media (min-width: 640px) {
+        font-size: 32px;
+        line-height: 48px;
+    }
 }
 
 .site-page-heading--ministry::before {

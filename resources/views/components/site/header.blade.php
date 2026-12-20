@@ -29,18 +29,21 @@
                 'legislation.treaties.index' => 'website.legislation.treaties',
             ],
         ],
-        'website.navigation.official_gazette' => [
-            'route' => 'gazette.index',
-            'children' => ['gazette.index' => 'website.gazette.archive'],
-        ],
-        'website.navigation.legal_library' => [
-            'route' => 'legal-library.index',
+        'website.navigation.publications' => [
+            'route' => 'publications.index',
             'children' => [
-                'legal-library.index' => 'website.library.browse',
                 'publications.index' => 'website.publications.research',
                 'publications.guides' => 'website.publications.guides',
             ],
         ],
+        'website.navigation.official_gazette' => [
+            'route' => 'gazette.about',
+            'children' => [
+                'gazette.about' => 'website.gazette.about',
+                'gazette.index' => 'website.gazette.archive',
+            ],
+        ],
+        'website.navigation.legal_library' => ['route' => 'legal-library.index'],
         'website.navigation.media_center' => [
             'route' => 'news.index',
             'children' => [
@@ -65,17 +68,17 @@
         || (str_ends_with($route, '.index') && str_starts_with($currentRoute, substr($route, 0, -5)));
 @endphp
 
-<header class="relative z-10">
+<header @class(['relative z-10', 'border-b border-[#f2f1ee] bg-white' => ! $onHome])>
     <div @class([
-        'site-container flex min-h-(--site-header-height) items-center justify-between gap-3 sm:gap-4',
+        'site-container flex min-h-(--site-header-height) items-center justify-between gap-2 sm:gap-3',
         'min-[1440px]:translate-y-6' => $onHome,
     ])>
-        <a href="{{ $homeUrl }}" aria-label="{{ $siteName }}" class="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold min-[1440px]:shrink-0">
-            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="" class="h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 rtl:object-right">
+        <a href="{{ $homeUrl }}" aria-label="{{ $siteName }}" class="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold xl:shrink-0">
+            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="" width="390" height="87" class="h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 xl:h-[58px] xl:w-[260px] rtl:object-right">
         </a>
 
-        <nav aria-label="{{ __('website.navigation.main') }}" class="hidden min-[1440px]:block">
-            <ul class="flex items-center gap-3.5 whitespace-nowrap text-base leading-[26px] text-site-night ltr:gap-2 ltr:text-sm rtl:text-lg">
+        <nav aria-label="{{ __('website.navigation.main') }}" class="hidden xl:block">
+            <ul class="flex items-center gap-3 whitespace-nowrap text-base leading-[26px] text-site-night min-[1440px]:gap-4 rtl:min-[1440px]:text-lg ltr:text-sm">
                 @foreach ($sections as $label => $section)
                     @php
                         $route = $section['route'] ?? null;
@@ -95,11 +98,11 @@
                             @endif
                         >
                             <div @class([
-                                'relative flex min-h-11 items-center gap-0.5',
-                                'font-bold after:absolute after:top-[calc(100%+12px)] after:left-1/2 after:h-[18px] after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-site-red' => $active,
+                                'relative flex min-h-11 items-center',
+                                'font-bold after:pointer-events-none after:absolute after:top-[calc(50%+19px)] after:left-1/2 after:h-[18px] after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-site-red' => $active,
                             ])>
                                 <a href="{{ $route === 'home' ? $homeUrl : PublicUrl::route($route) }}"
-                                    @if ($currentRoute === $route) aria-current="page" @endif
+                                    @if ($currentRoute === $route) aria-current="page" @elseif ($active) aria-current="location" @endif
                                     class="flex min-h-11 items-center rounded-sm hover:text-site-red focus-visible:outline-2 focus-visible:outline-site-red">{{ __($label) }}</a>
 
                                 @if ($children)
@@ -107,7 +110,7 @@
                                         aria-controls="site-menu-{{ $loop->iteration }}"
                                         aria-label="{{ __('website.navigation.submenu', ['section' => __($label)]) }}"
                                         @click="expanded = !pinned; pinned = expanded"
-                                        class="grid min-h-11 w-5.5 cursor-pointer place-items-center rounded-sm hover:bg-site-night/5 focus-visible:outline-2 focus-visible:outline-site-red">
+                                        class="sr-only cursor-pointer rounded-sm focus:not-sr-only focus:absolute focus:end-0 focus:top-full focus:z-30 focus:grid focus:size-9 focus:place-items-center focus:bg-white focus-visible:outline-2 focus-visible:outline-site-red">
                                         <img src="{{ asset('images/mola/site/header/chevron.svg') }}" alt="" x-bind:class="{ 'rotate-180': expanded }">
                                     </button>
                                 @endif
@@ -127,7 +130,7 @@
             </ul>
         </nav>
 
-        <div class="flex shrink-0 items-center gap-1.25">
+        <div class="flex shrink-0 items-center gap-1 xl:gap-1.5">
             <a href="{{ PublicUrl::route('search.index') }}" aria-label="{{ __('website.news.search_button') }}"
                 class="grid size-10 place-items-center rounded-full hover:bg-site-night/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
                 <img src="{{ asset('images/mola/site/search/header-magnifier.svg') }}" alt="">
@@ -137,14 +140,14 @@
                 hreflang="{{ $isArabic ? 'en' : 'ar' }}"
                 lang="{{ $isArabic ? 'en' : 'ar' }}"
                 aria-label="{{ $isArabic ? 'English' : 'العربية' }}"
-                class="inline-flex min-h-10 items-center gap-2 rounded-full bg-site-ink px-3.5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold">
-                <img src="{{ asset('images/mola/site/globe.svg') }}" alt="" width="19" height="19">
+                class="inline-flex min-h-[39px] items-center gap-2 rounded-full bg-site-ink px-3.5 text-[15px] font-semibold leading-5 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold">
+                <img src="{{ asset('images/mola/site/globe.svg') }}" alt="">
                 {{ $isArabic ? 'EN' : 'عربي' }}
             </a>
 
             <details x-data @click.outside="$el.open = false"
                 @keydown.escape="if ($el.open) { $el.open = false; $refs.mobileToggle.focus() }"
-                class="min-[1440px]:hidden">
+                class="xl:hidden">
                 <summary x-ref="mobileToggle" class="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-site-border text-site-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red [&::-webkit-details-marker]:hidden">
                     <span class="sr-only">{{ __('website.navigation.main') }}</span>
                     <span aria-hidden="true" class="grid gap-1.25">

@@ -112,8 +112,10 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
     Route::get('/{locale}/videos/{slug}/stream', [MediaGalleryController::class, 'stream'])->whereIn('locale', $locales)->name('videos.localized.stream');
 
     Route::get('/gazette', [GazetteController::class, 'index'])->name('gazette.index');
+    Route::view('/gazette/sections/about', 'gazette.about')->name('gazette.about');
     Route::get('/gazette/{slug}', [GazetteController::class, 'show'])->name('gazette.show');
     Route::get('/{locale}/gazette', [GazetteController::class, 'index'])->whereIn('locale', $locales)->name('gazette.localized.index');
+    Route::view('/{locale}/gazette/sections/about', 'gazette.about')->whereIn('locale', $locales)->name('gazette.localized.about');
     Route::get('/{locale}/gazette/{slug}', [GazetteController::class, 'show'])->whereIn('locale', $locales)->name('gazette.localized.show');
     Route::get('/gazette/{slug}/purchase', [GazettePurchaseController::class, 'redirectToPurchase'])->name('gazette.purchase');
     Route::post('/gazette/{slug}/purchase', [GazettePurchaseController::class, 'store'])->middleware('throttle:5,1')->name('gazette.purchase.store');

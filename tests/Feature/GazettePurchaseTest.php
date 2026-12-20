@@ -124,9 +124,16 @@ it('records the quoted price, requires authorized transfer approval and restrict
         ->get($detail)->assertOk()->assertSeeText(__('website.gazette.purchase.price_changed'))
         ->assertSee('value="Test buyer"', false)
         ->assertSee('x-init="if (true)', false);
-    $this->post($url, $input)->assertRedirect($detail)->assertSessionHas('gazette_purchase_reference');
+    $submittedPurchase = $this->post($url, $input)->assertRedirect($detail)
+        ->assertSessionHas('gazette_purchase_receipt.email', $input['buyer_email']);
     $purchase = GazettePurchase::sole();
     expect($purchase->amount)->toBe('1500.00')->and($purchase->status)->toBe(GazettePurchaseStatus::Pending);
+    $this->withCookie(config('session.cookie'), $submittedPurchase->getCookie(config('session.cookie'))->getValue())
+        ->get($detail)->assertOk()->assertSee('<dialog id="gazette-purchase-receipt"', false)
+        ->assertSeeText(__('website.gazette.purchase.received'))
+        ->assertSeeText($input['buyer_email'])->assertSeeText($purchase->reference)
+        ->assertDontSee('x-init="if (true)', false);
+    $this->get($detail)->assertOk()->assertDontSee('id="gazette-purchase-receipt"', false);
     Mail::assertNothingSent();
     $link = URL::temporarySignedRoute('gazette.purchases.download', now()->addDay(), ['reference' => $purchase->reference]);
     $this->get($link)->assertNotFound();

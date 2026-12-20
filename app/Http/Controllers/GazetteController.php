@@ -40,10 +40,14 @@ class GazetteController extends Controller
                     }
                 });
             })
-            ->paginate(6, ['id', 'issue_number', 'slug', 'title', 'published_on', 'cover_path'])
+            ->paginate(6, ['id', 'issue_number', 'slug', 'title', 'published_on', 'price', 'currency_code', 'pdf_path'])
             ->appends(['q' => $search, 'year' => $year, 'month' => $month]);
 
-        return view('gazette.index', compact('issues', 'years', 'year', 'month', 'search'));
+        $purchasableIssueIds = PaymentMethod::query()->available()->exists()
+            ? $issues->getCollection()->filter(fn (GazetteIssue $issue): bool => $issue->canBePurchased())->modelKeys()
+            : [];
+
+        return view('gazette.index', compact('issues', 'years', 'year', 'month', 'search', 'purchasableIssueIds'));
     }
 
     public function show(Request $request): View

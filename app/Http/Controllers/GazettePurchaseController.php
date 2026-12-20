@@ -67,7 +67,11 @@ class GazettePurchaseController extends Controller
         ]);
 
         return redirect(PublicUrl::route('gazette.show', ['slug' => $issue->slug]), 303)
-            ->with('gazette_purchase_reference', $purchase->reference);
+            ->with('gazette_purchase_receipt', [
+                'issue_id' => $issue->getKey(),
+                'reference' => $purchase->reference,
+                'email' => $purchase->buyer_email,
+            ]);
     }
 
     public function download(string $reference): StreamedResponse

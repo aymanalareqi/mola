@@ -3,16 +3,16 @@
 @php($oldValue = fn (string $key): string => is_scalar(old($key)) ? (string) old($key) : '')
 
 <div x-data x-init="if (@js($open)) $nextTick(() => $refs.purchase.showModal())">
-    <button type="button" x-ref="opener" x-on:click="$refs.purchase.showModal()"
+    <button id="gazette-purchase-opener" type="button" x-ref="opener" x-on:click="$refs.purchase.showModal()"
         aria-haspopup="dialog" aria-controls="gazette-purchase-dialog"
-        class="mt-5 inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-[10px] bg-site-red px-5 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-site-red">
+        class="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border border-site-gold bg-[#fdf2df] px-5 font-bold text-site-ink hover:bg-[#ede2cd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-gold md:w-[279px]">
         {{ __('website.gazette.purchase.title') }}
-        <bdi>{{ $issue->price }} {{ $issue->currency_code }}</bdi>
+        <img src="{{ asset('images/mola/site/gazette/purchase/trigger.svg') }}" alt="" width="24" height="24">
     </button>
 
     <dialog id="gazette-purchase-dialog" x-ref="purchase" x-on:close="$refs.opener.focus({ preventScroll: true })"
         aria-labelledby="gazette-purchase-title" aria-describedby="gazette-purchase-intro"
-        class="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[600px] overflow-y-auto overscroll-contain rounded-[14px] border border-site-border bg-white p-5 text-site-ink shadow-sm backdrop:bg-site-night/45 sm:p-6">
+        class="site-gazette-dialog fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[600px] overflow-y-auto overscroll-contain rounded-[14px] border border-site-border bg-white p-5 text-site-ink shadow-sm backdrop:bg-black/40 sm:p-6">
         <div class="flex items-start justify-between gap-4">
             <div class="flex items-start gap-2.5">
                 <img src="{{ asset('images/mola/site/gazette/purchase/download.svg') }}" alt="" width="38" height="42" class="shrink-0">
