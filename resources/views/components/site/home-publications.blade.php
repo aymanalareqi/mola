@@ -16,11 +16,11 @@
         </div>
         <p class="mt-4 ps-4 text-site-muted">{{ __('website.home.publications.description') }}</p>
 
-        <ul class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        <ul class="mt-8 grid gap-6 sm:mt-10 sm:grid-cols-2 xl:grid-cols-3">
             @foreach ($publications as $publication)
                 <li class="min-w-0">
                     <a href="{{ PublicUrl::route($publication->type->routeName(), ['item' => $publication->slug]) }}"
-                        class="flex h-full min-w-0 flex-col gap-3 rounded-2xl bg-white p-4 transition-shadow hover:shadow-[0_8px_10px_#2b1f1720] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red sm:gap-5 sm:p-5 xl:p-6.5">
+                        class="flex h-full min-w-0 xl:min-h-[319px] flex-col gap-3 rounded-2xl bg-white p-4 transition-shadow hover:shadow-[0_8px_10px_#2b1f1720] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red sm:gap-5 sm:p-5 xl:p-6.5">
                         <div class="flex min-w-0 flex-1 items-center gap-3 sm:flex-wrap sm:gap-4 xl:gap-6">
                             @if ($publication->cover_path)
                                 <div class="relative isolate mx-auto grid h-25 w-19 max-w-full shrink-0 place-items-center sm:h-50 sm:w-[158px]">

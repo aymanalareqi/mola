@@ -14,7 +14,7 @@
                 {{ __('website.home.awareness.title') }}
             </h2>
             @if ($hasCarousel)
-                <div class="flex gap-2">
+                <div class="flex gap-2 sm:me-32">
                     <button type="button" data-awareness-prev aria-label="{{ __('website.awareness.previous') }}"
                         class="grid size-11 place-items-center rounded-full border border-site-border bg-white enabled:cursor-pointer enabled:hover:bg-site-red/10 focus-visible:outline-2 focus-visible:outline-site-red disabled:opacity-40">
                         <span aria-hidden="true" class="site-hero-chevron ltr:rotate-180"></span>
@@ -38,7 +38,7 @@
                         <div class="mb-4 h-1 w-10 rounded-sm bg-site-red group-hover:bg-site-gold group-focus-within:bg-site-gold motion-safe:transition-colors" aria-hidden="true"></div>
                         <h3 class="text-2xl leading-[38px] font-bold wrap-break-word">{{ $message->title }}</h3>
                         <p class="mt-1.5 wrap-break-word text-site-muted group-hover:text-site-on-dark group-focus-within:text-site-on-dark motion-safe:transition-colors">{{ $message->summary ?: Str::limit($message->body, 180) }}</p>
-                        <div class="mt-auto pt-5">
+                        <div class="mt-auto pt-[17px]">
                             <div class="border-t border-site-border pt-4 text-center group-hover:border-[#555154] group-focus-within:border-[#555154] motion-safe:transition-colors">
                                 <a href="{{ $message->publicUrl() }}" aria-label="{{ __('website.home.view_details_for', ['title' => $message->title]) }}"
                                     class="inline-flex min-h-11 items-center justify-center rounded font-semibold text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold group-hover:text-site-gold group-focus-within:text-site-gold motion-safe:transition-colors">

@@ -3,6 +3,7 @@
 use App\Models\HomeSlide;
 use App\Models\Publication;
 use App\Support\SiteSettings;
+use Database\Seeders\HomeIndicatorSeeder;
 use Database\Seeders\HomeQuickLinkSeeder;
 use Database\Seeders\HomeSlideSeeder;
 use Illuminate\Support\Facades\Storage;
@@ -112,4 +113,15 @@ it('renders all published slides in order on the initial response', function ():
         ->assertSeeTextInOrder(['الأول', 'الثاني'])
         ->assertSee('data-slide-label="الانتقال إلى السلايد :number"', false)
         ->assertDontSeeText('المسودة');
+});
+
+it('seeds the four homepage indicators without replacing editorial choices', function (): void {
+    $this->seed(HomeIndicatorSeeder::class);
+
+    $this->get('/')->assertOk()->assertSeeTextInOrder(['مهمة واختصاصًا', '26', 'مجموعات تنظيمية', '05', 'تصنيفات للتشريعات', '04', 'أقسام رئيسية', '09']);
+    $this->get('/en')->assertOk()->assertSeeText('Organizational groups');
+
+    SiteSettings::save('homepage', ['homepage_indicators' => []]);
+    $this->seed(HomeIndicatorSeeder::class);
+    $this->get('/')->assertDontSee('home-indicators-title', false);
 });

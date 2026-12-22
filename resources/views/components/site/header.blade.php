@@ -62,7 +62,7 @@
                 'services.request-follow-up' => 'website.service_requests.follow_up',
             ]),
         ],
-        'website.navigation.contact_support' => ['route' => 'contact.index'],
+        ($onHome ? 'website.home.contact' : 'website.navigation.contact_support') => ['route' => 'contact.index'],
     ];
     $sectionActive = fn (string $route): bool => $currentRoute === $route
         || (str_ends_with($route, '.index') && str_starts_with($currentRoute, substr($route, 0, -5)));
@@ -71,14 +71,22 @@
 <header @class(['relative z-10', 'border-b border-[#f2f1ee] bg-white' => ! $onHome])>
     <div @class([
         'site-container flex min-h-(--site-header-height) items-center justify-between gap-2 sm:gap-3',
-        'xl:pb-1' => $onHome,
+        'xl:pb-1 xl:w-[min(100%-5rem,85rem)]' => $onHome,
     ])>
         <a href="{{ $homeUrl }}" aria-label="{{ $siteName }}" class="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold xl:shrink-0">
-            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="" width="390" height="87" class="h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 xl:h-[58px] xl:w-[260px] xl:max-[1440px]:w-[220px] ltr:xl:max-[1360px]:w-[190px] rtl:object-right">
+            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="" width="390" height="87" @class([
+                'h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 rtl:object-right',
+                'xl:h-[51px] xl:w-[220px] ltr:xl:max-[1360px]:w-[180px]' => $onHome,
+                'xl:h-[58px] xl:w-[260px] xl:max-[1440px]:w-[220px] ltr:xl:max-[1360px]:w-[190px]' => ! $onHome,
+            ])>
         </a>
 
         <nav aria-label="{{ __('website.navigation.main') }}" class="hidden xl:block">
-            <ul class="flex items-center gap-2 whitespace-nowrap text-sm leading-[26px] text-site-night rtl:min-[1440px]:gap-3 rtl:min-[1400px]:text-base ltr:text-[13px] ltr:max-[1400px]:gap-1">
+            <ul @class([
+                'flex items-center gap-2 whitespace-nowrap text-sm leading-[26px] text-site-night ltr:text-[13px] ltr:max-[1400px]:gap-1',
+                'rtl:min-[1360px]:text-base rtl:min-[1440px]:text-lg' => $onHome,
+                'rtl:min-[1440px]:gap-3 rtl:min-[1400px]:text-base' => ! $onHome,
+            ])>
                 @foreach ($sections as $label => $section)
                     @php
                         $route = $section['route'] ?? null;
@@ -130,11 +138,31 @@
             </ul>
         </nav>
 
-        <div class="flex shrink-0 items-center gap-1 xl:gap-1.5">
+        <div class="flex shrink-0 items-center gap-1 xl:gap-1.5" x-data>
             <a href="{{ PublicUrl::route('search.index') }}" aria-label="{{ __('website.news.search_button') }}"
+                @if ($onHome) aria-haspopup="dialog" @click.prevent="$refs.homeSearch.showModal()" @endif
                 class="grid size-10 place-items-center rounded-full hover:bg-site-night/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
                 <img src="{{ asset('images/mola/site/search/header-magnifier.svg') }}" alt="">
             </a>
+
+            @if ($onHome)
+                <dialog x-ref="homeSearch" aria-labelledby="home-search-dialog-title" @click.self="$el.close()"
+                    class="m-auto w-[min(600px,100%-2rem)] rounded-[14px] bg-white text-site-ink backdrop:bg-site-night/50">
+                    <form action="{{ PublicUrl::route('search.index') }}" method="get" class="grid gap-4 p-6">
+                        <div class="flex items-center justify-between">
+                            <label id="home-search-dialog-title" for="home-search-input" class="text-xl leading-[30px] font-semibold">{{ __('website.home.search_title') }}</label>
+                            <button type="button" @click="$refs.homeSearch.close()" class="cursor-pointer" aria-label="{{ __('website.home.close') }}">
+                                <img src="{{ asset('images/mola/site/legislation/close.svg') }}" alt="" width="24" height="24">
+                            </button>
+                        </div>
+                        <div class="flex gap-2.5">
+                            <input id="home-search-input" name="q" type="search" required autofocus maxlength="100"
+                                placeholder="{{ __('website.laws.search') }}" class="min-w-0 flex-1 rounded-[10px] border border-site-border px-4 focus:outline-site-red">
+                            <button class="min-h-12.5 cursor-pointer rounded-[10px] bg-site-red px-4 font-semibold text-white hover:bg-site-red-hover sm:w-28">{{ __('website.news.search_button') }}</button>
+                        </div>
+                    </form>
+                </dialog>
+            @endif
 
             <a href="{{ LaravelLocalization::getLocalizedURL($isArabic ? 'en' : false, request()->fullUrl(), [], true) }}"
                 hreflang="{{ $isArabic ? 'en' : 'ar' }}"
