@@ -62,7 +62,8 @@ html:has(.site-gazette-dialog:modal) {
     left: 50%;
     width: max(100cqh, 56.25cqw);
     aspect-ratio: 9 / 16;
-    transform: translate(-50%, -50%) rotate(90deg);
+    /* Crop the white 9px edge of the rotated 1152px source. */
+    transform: translate(-50%, -50%) rotate(90deg) scale(1.02);
     background: url('../images/homepage-background.webp') center / cover no-repeat;
     content: '';
 }

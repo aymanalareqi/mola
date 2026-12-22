@@ -71,14 +71,14 @@
 <header @class(['relative z-10', 'border-b border-[#f2f1ee] bg-white' => ! $onHome])>
     <div @class([
         'site-container flex min-h-(--site-header-height) items-center justify-between gap-2 sm:gap-3',
-        'min-[1440px]:translate-y-6' => $onHome,
+        'xl:pb-1' => $onHome,
     ])>
         <a href="{{ $homeUrl }}" aria-label="{{ $siteName }}" class="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold xl:shrink-0">
-            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="" width="390" height="87" class="h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 xl:h-[58px] xl:w-[260px] rtl:object-right">
+            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="" width="390" height="87" class="h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 xl:h-[58px] xl:w-[260px] xl:max-[1440px]:w-[220px] ltr:xl:max-[1360px]:w-[190px] rtl:object-right">
         </a>
 
         <nav aria-label="{{ __('website.navigation.main') }}" class="hidden xl:block">
-            <ul class="flex items-center gap-3 whitespace-nowrap text-base leading-[26px] text-site-night min-[1440px]:gap-4 rtl:min-[1440px]:text-lg ltr:text-sm">
+            <ul class="flex items-center gap-2 whitespace-nowrap text-sm leading-[26px] text-site-night rtl:min-[1440px]:gap-3 rtl:min-[1400px]:text-base ltr:text-[13px] ltr:max-[1400px]:gap-1">
                 @foreach ($sections as $label => $section)
                     @php
                         $route = $section['route'] ?? null;
@@ -110,7 +110,7 @@
                                         aria-controls="site-menu-{{ $loop->iteration }}"
                                         aria-label="{{ __('website.navigation.submenu', ['section' => __($label)]) }}"
                                         @click="expanded = !pinned; pinned = expanded"
-                                        class="sr-only cursor-pointer rounded-sm focus:not-sr-only focus:absolute focus:end-0 focus:top-full focus:z-30 focus:grid focus:size-9 focus:place-items-center focus:bg-white focus-visible:outline-2 focus-visible:outline-site-red">
+                                        class="grid h-11 w-5 shrink-0 cursor-pointer place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-site-red">
                                         <img src="{{ asset('images/mola/site/header/chevron.svg') }}" alt="" x-bind:class="{ 'rotate-180': expanded }">
                                     </button>
                                 @endif
