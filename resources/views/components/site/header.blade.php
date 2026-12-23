@@ -146,7 +146,7 @@
 
             @if ($onHome)
                 <dialog x-ref="homeSearch" aria-labelledby="home-search-dialog-title" @click.self="$el.close()"
-                    class="m-auto w-[min(600px,100%-2rem)] rounded-[14px] bg-white text-site-ink backdrop:bg-site-night/50">
+                    class="m-auto w-[min(600px,100%-2rem)] rounded-[14px] bg-white text-site-ink backdrop:bg-site-night/65 backdrop:backdrop-blur-sm">
                     <form action="{{ PublicUrl::route('search.index') }}" method="get" class="grid gap-4 p-6">
                         <div class="flex items-center justify-between">
                             <label id="home-search-dialog-title" for="home-search-input" class="text-xl leading-[30px] font-semibold">{{ __('website.home.search_title') }}</label>
