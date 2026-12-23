@@ -5,12 +5,12 @@
             <li>
                 @if ($paginator->onFirstPage())
                     <span aria-hidden="true" class="grid h-10 w-7 place-items-center opacity-35">
-                        <img src="{{ asset('images/mola/site/legislation/agreements/page-right.svg') }}" alt="" class="ltr:rotate-180">
+                        <x-site.icon name="icons/chevron-left" class="h-[15.75px] w-[8.50838px] text-[#24272c] rtl:rotate-180" />
                     </span>
                 @else
                     <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('website.pagination.previous_page') }}"
                         class="grid h-10 w-7 place-items-center rounded-lg hover:bg-site-paper focus-visible:outline-2 focus-visible:outline-site-red">
-                        <img src="{{ asset('images/mola/site/legislation/agreements/page-right.svg') }}" alt="" class="ltr:rotate-180">
+                        <x-site.icon name="icons/chevron-left" class="h-[15.75px] w-[8.50838px] text-[#24272c] rtl:rotate-180" />
                     </a>
                 @endif
             </li>
@@ -40,11 +40,11 @@
                 @if ($paginator->hasMorePages())
                     <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('website.pagination.next_page') }}"
                         class="grid h-10 w-7 place-items-center rounded-lg hover:bg-site-paper focus-visible:outline-2 focus-visible:outline-site-red">
-                        <img src="{{ asset('images/mola/site/legislation/agreements/page-left.svg') }}" alt="" class="ltr:rotate-180">
+                        <x-site.icon name="icons/chevron-left" class="h-[15.75px] w-[8.50838px] text-[#24272c] ltr:rotate-180" />
                     </a>
                 @else
                     <span aria-hidden="true" class="grid h-10 w-7 place-items-center opacity-35">
-                        <img src="{{ asset('images/mola/site/legislation/agreements/page-left.svg') }}" alt="" class="ltr:rotate-180">
+                        <x-site.icon name="icons/chevron-left" class="h-[15.75px] w-[8.50838px] text-[#24272c] ltr:rotate-180" />
                     </span>
                 @endif
             </li>

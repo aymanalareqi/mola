@@ -37,7 +37,7 @@
                                 'bg-site-red text-white' => $active,
                                 'text-site-muted hover:bg-site-red/10 hover:text-site-red' => ! $active,
                             ])>
-                            <img src="{{ asset('images/mola/site/services/'.$icon.($active ? '-active' : '').'.svg') }}" alt="" class="shrink-0">
+                            <x-site.icon :name="$icon === 'directory' ? 'ministry/mandates' : 'services/'.$icon" class="size-5" />
                             {{ $label }}
                         </a>
                     </li>

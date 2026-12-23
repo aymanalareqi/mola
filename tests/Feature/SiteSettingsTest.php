@@ -93,7 +93,7 @@ it('protects the website settings page and applies each tab independently', func
     $this->get('/en')->assertOk()
         ->assertSeeText('Mandates')
         ->assertSee($facebookAnchor, escape: false)
-        ->assertSee('images/mola/site/footer/facebook.svg')
+        ->assertSee('images/mola/site/contact/facebook.svg')
         ->assertSee('mailto:help@example.test')
-        ->assertDontSee('images/mola/site/footer/x.svg');
+        ->assertDontSee('images/mola/site/contact/x.svg');
 });

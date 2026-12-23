@@ -15,7 +15,8 @@
     <span @class(['font-medium text-site-night', 'me-1 text-base' => filled($label), 'text-sm' => blank($label)])>{{ $label ?? __('website.share') }}</span>
     @foreach ($channels as $icon => [$platform, $link])
         <a href="{{ $link }}" target="_blank" rel="noopener noreferrer" aria-label="{{ __('website.share_on', ['platform' => $platform]) }}" class="grid size-9 place-items-center rounded-[10px] bg-[#ede2cd] hover:bg-site-gold/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
-            <img src="{{ asset('images/mola/site/news/'.$icon.'.svg') }}" alt="">
+            <x-site.icon :name="'contact/'.$icon"
+                :class="in_array($icon, ['facebook', 'whatsapp'], true) ? 'size-[17px] text-[#b52630]' : 'size-[17px] text-site-red'" />
         </a>
     @endforeach
 </div>

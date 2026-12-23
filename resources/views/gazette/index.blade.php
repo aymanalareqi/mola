@@ -28,7 +28,7 @@
                                     <option value="{{ $option }}" @selected($option === $year)>{{ $option }}</option>
                                 @endforeach
                             </select>
-                            <img src="{{ asset('images/mola/site/gazette/chevron.svg') }}" alt="" class="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2">
+                            <x-site.icon name="icons/chevron-down" class="size-6 text-site-muted pointer-events-none absolute end-4 top-1/2 -translate-y-1/2" />
                         </div>
                         <div class="relative min-w-0">
                             <label for="gazette-month" class="sr-only">{{ __('website.gazette.month') }}</label>
@@ -38,7 +38,7 @@
                                     <option value="{{ $option }}" @selected($option === $month)>{{ Date::create(2000, $option, 1)->translatedFormat('F') }}</option>
                                 @endfor
                             </select>
-                            <img src="{{ asset('images/mola/site/gazette/chevron.svg') }}" alt="" class="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2">
+                            <x-site.icon name="icons/chevron-down" class="size-6 text-site-muted pointer-events-none absolute end-4 top-1/2 -translate-y-1/2" />
                         </div>
                         <button class="min-h-[50px] rounded-[10px] bg-site-red px-4 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">{{ __('website.news.search_button') }}</button>
                     </form>

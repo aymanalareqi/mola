@@ -66,7 +66,7 @@
                                 <a href="{{ $socialLinks[$platform]['url'] }}" target="_blank" rel="noopener noreferrer"
                                     aria-label="{{ $socialLinks[$platform]['name'] }}"
                                     class="grid size-9 place-items-center rounded-[10px] bg-site-muted/40 hover:bg-site-muted/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-gold">
-                                    <img src="{{ asset('images/mola/site/footer/'.$platform.'.svg') }}" alt="">
+                                    <x-site.icon :name="'contact/'.$platform" class="size-3.5 text-[#dedcd8]" />
                                 </a>
                             </li>
                         @endforeach

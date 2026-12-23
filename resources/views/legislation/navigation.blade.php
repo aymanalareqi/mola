@@ -30,8 +30,7 @@
                             'font-medium text-site-muted hover:bg-site-border' => ! $active,
                             'pe-12' => $showCategories,
                         ])>
-                        <img src="{{ asset('images/mola/site/legislation/'.$icon.'.svg') }}" alt=""
-                            @class(['shrink-0', 'brightness-0 invert' => $key !== 'constitution' && $active, 'brightness-0 opacity-60' => $key === 'constitution' && ! $active])>
+                        <x-site.icon :name="$icon === 'treaties' ? 'ministry/mandates' : 'legislation/'.$icon" class="size-5" />
                         {{ __('website.legislation.'.$key) }}
                     </a>
                     @if ($showCategories)
@@ -57,7 +56,7 @@
                     @endif
                 @else
                     <span class="flex min-h-[42px] items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium text-site-muted">
-                        <img src="{{ asset('images/mola/site/legislation/'.$icon.'.svg') }}" alt="" class="shrink-0">
+                        <x-site.icon :name="$icon === 'treaties' ? 'ministry/mandates' : 'legislation/'.$icon" class="size-5" />
                         {{ __('website.legislation.'.$key) }}
                     </span>
                 @endif

@@ -13,7 +13,7 @@
             </h2>
             <a href="{{ PublicUrl::route('news.index') }}" class="inline-flex min-h-11 items-center gap-2.5 rounded font-medium text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
                 {{ __('website.news.view_all') }}
-                <img src="{{ asset('images/mola/site/quick-links/arrow.svg') }}" width="24" height="24" alt="" class="ltr:rotate-180">
+                <x-site.icon name="icons/arrow" class="size-6 text-site-red ltr:rotate-180" />
             </a>
         </div>
         <p class="mt-4 ps-4 text-site-muted">{{ __('website.news.intro') }}</p>

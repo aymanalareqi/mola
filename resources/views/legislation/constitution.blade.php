@@ -106,14 +106,14 @@
                         aria-label="{{ __('website.legislation.toc') }}">
                         @if ($previous)
                             <a href="{{ PublicUrl::route('legislation.index', ['chapter' => (string) $previous->id]) }}" class="flex items-center gap-2 hover:underline">
-                                <img src="{{ asset('images/mola/site/legislation/arrow.svg') }}" alt="" class="rtl:rotate-180">
+                                <x-site.icon name="icons/arrow" class="size-6 text-site-red rtl:rotate-180" />
                                 {{ __('website.legislation.previous') }}
                             </a>
                         @endif
                         @if ($next)
                             <a href="{{ PublicUrl::route('legislation.index', ['chapter' => (string) $next->id]) }}" class="ms-auto flex items-center gap-2 hover:underline">
                                 {{ __('website.legislation.next') }}
-                                <img src="{{ asset('images/mola/site/legislation/arrow.svg') }}" alt="" class="ltr:rotate-180">
+                                <x-site.icon name="icons/arrow" class="size-6 text-site-red ltr:rotate-180" />
                             </a>
                         @endif
                     </nav>
@@ -129,7 +129,7 @@
                             <form method="dialog">
                                 <button type="submit" autofocus aria-label="{{ __('website.legislation.close_toc') }}"
                                     class="grid size-10 place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-site-red">
-                                    <img src="{{ asset('images/mola/site/legislation/close.svg') }}" alt="">
+                                    <x-site.icon name="icons/close" class="size-6 text-site-night" />
                                 </button>
                             </form>
                         </div>

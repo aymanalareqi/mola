@@ -52,7 +52,7 @@
                                     <option value="{{ $option->id }}" @selected($type === $option->id)>{{ $option->name }}</option>
                                 @endforeach
                             </select>
-                            <img src="{{ asset('images/mola/site/gazette/chevron.svg') }}" alt="" class="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2">
+                            <x-site.icon name="icons/chevron-down" class="size-6 text-site-muted pointer-events-none absolute end-2 top-1/2 -translate-y-1/2" />
                         </label>
                         <label class="relative min-w-0">
                             <span class="sr-only">{{ $yearLabel }}</span>
@@ -62,7 +62,7 @@
                                     <option value="{{ $option }}" @selected($year === $option)>{{ $option }}</option>
                                 @endforeach
                             </select>
-                            <img src="{{ asset('images/mola/site/gazette/chevron.svg') }}" alt="" class="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2">
+                            <x-site.icon name="icons/chevron-down" class="size-6 text-site-muted pointer-events-none absolute end-2 top-1/2 -translate-y-1/2" />
                         </label>
                         <label class="relative min-w-0">
                             <span class="sr-only">{{ __('website.laws.authority') }}</span>
@@ -72,7 +72,7 @@
                                     <option value="{{ $option->id }}" @selected($authority === $option->id)>{{ $option->name }}</option>
                                 @endforeach
                             </select>
-                            <img src="{{ asset('images/mola/site/gazette/chevron.svg') }}" alt="" class="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2">
+                            <x-site.icon name="icons/chevron-down" class="size-6 text-site-muted pointer-events-none absolute end-2 top-1/2 -translate-y-1/2" />
                         </label>
                         <button type="submit" @class([
                             'bg-site-red px-5 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red',
@@ -140,7 +140,7 @@
                                     'min-h-12 gap-3' => ! $isInternationalInstrument,
                                 ])>
                                 {{ __('website.laws.details') }}
-                                <img src="{{ asset('images/mola/site/legislation/arrow.svg') }}" alt="" class="ltr:rotate-180">
+                                <x-site.icon name="icons/arrow" class="size-6 text-site-red ltr:rotate-180" />
                             </a>
                         </article>
                     @empty

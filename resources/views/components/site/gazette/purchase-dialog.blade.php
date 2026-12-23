@@ -7,7 +7,7 @@
         aria-haspopup="dialog" aria-controls="gazette-purchase-dialog"
         class="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border border-site-gold bg-[#fdf2df] px-5 font-bold text-site-ink hover:bg-[#ede2cd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-gold md:w-[279px]">
         {{ __('website.gazette.purchase.title') }}
-        <img src="{{ asset('images/mola/site/gazette/purchase/trigger.svg') }}" alt="" width="24" height="24">
+        <x-site.icon name="icons/download" class="size-6 text-site-gold" />
     </button>
 
     <dialog id="gazette-purchase-dialog" x-ref="purchase" x-on:close="$refs.opener.focus({ preventScroll: true })"
@@ -22,7 +22,7 @@
                 </div>
             </div>
             <button type="button" x-on:click="$refs.purchase.close()" autofocus aria-label="{{ __('website.gazette.purchase.cancel') }}" class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-site-red">
-                <img src="{{ asset('images/mola/site/gazette/purchase/close.svg') }}" alt="" width="24" height="24">
+                <x-site.icon name="icons/close" class="size-6 text-site-night" />
             </button>
         </div>
 
@@ -68,7 +68,7 @@
                             <option value="{{ $method->id }}" @selected($oldValue('payment_method_id') === (string) $method->id)>{{ $method->name }}</option>
                         @endforeach
                     </select>
-                    <img src="{{ asset('images/mola/site/gazette/purchase/expand.svg') }}" alt="" width="24" height="24" class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2">
+                    <x-site.icon name="icons/chevron-down" class="size-6 text-site-muted pointer-events-none absolute end-3 top-1/2 -translate-y-1/2" />
                 </div>
                 @error('payment_method_id', 'gazettePurchase') <p role="alert" class="text-sm text-site-red">{{ $message }}</p> @enderror
             </div>

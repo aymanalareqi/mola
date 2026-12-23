@@ -128,7 +128,7 @@
                 <div @class(['grid min-w-0 items-start gap-4', 'md:grid-cols-[minmax(0,31%)_minmax(0,1fr)]' => $image])>
                     @if ($image)
                         <figure class="relative mx-auto aspect-[310/387.67] w-full max-w-[310px] ltr:-scale-x-100">
-                            <img src="{{ asset('images/mola/site/ministry/portrait-backing.svg') }}" alt="" class="absolute right-0 bottom-0 w-[93.03%]">
+                            <span aria-hidden="true" class="site-portrait-backing absolute right-0 bottom-0 w-[93.03%] -scale-x-100 bg-[#ede2cd]"></span>
                             <div class="absolute top-0 left-0 w-[94.4%] mask-(--portrait-mask) mask-no-repeat [mask-size:100%_100%]"
                                 style="--portrait-mask: url('{{ asset('images/mola/site/ministry/portrait-mask.svg') }}')">
                                 <img src="{{ $image }}" alt="" loading="lazy" @class([

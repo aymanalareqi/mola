@@ -6,8 +6,7 @@
     <div class="flex min-w-0 items-center gap-4 sm:gap-6">
         @if ($item->cover_path)
             <div class="relative grid aspect-[3/4] w-24 shrink-0 place-items-center sm:w-30">
-                <img src="{{ asset('images/mola/site/legal-library/cover-backing.svg') }}" alt="" loading="lazy"
-                    class="absolute top-[3.5%] left-1/2 h-[96.5%] w-auto max-w-none -translate-x-1/2 -scale-x-100 ltr:scale-x-100">
+                <x-site.cover-backing class="top-[3.5%] left-1/2 h-[96.5%] -translate-x-1/2" />
                 <img src="{{ Storage::disk('uploads')->url($item->cover_path) }}" alt="" loading="lazy"
                     class="relative z-0 h-[93.5%] w-[89%] object-contain">
             </div>
@@ -35,7 +34,7 @@
                 aria-label="{{ __('website.publications.download_title', ['title' => $item->title]) }}"
                 class="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-[10px] border border-site-red/25 bg-site-red/8 px-4 font-bold text-site-red hover:bg-site-red/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
                 {{ __('website.publications.download') }}
-                <img src="{{ asset('images/mola/site/publications/download.svg') }}" alt="" width="24" height="24">
+                <x-site.icon name="icons/download" class="size-6 text-[#b52630]" />
             </a>
         </div>
     @endif

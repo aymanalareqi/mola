@@ -5,7 +5,7 @@
 <article class="flex h-full min-w-0 flex-col rounded-2xl border border-site-border bg-white px-4 py-6">
     @if ($publication->cover_path)
         <div class="relative mx-auto mb-6 grid h-50 w-[155px] max-w-full place-items-center">
-            <img src="{{ asset('images/mola/site/home/publication-backing.svg') }}" alt="" loading="lazy" class="absolute max-h-full max-w-full ltr:scale-x-[-1]">
+            <x-site.cover-backing class="w-[154px] max-w-full" />
             <img src="{{ Storage::disk('uploads')->url($publication->cover_path) }}" alt="" loading="lazy" class="relative h-[187px] max-w-full w-[140px] object-contain">
         </div>
     @endif
@@ -17,7 +17,7 @@
                     aria-label="{{ __('website.publications.download_title', ['title' => $publication->title]) }}"
                     class="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-[10px] border border-site-red/25 bg-site-red/8 px-4 font-bold text-site-red hover:bg-site-red/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
                     {{ __('website.publications.download') }}
-                    <img src="{{ asset('images/mola/site/publications/download.svg') }}" alt="" width="24" height="24">
+                    <x-site.icon name="icons/download" class="size-6 text-[#b52630]" />
                 </a>
             </div>
         </div>

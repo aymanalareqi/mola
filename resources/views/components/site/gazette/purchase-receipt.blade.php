@@ -7,7 +7,7 @@
     <div class="relative flex flex-col items-center gap-5 p-5 text-center sm:p-6">
         <button type="button" x-on:click="$el.closest('dialog').close()" autofocus aria-label="{{ __('website.gazette.purchase.close') }}"
             class="absolute end-2 top-2 grid size-12 cursor-pointer place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red sm:end-3 sm:top-3">
-            <img src="{{ asset('images/mola/site/gazette/purchase/close.svg') }}" alt="" width="24" height="24">
+            <x-site.icon name="icons/close" class="size-6 text-site-night" />
         </button>
 
         <div class="relative size-[70px] shrink-0 motion-safe:animate-[gazette-receipt-bounce_460ms_both]" aria-hidden="true">

@@ -13,7 +13,7 @@
         @endif
         <a href="{{ $article->publicUrl() }}" class="inline-flex min-h-8 items-center gap-2.5 rounded text-sm font-semibold text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
             {{ __('website.press-releases.details') }}
-            <img src="{{ asset('images/mola/site/media/release-arrow.svg') }}" alt="" class="ltr:rotate-180">
+            <x-site.icon name="icons/arrow" class="size-6 text-site-red ltr:rotate-180" />
         </a>
     </div>
 </article>

@@ -94,6 +94,11 @@ html:has(.site-gazette-dialog:modal) {
     }
 }
 
+.site-portrait-backing {
+    aspect-ratio: 288.407 / 360.354;
+    mask: url('../images/photo-outline.svg') center / 100% 100% no-repeat;
+}
+
 /* Figma 1005:10381: two 423 × 529 masks offset by 23px inside a 455 × 569 frame. */
 .site-hero-photo {
     aspect-ratio: 455 / 569;
@@ -104,7 +109,7 @@ html:has(.site-gazette-dialog:modal) {
     position: absolute;
     width: 93.034%;
     height: 92.954%;
-    mask: url('../images/homepage-slide-outline.svg') left bottom / 97.99% 96.87% no-repeat;
+    mask: url('../images/photo-outline.svg') left bottom / 97.99% 96.87% no-repeat;
 }
 
 .site-hero-photo::before {

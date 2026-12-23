@@ -35,7 +35,7 @@ it('renders active quick links in both languages and only makes safe destination
         ->assertDontSeeText('Browse legal books')
         ->assertSee('href="/en?source=quick-access"', false)
         ->assertSee(Storage::url($services->icon_path), false)
-        ->assertSee('images/mola/site/quick-links/arrow.svg', false)
+        ->assertSee('images/mola/site/icons/arrow.svg', false)
         ->assertDontSee('javascript:alert(1)', false);
 
     $this->get('/')->assertOk()

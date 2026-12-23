@@ -47,5 +47,5 @@
         </dialog>
     @endif
 
-    <img src="{{ asset('images/mola/site/gazette/chevron.svg') }}" alt="" class="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2">
+    <x-site.icon name="icons/chevron-down" class="size-6 text-site-muted pointer-events-none absolute end-4 top-1/2 -translate-y-1/2" />
 </div>

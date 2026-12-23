@@ -11,7 +11,7 @@
             </h2>
             <a href="{{ PublicUrl::route('publications.index') }}" class="inline-flex min-h-11 items-center gap-2.5 rounded font-medium text-site-red hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
                 {{ __('website.home.publications.all') }}
-                <img src="{{ asset('images/mola/site/home/publications-arrow.svg') }}" alt="" width="24" height="24" class="ltr:rotate-180">
+                <x-site.icon name="icons/arrow" class="size-6 text-site-red ltr:rotate-180" />
             </a>
         </div>
         <p class="mt-4 ps-4 text-site-muted">{{ __('website.home.publications.description') }}</p>
@@ -24,7 +24,7 @@
                         <div class="flex min-w-0 flex-1 items-center gap-3 sm:flex-wrap sm:gap-4 xl:gap-6">
                             @if ($publication->cover_path)
                                 <div class="relative isolate mx-auto grid h-25 w-19 max-w-full shrink-0 place-items-center sm:h-50 sm:w-[158px]">
-                                    <img src="{{ asset('images/mola/site/home/publication-backing.svg') }}" alt="" width="154" height="193" loading="lazy" class="absolute -z-10 max-h-full max-w-full self-end ltr:scale-x-[-1]">
+                                    <x-site.cover-backing class="-z-10 w-[154px] max-w-full self-end" />
                                     <img src="{{ Storage::disk('uploads')->url($publication->cover_path) }}" alt="" width="140" height="187" loading="lazy" class="h-23 max-w-full rounded object-contain sm:h-[187px]">
                                 </div>
                             @endif

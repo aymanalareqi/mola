@@ -34,10 +34,7 @@
 
                         <span class="flex h-6 shrink-0 justify-end" aria-hidden="true">
                             @if ($link['url'])
-                                <span
-                                    class="size-6 bg-site-red mask-(--quick-link-mask) mask-contain mask-center mask-no-repeat motion-safe:transition-colors group-hover:bg-site-gold group-focus-visible:bg-site-gold ltr:rotate-180"
-                                    style="--quick-link-mask: url('{{ asset('images/mola/site/quick-links/arrow.svg') }}')"
-                                ></span>
+                                <x-site.icon name="icons/arrow" class="size-6 text-site-red motion-safe:transition-colors group-hover:text-site-gold group-focus-visible:text-site-gold ltr:rotate-180" />
                             @endif
                         </span>
                     </{{ $tag }}>

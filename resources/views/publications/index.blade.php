@@ -20,7 +20,7 @@
                                     'bg-site-red font-semibold text-white' => $type === $section,
                                     'text-site-muted hover:bg-site-red/10 hover:text-site-red' => $type !== $section,
                                 ])>
-                                <img src="{{ asset('images/mola/site/publications/'.$section->value.($type === $section ? '-active.svg' : '-inactive.svg')) }}" alt="" width="20" height="20" class="shrink-0">
+                                <x-site.icon :name="$section->value === 'research' ? 'ministry/message' : 'publications/'.$section->value" class="size-5" />
                                 {{ $section->publicLabel() }}
                             </a>
                         </li>

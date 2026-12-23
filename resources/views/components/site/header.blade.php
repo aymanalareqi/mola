@@ -153,7 +153,7 @@
                         <div class="flex items-center justify-between">
                             <label id="home-search-dialog-title" for="home-search-input" class="text-xl leading-[30px] font-semibold">{{ __('website.home.search_title') }}</label>
                             <button type="button" @click="$refs.homeSearch.close()" class="cursor-pointer" aria-label="{{ __('website.home.close') }}">
-                                <img src="{{ asset('images/mola/site/legislation/close.svg') }}" alt="" width="24" height="24">
+                                <x-site.icon name="icons/close" class="size-6 text-site-night" />
                             </button>
                         </div>
                         <div class="flex gap-2.5">

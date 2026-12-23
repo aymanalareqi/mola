@@ -12,7 +12,7 @@
                         'bg-site-red font-semibold text-white' => $section === $destination,
                         'text-site-muted hover:bg-site-red/10 hover:text-site-red' => $section !== $destination,
                     ])>
-                    <img src="{{ asset('images/mola/site/media/'.$destination.($section === $destination ? '-active.svg' : '-inactive.svg')) }}" alt="" class="shrink-0">
+                    <x-site.icon :name="'media/'.$destination" class="size-5" />
                     {{ __($destination === 'videos' ? 'website.media.videos' : 'website.'.$destination.'.title') }}
                 </a>
             </li>

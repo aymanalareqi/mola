@@ -123,7 +123,7 @@
                                 <option value="{{ $subjectOption->value }}">{{ __('website.contact.subjects.'.$subjectOption->value) }}</option>
                             @endforeach
                         </select>
-                        <img src="{{ asset('images/mola/site/contact/select.svg') }}" alt="" class="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2">
+                        <x-site.icon name="icons/chevron-down" class="size-6 text-site-muted pointer-events-none absolute end-4 top-1/2 -translate-y-1/2" />
                     </div>
                     @error('subject')
                         <p id="contact-subject-error" class="mt-1 text-sm text-site-red">{{ $message }}</p>
