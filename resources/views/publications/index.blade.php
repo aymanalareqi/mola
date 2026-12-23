@@ -1,7 +1,16 @@
 @use(App\Enums\PublicationType)
 @use(App\Support\PublicUrl)
 
-<x-site.layout :title="$type->publicLabel()">
+@php
+    $sections = [
+        PublicationType::Research->routeName() => ['website.publications.research', 'ministry/message'],
+        PublicationType::Guides->routeName() => ['website.publications.guides', 'publications/guides'],
+        'publications.archive' => ['website.publications.archive', 'gazette/section-archive'],
+    ];
+    $title = __($sections[$currentSection][0]);
+@endphp
+
+<x-site.layout :title="$title">
     <div class="site-container py-6 sm:py-9">
         <x-site.page-heading class="site-page-heading--ministry">
             {{ __('website.navigation.publications') }}
@@ -12,16 +21,16 @@
             <nav aria-labelledby="publication-sections" class="rounded-xl border border-site-border bg-site-paper p-3.5">
                 <h2 id="publication-sections" class="mb-3 px-2 font-bold text-site-muted">{{ __('website.publications.sections') }}</h2>
                 <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-                    @foreach (PublicationType::cases() as $section)
+                    @foreach ($sections as $route => [$label, $icon])
                         <li class="min-w-0">
-                            <a href="{{ PublicUrl::route($section->routeName()) }}" @if ($type === $section) aria-current="page" @endif
+                            <a href="{{ PublicUrl::route($route) }}" @if ($currentSection === $route) aria-current="page" @endif
                                 @class([
                                     'flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red',
-                                    'bg-site-red font-semibold text-white' => $type === $section,
-                                    'text-site-muted hover:bg-site-red/10 hover:text-site-red' => $type !== $section,
+                                    'bg-site-red font-semibold text-white' => $currentSection === $route,
+                                    'text-site-muted hover:bg-site-red/10 hover:text-site-red' => $currentSection !== $route,
                                 ])>
-                                <x-site.icon :name="$section->value === 'research' ? 'ministry/message' : 'publications/'.$section->value" class="size-5" />
-                                {{ $section->publicLabel() }}
+                                <x-site.icon :name="$icon" class="size-5" />
+                                {{ __($label) }}
                             </a>
                         </li>
                     @endforeach
@@ -32,9 +41,9 @@
                 <div class="rounded-2xl border border-site-border bg-white p-4 sm:p-8">
                     <h2 id="publication-list-title" class="mb-5 flex items-center gap-2.5 text-xl font-bold text-site-night sm:text-2xl">
                         <span aria-hidden="true" class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red"></span>
-                        {{ $type->publicLabel() }}
+                        {{ $title }}
                     </h2>
-                    <form action="{{ PublicUrl::route($type->routeName()) }}" method="get" role="search" class="flex gap-3 border-t border-site-border pt-4">
+                    <form action="{{ PublicUrl::route($currentSection) }}" method="get" role="search" class="flex gap-3 border-t border-site-border pt-4">
                         <label for="publication-search" class="sr-only">{{ __('website.publications.search') }}</label>
                         <input id="publication-search" name="q" type="search" value="{{ $search }}" maxlength="100"
                             placeholder="{{ __('website.publications.search') }}"

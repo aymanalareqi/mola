@@ -34,6 +34,7 @@ final class SiteNavigation
                 'children' => [
                     'publications.index' => 'website.publications.research',
                     'publications.guides' => 'website.publications.guides',
+                    'publications.archive' => 'website.publications.archive',
                 ],
             ],
             'website.navigation.official_gazette' => [

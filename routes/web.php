@@ -135,6 +135,10 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
             ->whereIn('locale', $locales)->defaults('type', $type->value)->name(str_replace('publications.', 'publications.localized.', $name));
     }
 
+    Route::get('/publications/archive', [PublicationController::class, 'index'])->name('publications.archive');
+    Route::get('/{locale}/publications/archive', [PublicationController::class, 'index'])
+        ->whereIn('locale', $locales)->name('publications.localized.archive');
+
     Route::get('/publications/{slug}/pdf', [PublicationController::class, 'download'])->name('publications.download');
     Route::get('/{locale}/publications/{slug}/pdf', [PublicationController::class, 'download'])
         ->whereIn('locale', $locales)->name('publications.localized.download');

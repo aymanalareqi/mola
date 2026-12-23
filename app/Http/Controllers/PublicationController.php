@@ -15,13 +15,16 @@ class PublicationController extends Controller
 {
     public function index(Request $request): View
     {
-        $type = PublicationType::from($request->route('type'));
+        $type = $request->route('type');
+        $type = is_string($type) ? PublicationType::from($type) : null;
+        $currentSection = $type?->routeName() ?? 'publications.archive';
         $term = $request->query('q');
         $search = is_string($term) ? Str::limit(trim($term), 100, '') : '';
         $locale = app()->getLocale();
         $item = $request->query('item');
 
-        $publications = Publication::query()->published()->where('type', $type->value)
+        $publications = Publication::query()->published()
+            ->when($type, fn (Builder $query) => $query->where('type', $type->value))
             ->when(is_string($item) && $item !== '', fn (Builder $query) => $query->where('slug', $item))
             ->when($search !== '', function (Builder $query) use ($locale, $search): void {
                 $pattern = "%{$search}%";
@@ -41,7 +44,7 @@ class PublicationController extends Controller
             ->latest('published_at')->latest('id')->paginate(6)
             ->appends($search === '' ? [] : ['q' => $search]);
 
-        return view('publications.index', compact('publications', 'type', 'search'));
+        return view('publications.index', compact('publications', 'currentSection', 'search'));
     }
 
     public function download(Request $request): StreamedResponse

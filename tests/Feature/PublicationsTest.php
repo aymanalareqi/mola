@@ -50,6 +50,16 @@ it('lists visible publications by type and authorizes each PDF on download', fun
         ->assertOk()->assertSeeText('Drafting guide')->assertDontSeeText('منهجية البحث العلمي');
     $this->get('/publications?q=no-results')->assertOk()->assertSeeText('لم نجد إصدارات تطابق بحثك.');
 
+    $this->get('/publications/archive')->assertOk()
+        ->assertSeeText('أرشيف الإصدارات')
+        ->assertSeeText('منهجية البحث العلمي')->assertSeeText('دليل الصياغة')
+        ->assertDontSeeText('إصدار مسودة')->assertDontSeeText('إصدار مجدول')
+        ->assertSee('/publications/arabic-research/pdf');
+    $this->get('/en/publications/archive?q=drafting')->assertOk()
+        ->assertSeeText('Publications archive')->assertSeeText('Drafting guide')
+        ->assertDontSeeText('منهجية البحث العلمي')
+        ->assertSee('/en/publications/drafting/pdf');
+
     $this->get('/publications/arabic-research/pdf')->assertOk()->assertDownload('arabic-research.pdf');
     $this->get('/en/publications/drafting/pdf')->assertOk()->assertDownload('drafting.pdf');
     $this->get('/publications/draft/pdf')->assertNotFound();
