@@ -17,15 +17,15 @@
 
 <header
     @class([
-        'sticky top-0 z-10 motion-safe:transition-[background-color,box-shadow] motion-safe:duration-300',
+        'sticky top-0 z-10 [--compact-header-height:64px] xl:[--compact-header-height:72px] motion-safe:transition-[background-color,box-shadow,margin-bottom] motion-safe:duration-300',
         'bg-white shadow-[inset_0_-1px_0_#f2f1ee]' => ! $onHome,
     ])
-    x-data="{ scrolled: window.scrollY > 16 }"
-    @scroll.window.throttle.50ms="scrolled = window.scrollY > 16"
+    x-data="{ scrolled: window.scrollY > 48 }"
+    @scroll.window.throttle.50ms="scrolled = window.scrollY > 48"
     :style="scrolled ? 'background-color: rgb(255 255 255 / 90%)' : ''"
-    :class="{ 'shadow-sm backdrop-blur-lg': scrolled }"
+    :class="{ 'shadow-sm backdrop-blur-lg [--header-row-height:var(--compact-header-height)] mb-[calc(var(--site-header-height)-var(--compact-header-height))]': scrolled }"
 >
-    <div class="site-container flex min-h-(--site-header-height) items-center justify-between gap-2 sm:gap-3 xl:w-[min(100%-5rem,85rem)] xl:pb-1">
+    <div class="site-container flex min-h-[var(--header-row-height,var(--site-header-height))] motion-safe:transition-[min-height] motion-safe:duration-300 items-center justify-between gap-2 sm:gap-3 xl:w-[min(100%-5rem,85rem)] xl:pb-1">
         <a href="{{ $homeUrl }}" aria-label="{{ $siteName }}" class="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold xl:shrink-0">
             <img src="{{ asset('images/mola/logo-light.svg') }}" alt="" width="390" height="87" class="h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 xl:h-[51px] xl:w-[220px] ltr:xl:max-[1360px]:w-[180px] rtl:object-right">
         </a>
@@ -54,7 +54,7 @@
                         >
                             <div @class([
                                 'relative flex min-h-11 items-center',
-                                'font-bold after:pointer-events-none after:absolute after:top-[calc(50%+19px)] after:left-1/2 after:h-[18px] after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-site-red' => $active,
+                                'font-bold after:pointer-events-none after:absolute after:top-[calc(50%+17px)] after:left-1/2 after:h-3 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-site-red' => $active,
                             ])>
                                 @if ($children)
                                     <button type="button" x-ref="toggle" aria-expanded="false" x-bind:aria-expanded="expanded.toString()"
@@ -147,7 +147,7 @@
                     </span>
                 </summary>
 
-                <nav aria-label="{{ __('website.navigation.main') }}" class="absolute inset-x-4 top-full z-10 max-h-[calc(100dvh-var(--site-header-height)-1rem)] overflow-y-auto overscroll-contain rounded-xl border border-site-border bg-white p-3 shadow-xl sm:inset-x-8">
+                <nav aria-label="{{ __('website.navigation.main') }}" class="absolute inset-x-4 top-full z-10 max-h-[calc(100dvh-var(--header-row-height,var(--site-header-height))-1rem)] overflow-y-auto overscroll-contain rounded-xl border border-site-border bg-white p-3 shadow-xl sm:inset-x-8">
                     <ul class="grid gap-1">
                         @foreach ($sections as $section)
                             @php
