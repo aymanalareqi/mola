@@ -38,7 +38,7 @@ class LegalConsultation extends Component
     public function mount(): void
     {
         $service = ElectronicService::publishedConsultation();
-        abort_unless($service, 404);
+        abort_unless($service !== null, 404);
 
         if ($service->requestFields() !== []) {
             $this->redirect($service->requestUrl());
@@ -86,7 +86,7 @@ class LegalConsultation extends Component
     public function render(): View
     {
         $service = ElectronicService::publishedConsultation();
-        abort_unless($service, 404);
+        abort_unless($service !== null, 404);
 
         return view('livewire.legal-consultation', ['service' => $service])->title($service->title);
     }

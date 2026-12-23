@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ElectronicServices\Pages;
 
 use App\Filament\Resources\ElectronicServices\ElectronicServiceResource;
+use App\Models\ElectronicService;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
@@ -13,7 +14,9 @@ class EditElectronicService extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $data['request_fields'] = $this->getRecord()->requestFields();
+        /** @var ElectronicService $service */
+        $service = $this->getRecord();
+        $data['request_fields'] = $service->requestFields();
 
         return $data;
     }

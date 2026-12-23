@@ -4,7 +4,10 @@ namespace App\Support;
 
 class ServiceRequestSubmission
 {
-    /** @return array<string, string> */
+    /**
+     * @param  array<string, mixed>  $field
+     * @return array<string, string>
+     */
     public static function fieldTranslations(array $field): array
     {
         $labels = $field['label'] ?? ['ar' => $field['label_ar'] ?? null, 'en' => $field['label_en'] ?? null];
@@ -12,6 +15,7 @@ class ServiceRequestSubmission
         return array_filter($labels, fn ($label): bool => is_string($label) && filled($label));
     }
 
+    /** @param array<string, mixed> $field */
     public static function fieldLabel(array $field): string
     {
         $labels = self::fieldTranslations($field);
@@ -19,6 +23,7 @@ class ServiceRequestSubmission
         return $labels[app()->getLocale()] ?? $labels['ar'] ?? '';
     }
 
+    /** @return array<string, list<string>> */
     public static function rules(): array
     {
         return [
@@ -30,6 +35,7 @@ class ServiceRequestSubmission
         ];
     }
 
+    /** @return array<string, string> */
     public static function messages(): array
     {
         return [
@@ -43,6 +49,7 @@ class ServiceRequestSubmission
         ];
     }
 
+    /** @return array<string, string> */
     public static function labels(bool $consultation = false): array
     {
         return [

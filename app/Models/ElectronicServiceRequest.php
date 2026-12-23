@@ -10,6 +10,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * @property ServiceRequestStatus $status
+ * @property array<int, array{label: array<string, string>, type: string, value: string}>|null $answers
+ */
 #[Fillable(['full_name', 'email', 'phone', 'subject', 'message', 'locale', 'electronic_service_id', 'answers'])]
 class ElectronicServiceRequest extends Model
 {
@@ -34,7 +38,7 @@ class ElectronicServiceRequest extends Model
 
     public function serviceTitle(): string
     {
-        return $this->service?->title ?? __('website.services.consultation');
+        return $this->service->title ?? __('website.services.consultation');
     }
 
     public function downloadAttachment(int $field): StreamedResponse

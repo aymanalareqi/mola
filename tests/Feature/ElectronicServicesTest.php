@@ -164,3 +164,13 @@ it('restricts case details and status changes to authorized panel users', functi
     Mail::assertSent(ServiceRequestAccessMail::class, fn (ServiceRequestAccessMail $mail): bool => $mail->newReply && $mail->hasTo($record->email));
     $this->get($viewUrl)->assertOk()->assertSee('&lt;b&gt;Private reply&lt;/b&gt;', false);
 });
+
+it('matches literal search symbols in translated service fields', function (string $symbol): void {
+    ElectronicService::where('slug', 'notarization')->sole()->update([
+        'summary' => ['ar' => "خدمة {$symbol}", 'en' => "Service {$symbol}"],
+    ]);
+
+    $this->get('/en/services?'.http_build_query(['q' => $symbol]))->assertOk()
+        ->assertSee('href="'.url('/en/services/notarization').'"', false)
+        ->assertDontSee('href="'.url('/en/services/draft-law-review').'"', false);
+})->with(['%', '_', '!']);

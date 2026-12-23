@@ -43,7 +43,7 @@ class ServiceRequestFollowUpController extends Controller
 
         if (RateLimiter::attempt('consultation-recovery-ip:'.$request->ip(), 8, fn () => true, 300)) {
             defer(function () use ($data): void {
-                $serviceRequest = ElectronicServiceRequest::find($data['reference']);
+                $serviceRequest = ElectronicServiceRequest::find((int) $data['reference']);
 
                 if ($serviceRequest && hash_equals(Str::lower($serviceRequest->email), Str::lower($data['email']))) {
                     RateLimiter::attempt('consultation-recovery:'.$serviceRequest->getKey(), 3, fn () => ServiceRequestAccess::send($serviceRequest), 900);
@@ -120,7 +120,7 @@ class ServiceRequestFollowUpController extends Controller
     public function attachment(Request $request): StreamedResponse
     {
         $serviceRequest = $this->authorizedServiceRequest($request);
-        abort_unless($serviceRequest, 404);
+        abort_unless($serviceRequest !== null, 404);
 
         return $serviceRequest->downloadAttachment((int) $request->route('field'));
     }
@@ -144,6 +144,7 @@ class ServiceRequestFollowUpController extends Controller
             ? ElectronicServiceRequest::find($reference) : null;
     }
 
+    /** @param array<string, mixed> $data */
     private function privateView(string $view, array $data = []): Response
     {
         return response()->view($view, [...$data, 'tracking' => $this->trackingPrefix()], 200, [

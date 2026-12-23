@@ -14,6 +14,7 @@ class PaymentMethod extends Model
 {
     use HasTranslations;
 
+    /** @var list<string> */
     public array $translatable = ['name', 'instructions'];
 
     public function getFallbackLocale(): string
@@ -21,12 +22,14 @@ class PaymentMethod extends Model
         return 'ar';
     }
 
+    /** @param Builder<PaymentMethod> $query */
     #[Scope]
     protected function available(Builder $query): void
     {
         $query->where('is_active', true)->whereNotNull('instructions->ar')->where('instructions->ar', '!=', '');
     }
 
+    /** @return HasMany<GazettePurchase, $this> */
     public function purchases(): HasMany
     {
         return $this->hasMany(GazettePurchase::class);

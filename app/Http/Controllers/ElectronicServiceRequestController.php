@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Throwable;
 
+/** @phpstan-import-type RequestField from ElectronicService */
 class ElectronicServiceRequestController extends Controller
 {
     public function create(Request $request): Response
@@ -69,6 +70,10 @@ class ElectronicServiceRequestController extends Controller
             ->where('slug', $request->route('service'))->firstOrFail();
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  list<RequestField>  $fields
+     */
     private function save(ElectronicService $service, array $data, array $fields): ElectronicServiceRequest
     {
         $paths = [];

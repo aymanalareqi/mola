@@ -51,6 +51,7 @@ class Home extends Component
 
         $settings = SiteSettings::current();
         $homepage = $settings->group('homepage');
+        /** @var list<int|string> $publicationIds */
         $publicationIds = $homepage['homepage_publications'];
         $published = Publication::query()->published();
 

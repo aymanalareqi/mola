@@ -40,6 +40,7 @@ class GazetteIssue extends Model
         return PublicUrl::route('gazette.show', ['slug' => $this->slug]);
     }
 
+    /** @return HasMany<GazettePurchase, $this> */
     public function purchases(): HasMany
     {
         return $this->hasMany(GazettePurchase::class);

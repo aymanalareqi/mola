@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ElectronicService;
+use App\Support\SearchText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -17,18 +18,16 @@ class ElectronicServicesController extends Controller
         $locale = app()->getLocale();
         $services = ElectronicService::query()->published()
             ->when($search !== '', function (Builder $query) use ($search, $locale): void {
-                $pattern = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
-                $grammar = $query->getQuery()->getGrammar();
-
-                $query->where(function (Builder $matches) use ($locale, $grammar, $pattern): void {
+                $query->where(function (Builder $matches) use ($locale, $search): void {
                     foreach (['title', 'summary', 'description'] as $field) {
                         $localized = "{$field}->{$locale}";
-                        $matches->orWhereRaw($grammar->wrap($localized)." like ? escape '!'", [$pattern]);
+                        SearchText::whereContains($matches, $localized, $search, 'or');
 
                         if ($locale !== 'ar') {
-                            $matches->orWhere(fn (Builder $fallback) => $fallback
-                                ->where(fn (Builder $missing) => $missing->whereNull($localized)->orWhere($localized, ''))
-                                ->whereRaw($grammar->wrap("{$field}->ar")." like ? escape '!'", [$pattern]));
+                            $matches->orWhere(function (Builder $fallback) use ($localized, $field, $search): void {
+                                $fallback->where(fn (Builder $missing) => $missing->whereNull($localized)->orWhere($localized, ''));
+                                SearchText::whereContains($fallback, "{$field}->ar", $search);
+                            });
                         }
                     }
                 });

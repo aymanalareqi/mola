@@ -9,10 +9,12 @@ use App\Models\LegalDocument;
 use App\Models\LibraryItem;
 use App\Models\Publication;
 use App\Support\PublicUrl;
+use App\Support\SearchText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as Query;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -38,26 +40,29 @@ class PublicSearchController extends Controller
                 $matches->unionAll($query);
             }
 
+            /** @var LengthAwarePaginator<int, \stdClass> $results */
             $results = DB::query()->fromSub($matches, 'matches')
                 ->orderByDesc('updated_at')->orderBy('scope')->orderByDesc('id')
-                ->paginate(12)->appends(['q' => $search, 'scope' => $scope])
-                ->through(function (object $row) use ($locale): array {
-                    $titles = json_decode($row->title, true);
-                    $title = filled($titles[$locale] ?? null) ? $titles[$locale] : ($titles['ar'] ?? '');
+                ->paginate(12)->appends(['q' => $search, 'scope' => $scope]);
 
-                    return [
-                        'title' => $title,
-                        'scope' => $row->scope,
-                        'url' => match ($row->scope) {
-                            'legislation' => $row->slug === LegalDocument::CONSTITUTION
-                                ? PublicUrl::route('legislation.index')
-                                : PublicUrl::route('legislation.'.$row->kind.'.show', ['slug' => $row->slug]),
-                            'gazette' => PublicUrl::route('gazette.show', ['slug' => $row->slug]),
-                            'publications' => PublicUrl::route(PublicationType::from($row->kind)->routeName(), ['item' => $row->slug]),
-                            'library' => PublicUrl::route('legal-library.index', ['item' => $row->slug]),
-                        },
-                    ];
-                });
+            $results->through(function (\stdClass $row) use ($locale): array {
+                $titles = json_decode($row->title, true);
+                $title = filled($titles[$locale] ?? null) ? $titles[$locale] : ($titles['ar'] ?? '');
+
+                return [
+                    'title' => $title,
+                    'scope' => $row->scope,
+                    'url' => match ($row->scope) {
+                        'legislation' => $row->slug === LegalDocument::CONSTITUTION
+                            ? PublicUrl::route('legislation.index')
+                            : PublicUrl::route('legislation.'.$row->kind.'.show', ['slug' => $row->slug]),
+                        'gazette' => PublicUrl::route('gazette.show', ['slug' => $row->slug]),
+                        'publications' => PublicUrl::route(PublicationType::from($row->kind)->routeName(), ['item' => $row->slug]),
+                        'library' => PublicUrl::route('legal-library.index', ['item' => $row->slug]),
+                        default => throw new \UnexpectedValueException('Unknown search result scope.'),
+                    },
+                ];
+            });
         }
 
         return view('search.index', compact('search', 'scope', 'results'));
@@ -85,10 +90,17 @@ class PublicSearchController extends Controller
             'gazette' => [$this->matching(GazetteIssue::query()->published(), $scope, 'null', $search, $locale, ['title', 'description'], 'issue_number', 'published_on')],
             'publications' => [$this->matching(Publication::query()->published(), $scope, 'type', $search, $locale, ['title', 'summary'])],
             'library' => [$this->matching(LibraryItem::query()->published(), $scope, 'null', $search, $locale, ['title', 'author_name', 'subject', 'summary'], year: 'publication_year')],
+            default => throw new \InvalidArgumentException('Unknown search scope.'),
         };
     }
 
-    /** @param list<string> $fields */
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  'catalog'|'type'|'null'  $kind
+     * @param  list<string>  $fields
+     */
     private function matching(
         Builder $query,
         string $scope,
@@ -102,21 +114,21 @@ class PublicSearchController extends Controller
         $digits = strtr($search, array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'), str_split('01234567890123456789')));
         $query->where(function (Builder $matches) use ($fields, $search, $locale, $number, $year, $digits): void {
             foreach ($fields as $field) {
-                $this->contains($matches, "{$field}->{$locale}", $search, 'or');
+                SearchText::whereContains($matches, "{$field}->{$locale}", $search, 'or');
 
                 if ($locale !== 'ar') {
                     $matches->orWhere(function (Builder $fallback) use ($field, $search, $locale): void {
                         $fallback->where(fn (Builder $empty) => $empty->whereNull("{$field}->{$locale}")->orWhere("{$field}->{$locale}", ''));
-                        $this->contains($fallback, "{$field}->ar", $search);
+                        SearchText::whereContains($fallback, "{$field}->ar", $search);
                     });
                 }
             }
 
             if ($number !== null) {
-                $this->contains($matches, $number, $search, 'or');
+                SearchText::whereContains($matches, $number, $search, 'or');
 
                 if ($digits !== $search) {
-                    $this->contains($matches, $number, $digits, 'or');
+                    SearchText::whereContains($matches, $number, $digits, 'or');
                 }
             }
 
@@ -129,13 +141,5 @@ class PublicSearchController extends Controller
 
         return $query->select('id', 'slug', 'title', 'updated_at')
             ->selectRaw("? as scope, {$kind} as kind", [$scope])->toBase();
-    }
-
-    private function contains(Builder $query, string $column, string $value, string $boolean = 'and'): void
-    {
-        $column = $query->getQuery()->getGrammar()->wrap($column);
-        $value = strtr($value, ['!' => '!!', '%' => '!%', '_' => '!_']);
-
-        $query->whereRaw("{$column} like ? escape '!'", ["%{$value}%"], $boolean);
     }
 }

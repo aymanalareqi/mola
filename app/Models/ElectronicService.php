@@ -11,6 +11,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
 
+/**
+ * @phpstan-type RequestField array{label: array<string, string>, type: string, required: bool}
+ *
+ * @property array<array{label?: array<string, string|null>, label_ar?: string, label_en?: string|null, type: string, required: bool}>|null $request_fields
+ */
 #[Fillable(['slug', 'title', 'summary', 'description', 'icon_path', 'cover_path', 'sort_order', 'is_active', 'accepts_requests', 'request_fields'])]
 class ElectronicService extends Model
 {
@@ -26,6 +31,7 @@ class ElectronicService extends Model
         return 'ar';
     }
 
+    /** @param Builder<ElectronicService> $query */
     #[Scope]
     protected function published(Builder $query): void
     {
@@ -54,7 +60,7 @@ class ElectronicService extends Model
         return PublicUrl::route('services.apply', ['service' => $this->slug]);
     }
 
-    /** @return list<array{label: array<string, string>, type: string, required: bool}> */
+    /** @return list<RequestField> */
     public function requestFields(): array
     {
         return array_map(fn (array $field): array => [

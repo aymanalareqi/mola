@@ -17,7 +17,8 @@ class AwarenessMessageSeeder extends Seeder
         $legacy = Setting::query()->where('key', 'homepage_awareness')->first();
         $messages = $legacy === null ? $this->defaults() : [];
 
-        foreach (array_values($legacy?->value ?? []) as $index => $entry) {
+        $entries = $legacy->value ?? [];
+        foreach (array_values(is_array($entries) ? $entries : []) as $index => $entry) {
             $messages['awareness-message-'.($index + 1)] = [
                 'image' => 'home-slide-legal-platform.webp',
                 'title' => $entry['title'],
@@ -56,6 +57,7 @@ class AwarenessMessageSeeder extends Seeder
         }
     }
 
+    /** @return array<string, array{image: string, title: array<string, string>, summary?: array<string, string>, body: array<string, string>}> */
     private function defaults(): array
     {
         return [

@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @property array<array-key, mixed>|string|int|float|bool|null $value
+ */
 #[Fillable(['key', 'value', 'group'])]
 class Setting extends Model
 {
