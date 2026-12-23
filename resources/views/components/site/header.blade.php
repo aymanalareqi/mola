@@ -70,14 +70,14 @@
 @endphp
 
 <header
-    @if ($onHome)
-        class="sticky top-0 z-10 motion-safe:transition-[background-color,box-shadow] motion-safe:duration-300"
-        x-data="{ scrolled: window.scrollY > 16 }"
-        @scroll.window.throttle.50ms="scrolled = window.scrollY > 16"
-        :class="{ 'bg-white/90 shadow-sm backdrop-blur-lg': scrolled }"
-    @else
-        class="relative z-10 shadow-[inset_0_-1px_0_#f2f1ee] bg-white"
-    @endif
+    @class([
+        'sticky top-0 z-10 motion-safe:transition-[background-color,box-shadow] motion-safe:duration-300',
+        'bg-white shadow-[inset_0_-1px_0_#f2f1ee]' => ! $onHome,
+    ])
+    x-data="{ scrolled: window.scrollY > 16 }"
+    @scroll.window.throttle.50ms="scrolled = window.scrollY > 16"
+    :style="scrolled ? 'background-color: rgb(255 255 255 / 90%)' : ''"
+    :class="{ 'shadow-sm backdrop-blur-lg': scrolled }"
 >
     <div class="site-container flex min-h-(--site-header-height) items-center justify-between gap-2 sm:gap-3 xl:w-[min(100%-5rem,85rem)] xl:pb-1">
         <a href="{{ $homeUrl }}" aria-label="{{ $siteName }}" class="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold xl:shrink-0">
