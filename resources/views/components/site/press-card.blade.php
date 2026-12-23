@@ -7,7 +7,7 @@
     <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-site-border pt-4">
         @if ($date = $article->displayDate())
             <time datetime="{{ $date->toDateString() }}" class="flex items-center gap-2 text-sm text-site-muted">
-                <img src="{{ asset('images/mola/site/media/release-calendar.svg') }}" alt="">
+                <x-site.icon name="icons/calendar" class="size-5 text-site-muted" />
                 {{ __('website.press-releases.published_on', ['date' => $date->format('Y/m/d')]) }}
             </time>
         @endif

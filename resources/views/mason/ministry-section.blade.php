@@ -53,7 +53,7 @@
                     <form method="dialog" class="self-start">
                         <button type="submit" autofocus aria-label="{{ __('website.ministry.close_gallery') }}"
                             class="grid size-12 place-items-center rounded-full bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
-                            <img src="{{ asset('images/mola/site/ministry/gallery-close.svg') }}" alt="">
+                            <x-site.icon name="icons/gallery-close" class="size-6 text-[#070707]" />
                         </button>
                     </form>
                     <template x-if="photo">

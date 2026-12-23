@@ -2,12 +2,12 @@
 
 @php
     $links = [
-        ['constitution', 'constitution', 'legislation.index', 'legislation.index', 'legislation.localized.index'],
-        ['laws', 'laws', 'legislation.laws.index', 'legislation.laws.*'],
-        ['regulations', 'regulations', 'legislation.regulations.index', 'legislation.regulations.*'],
-        ['agreements', 'agreements', 'legislation.agreements.index', 'legislation.agreements.*'],
-        ['treaties', 'treaties', 'legislation.treaties.index', 'legislation.treaties.*'],
-        ['decisions', 'decisions', null],
+        ['constitution', 'legislation/constitution', 'legislation.index', 'legislation.index', 'legislation.localized.index'],
+        ['laws', 'services/scales', 'legislation.laws.index', 'legislation.laws.*'],
+        ['regulations', 'legislation/regulations', 'legislation.regulations.index', 'legislation.regulations.*'],
+        ['agreements', 'legislation/agreements', 'legislation.agreements.index', 'legislation.agreements.*'],
+        ['treaties', 'ministry/mandates', 'legislation.treaties.index', 'legislation.treaties.*'],
+        ['decisions', 'legislation/decisions', null],
     ];
 @endphp
 
@@ -30,7 +30,7 @@
                             'font-medium text-site-muted hover:bg-site-border' => ! $active,
                             'pe-12' => $showCategories,
                         ])>
-                        <x-site.icon :name="$icon === 'treaties' ? 'ministry/mandates' : 'legislation/'.$icon" class="size-5" />
+                        <x-site.icon :name="$icon" class="size-5" />
                         {{ __('website.legislation.'.$key) }}
                     </a>
                     @if ($showCategories)
@@ -56,7 +56,7 @@
                     @endif
                 @else
                     <span class="flex min-h-[42px] items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium text-site-muted">
-                        <x-site.icon :name="$icon === 'treaties' ? 'ministry/mandates' : 'legislation/'.$icon" class="size-5" />
+                        <x-site.icon :name="$icon" class="size-5" />
                         {{ __('website.legislation.'.$key) }}
                     </span>
                 @endif

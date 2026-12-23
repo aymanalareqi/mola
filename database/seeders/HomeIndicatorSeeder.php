@@ -16,7 +16,8 @@ class HomeIndicatorSeeder extends Seeder
         foreach (['mandates', 'organization', 'legislation', 'sections'] as $name) {
             $path = "home-indicators/{$name}.svg";
             $paths[$name] = $path;
-            if ($disk->missing($path) && ! $disk->put($path, file_get_contents(public_path("images/mola/site/home/{$name}.svg")), 'public')) {
+            $source = $name === 'legislation' ? 'ministry/scale.svg' : "home/{$name}.svg";
+            if ($disk->missing($path) && ! $disk->put($path, file_get_contents(public_path('images/mola/site/'.$source)), 'public')) {
                 throw new RuntimeException("Unable to seed {$path}");
             }
         }

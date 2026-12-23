@@ -8,7 +8,7 @@
         <a href="{{ $issue->publicUrl() }}" class="rounded-sm hover:text-site-red focus-visible:outline-2 focus-visible:outline-site-red">{{ $issue->title }}</a>
     </h3>
     <div class="mt-2.5 flex items-center gap-1.5 text-sm text-site-muted">
-        <img src="{{ asset('images/mola/site/gazette/calendar.svg') }}" alt="" width="20" height="20">
+        <x-site.icon name="icons/calendar" class="size-5 text-site-muted" />
         <time datetime="{{ $issue->published_on->toDateString() }}">{{ __('website.gazette.publication_date', ['date' => $issue->published_on->format('Y/m/d')]) }}</time>
     </div>
     <div class="mt-5 flex justify-end border-t border-site-border pt-5">

@@ -158,13 +158,6 @@ html:has(.site-gazette-dialog:modal) {
     @apply w-7 bg-site-red;
 }
 
-.site-hero-chevron {
-    width: 7.293px;
-    height: 13.5px;
-    background: var(--color-site-red);
-    mask: url('../images/homepage-chevron.svg') center / contain no-repeat;
-}
-
 @media (width < 64rem) {
     /* Fit the frame into the space left by each slide's translated copy. */
     .site-hero-photo {

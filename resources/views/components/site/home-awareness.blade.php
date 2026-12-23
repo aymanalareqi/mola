@@ -17,11 +17,11 @@
                 <div class="flex gap-2 sm:me-32">
                     <button type="button" data-awareness-prev aria-label="{{ __('website.awareness.previous') }}"
                         class="grid size-11 place-items-center rounded-full border border-site-border bg-white enabled:cursor-pointer enabled:hover:bg-site-red/10 focus-visible:outline-2 focus-visible:outline-site-red disabled:opacity-40">
-                        <span aria-hidden="true" class="site-hero-chevron ltr:rotate-180"></span>
+                        <x-site.icon name="icons/chevron-left" class="h-[13.5px] w-[7.293px] text-site-red rtl:rotate-180" />
                     </button>
                     <button type="button" data-awareness-next aria-label="{{ __('website.awareness.next') }}"
                         class="grid size-11 place-items-center rounded-full border border-site-border bg-white enabled:cursor-pointer enabled:hover:bg-site-red/10 focus-visible:outline-2 focus-visible:outline-site-red disabled:opacity-40">
-                        <span aria-hidden="true" class="site-hero-chevron rtl:rotate-180"></span>
+                        <x-site.icon name="icons/chevron-left" class="h-[13.5px] w-[7.293px] text-site-red ltr:rotate-180" />
                     </button>
                 </div>
             @endif

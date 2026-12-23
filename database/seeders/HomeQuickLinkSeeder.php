@@ -56,9 +56,13 @@ class HomeQuickLinkSeeder extends Seeder
                 continue;
             }
 
+            $source = $filename === 'legislation.svg'
+                ? public_path('images/mola/site/ministry/scale.svg')
+                : __DIR__.'/assets/home-quick-links/'.$filename;
+
             $iconPath = Storage::putFileAs(
                 'home-quick-links',
-                new File(__DIR__.'/assets/home-quick-links/'.$filename),
+                new File($source),
                 $filename,
                 'public',
             );

@@ -72,10 +72,10 @@
 
                     <div class="flex justify-center gap-2.5 lg:w-full lg:max-w-(--hero-photo-width) lg:justify-self-end">
                         <button type="button" data-carousel-prev aria-label="{{ __('website.home.previous_slide') }}" class="grid size-10 cursor-pointer place-items-center rounded-full border border-site-border hover:bg-site-red/10 focus-visible:outline-2 focus-visible:outline-site-red">
-                            <span aria-hidden="true" class="site-hero-chevron ltr:rotate-180"></span>
+                            <x-site.icon name="icons/chevron-left" class="h-[13.5px] w-[7.293px] text-site-red rtl:rotate-180" />
                         </button>
                         <button type="button" data-carousel-next aria-label="{{ __('website.home.next_slide') }}" class="grid size-10 cursor-pointer place-items-center rounded-full border border-site-border hover:bg-site-red/10 focus-visible:outline-2 focus-visible:outline-site-red">
-                            <span aria-hidden="true" class="site-hero-chevron rtl:rotate-180"></span>
+                            <x-site.icon name="icons/chevron-left" class="h-[13.5px] w-[7.293px] text-site-red ltr:rotate-180" />
                         </button>
                     </div>
                 </div>

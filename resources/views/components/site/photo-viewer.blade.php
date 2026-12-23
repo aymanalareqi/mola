@@ -56,7 +56,7 @@
         <div class="mx-auto w-fit max-w-full">
             <button type="button" autofocus @click="$refs.viewer.close()" aria-label="{{ __('website.photos.close') }}"
                 class="mb-2 grid size-11 place-items-center rounded-full bg-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-site-red">
-                <img src="{{ asset('images/mola/site/media/album-close.svg') }}" alt="">
+                <x-site.icon name="icons/gallery-close" class="size-6 text-[#070707]" />
             </button>
             <img :src="slides[current].url" :alt="slides[current].alt"
                 @if (count($slides) > 1)

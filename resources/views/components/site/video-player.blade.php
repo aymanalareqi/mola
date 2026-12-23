@@ -31,7 +31,7 @@
         class="fixed inset-0 m-auto w-[min(960px,calc(100%-2rem),calc((100dvh-6rem)*1.7778))] max-w-none overflow-y-auto bg-transparent backdrop:bg-black/65">
         <button type="button" autofocus @click="$refs.player.close()" aria-label="{{ __('website.videos.close') }}"
             class="mb-2 grid size-11 place-items-center rounded-full bg-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-site-red">
-            <img src="{{ asset('images/mola/site/media/album-close.svg') }}" alt="">
+            <x-site.icon name="icons/gallery-close" class="size-6 text-[#070707]" />
         </button>
         @if ($embedUrl)
             <template x-if="open">
