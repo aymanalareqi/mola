@@ -17,13 +17,6 @@ final class SiteSettings
         'homepage' => ['homepage_publications', 'homepage_indicators'],
     ];
 
-    public const array HOMEPAGE_INDICATOR_ICONS = [
-        'mandates' => 'Mandates',
-        'organization' => 'Organizational groups',
-        'legislation' => 'Legislation categories',
-        'sections' => 'Main sections',
-    ];
-
     /** @param array<string, mixed> $values */
     private function __construct(public readonly array $values) {}
 

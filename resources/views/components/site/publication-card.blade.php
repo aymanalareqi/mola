@@ -5,7 +5,7 @@
 <article class="flex h-full min-w-0 flex-col rounded-2xl border border-site-border bg-white px-4 py-6">
     @if ($publication->cover_path)
         <div class="relative mx-auto mb-6 grid h-50 w-[155px] max-w-full place-items-center">
-            <img src="{{ asset('images/mola/site/gazette/cover-backing.svg') }}" alt="" loading="lazy" class="absolute max-h-full max-w-full">
+            <img src="{{ asset('images/mola/site/home/publication-backing.svg') }}" alt="" loading="lazy" class="absolute max-h-full max-w-full ltr:scale-x-[-1]">
             <img src="{{ Storage::disk('uploads')->url($publication->cover_path) }}" alt="" loading="lazy" class="relative h-[187px] max-w-full w-[140px] object-contain">
         </div>
     @endif

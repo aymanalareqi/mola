@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\AdminNavigationGroup;
+use App\Filament\Forms\Components\SvgUpload;
 use App\Models\Admin;
 use App\Models\Publication;
 use App\Support\SiteSettings as WebsiteSettings;
@@ -83,12 +84,12 @@ class SiteSettings extends Page
                     [$label, $formName] = $tab;
 
                     return Tab::make(__($label))->key($key)->schema(
-                        Schema::make()->key($key.'-settings')->lazyLoaded()->components([
-                            Form::make()->key($key.'Form')->schema($this->getSchema($formName))
+                        Schema::make()->key($key . '-settings')->lazyLoaded()->components([
+                            Form::make()->key($key . 'Form')->schema($this->getSchema($formName))
                                 ->livewireSubmitHandler("save('{$key}')")
                                 ->footer([
                                     Actions::make([
-                                        Action::make('save-'.$key)->label(__('Save'))->submit("save('{$key}')"),
+                                        Action::make('save-' . $key)->label(__('Save'))->submit("save('{$key}')"),
                                     ]),
                                 ]),
                         ]),
@@ -103,9 +104,9 @@ class SiteSettings extends Page
         return $schema->statePath('data.general')->components([
             Section::make(__('General settings'))->columnSpanFull()->schema([
                 TextInput::make('site_name')->label(__('Site name'))->maxLength(255)
-                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
+                    ->translatable(configure: fn(Field $field, string $locale) => $field->required($locale === 'ar')),
                 Textarea::make('footer_description')->label(__('Footer description'))->rows(3)->maxLength(1200)
-                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
+                    ->translatable(configure: fn(Field $field, string $locale) => $field->required($locale === 'ar')),
             ]),
         ]);
     }
@@ -116,7 +117,7 @@ class SiteSettings extends Page
             Section::make(__('Contact information'))->columnSpanFull()->columns(2)->schema([
                 TextInput::make('address')->label(__('Address'))->maxLength(255)
                     ->prefixIcon(asset('images/mola/site/contact/location.svg'), isInline: true)
-                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
+                    ->translatable(configure: fn(Field $field, string $locale) => $field->required($locale === 'ar')),
                 TextInput::make('working_hours')->label(__('Office hours'))->maxLength(255)
                     ->prefixIcon(asset('images/mola/site/contact/clock.svg'), isInline: true)->translatable(),
                 TextInput::make('email')->label(__('Email address'))->email()->required()->maxLength(255)
@@ -135,9 +136,9 @@ class SiteSettings extends Page
         $fields = [];
 
         foreach (Config::array('contact.social') as $platform => $definition) {
-            $fields[] = TextInput::make('social_links.'.$platform)->label($definition['name'])
+            $fields[] = TextInput::make('social_links.' . $platform)->label($definition['name'])
                 ->rule('url:https')->maxLength(2048)
-                ->prefixIcon(asset('images/mola/site/contact/'.$platform.'.svg'), isInline: true);
+                ->prefixIcon(asset('images/mola/site/contact/' . $platform . '.svg'), isInline: true);
         }
 
         return $schema->statePath('data.social')->components([
@@ -147,26 +148,30 @@ class SiteSettings extends Page
 
     public function homepageForm(Schema $schema): Schema
     {
-        $icons = array_map(fn (string $label): string => __($label), WebsiteSettings::HOMEPAGE_INDICATOR_ICONS);
-
         return $schema->statePath('data.homepage')->components([
             Section::make(__('Featured publications'))->columnSpanFull()->schema([
                 Select::make('homepage_publications')->label(__('Publications'))->multiple()->searchable()->maxItems(3)
-                    ->getSearchResultsUsing(fn (string $search): array => Publication::query()
-                        ->where(fn (Builder $query) => $query->whereLike('title->ar', "%{$search}%")->orWhereLike('title->en', "%{$search}%"))
-                        ->orderByDesc('id')->limit(50)->get(['id', 'title'])->mapWithKeys(fn (Publication $publication) => [$publication->id => $publication->title])->all())
-                    ->getOptionLabelsUsing(fn (array $values): array => Publication::query()->whereKey($values)
-                        ->get(['id', 'title'])->mapWithKeys(fn (Publication $publication) => [$publication->id => $publication->title])->all())
+                    ->getSearchResultsUsing(fn(string $search): array => Publication::query()
+                        ->where(fn(Builder $query) => $query->whereLike('title->ar', "%{$search}%")->orWhereLike('title->en', "%{$search}%"))
+                        ->orderByDesc('id')->limit(50)->get(['id', 'title'])->mapWithKeys(fn(Publication $publication) => [$publication->id => $publication->title])->all())
+                    ->getOptionLabelsUsing(fn(array $values): array => Publication::query()->whereKey($values)
+                        ->get(['id', 'title'])->mapWithKeys(fn(Publication $publication) => [$publication->id => $publication->title])->all())
                     ->exists('publications', 'id')
                     ->helperText(__('Leave empty to show the latest three published records.')),
             ]),
             Section::make(__('Ministry indicators'))->columnSpanFull()->schema([
-                Repeater::make('homepage_indicators')->hiddenLabel()->defaultItems(0)->columns(3)
+                Repeater::make('homepage_indicators')->hiddenLabel()->defaultItems(0)->columns(2)
                     ->addActionLabel(__('Add an indicator'))->schema([
                         TextInput::make('label')->label(__('Label'))->maxLength(80)
-                            ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
+                            ->translatable(configure: fn(Field $field, string $locale) => $field->required($locale === 'ar')),
                         TextInput::make('value')->label(__('Value'))->integer()->minValue(0)->maxValue(999999999)->required(),
-                        Select::make('icon')->label(__('Icon'))->options($icons)->required(),
+                        SvgUpload::make('icon')
+                            ->label(__('Icon'))
+                            ->disk('uploads')
+                            ->directory('home-indicators')->preventFilePathTampering()
+                            ->required()
+                            ->columnSpanFull(),
+
                     ]),
             ]),
         ]);

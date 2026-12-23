@@ -21,7 +21,7 @@
                     'border-s border-[#555154]' => $loop->index % 2 !== 0,
                     'lg:border-s lg:border-[#555154]' => $loop->index % 4 !== 0,
                 ])>
-                    <img src="{{ asset('images/mola/site/home/'.$indicator['icon'].'.svg') }}" alt="" width="48" height="48" loading="lazy">
+                    <img src="{{ Storage::disk('uploads')->url($indicator['icon']) }}" alt="" class="size-12 object-contain" width="48" height="48" loading="lazy">
                     <dt class="order-last font-semibold sm:text-xl sm:leading-8 wrap-break-word">{{ SiteSettings::translation($indicator['label']) }}</dt>
                     <dd class="mt-6 text-4xl leading-tight font-bold tabular-nums sm:text-5xl xl:text-[55px] xl:leading-[76px]"><bdi>{{ str_pad((string) $indicator['value'], 2, '0', STR_PAD_LEFT) }}</bdi></dd>
                 </div>

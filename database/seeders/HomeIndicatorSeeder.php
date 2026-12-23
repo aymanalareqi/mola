@@ -4,12 +4,24 @@ namespace Database\Seeders;
 
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class HomeIndicatorSeeder extends Seeder
 {
     public function run(): void
     {
-        Setting::query()->firstOrCreate(['key' => 'homepage_indicators'], [
+        $disk = Storage::disk('uploads');
+        $paths = [];
+        foreach (['mandates', 'organization', 'legislation', 'sections'] as $name) {
+            $path = "home-indicators/{$name}.svg";
+            $paths[$name] = $path;
+            if ($disk->missing($path) && ! $disk->put($path, file_get_contents(public_path("images/mola/site/home/{$name}.svg")), 'public')) {
+                throw new RuntimeException("Unable to seed {$path}");
+            }
+        }
+
+        $setting = Setting::query()->firstOrNew(['key' => 'homepage_indicators'], [
             'group' => 'homepage',
             'value' => [
                 ['icon' => 'mandates', 'value' => 26, 'label' => ['ar' => 'مهمة واختصاصًا', 'en' => 'Mandates and responsibilities']],
@@ -18,5 +30,15 @@ class HomeIndicatorSeeder extends Seeder
                 ['icon' => 'sections', 'value' => 9, 'label' => ['ar' => 'أقسام رئيسية', 'en' => 'Main sections']],
             ],
         ]);
+
+        $indicators = $setting->value;
+        foreach ($indicators as $index => $indicator) {
+            if (isset($paths[$indicator['icon']])) {
+                $indicators[$index]['icon'] = $paths[$indicator['icon']];
+            }
+        }
+
+        $setting->value = $indicators;
+        $setting->save();
     }
 }

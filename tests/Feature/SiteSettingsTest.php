@@ -7,11 +7,14 @@ use App\Models\Setting;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Repeater;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 it('protects the website settings page and applies each tab independently', function (): void {
+    Storage::fake('uploads');
     $facebookUrl = 'https://www.facebook.com/p/وزارة-الشؤون-القانونية-123/';
     $facebookAnchor = 'href="'.$facebookUrl.'" target="_blank" rel="noopener noreferrer"';
     $this->withoutVite();
@@ -56,11 +59,16 @@ it('protects the website settings page and applies each tab independently', func
 
         $publication = Publication::create(['type' => 'research', 'slug' => 'test-report', 'title' => ['ar' => 'دراسة'], 'published_at' => now()]);
         $page->set('data.homepage.homepage_publications', [(string) $publication->id])
-            ->set('data.homepage.homepage_indicators', [['label' => ['ar' => 'المهام', 'en' => 'Mandates'], 'value' => 26, 'icon' => 'mandates']])
+            ->set('data.homepage.homepage_indicators', [['label' => ['ar' => 'المهام', 'en' => 'Mandates'], 'value' => 26, 'icon' => []]])
+            ->set('data.homepage.homepage_indicators.0.icon', [UploadedFile::fake()->createWithContent('icon.svg', '<svg xmlns="http://www.w3.org/2000/svg"><circle r="5"/></svg>')])
             ->call('save', 'homepage')->assertHasNoErrors();
     } finally {
         $restoreRepeater();
     }
+
+    $icon = Setting::where('key', 'homepage_indicators')->sole()->value[0]['icon'];
+    Storage::disk('uploads')->assertExists($icon);
+    expect($icon)->toStartWith('home-indicators/')->toEndWith('.svg');
 
     expect(Setting::query()->where('group', 'general')->pluck('key')->all())
         ->toEqualCanonicalizing(['site_name', 'footer_description'])

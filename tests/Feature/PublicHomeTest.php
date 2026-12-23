@@ -73,7 +73,7 @@ it('shows published homepage selections and configured indicators', function ():
 
     SiteSettings::save('homepage', [
         'homepage_publications' => [$publications[2]->id, $publications[3]->id, $publications[0]->id],
-        'homepage_indicators' => [['label' => ['ar' => 'أقسام الموقع'], 'icon' => 'sections', 'value' => 9]],
+        'homepage_indicators' => [['label' => ['ar' => 'أقسام الموقع'], 'icon' => 'home-indicators/sections.svg', 'value' => 9]],
     ]);
 
     $this->get('/en')->assertOk()
@@ -116,10 +116,24 @@ it('renders all published slides in order on the initial response', function ():
 });
 
 it('seeds the four homepage indicators without replacing editorial choices', function (): void {
+    Storage::fake('uploads');
     $this->seed(HomeIndicatorSeeder::class);
+    foreach (['mandates', 'organization', 'legislation', 'sections'] as $name) {
+        Storage::disk('uploads')->assertExists("home-indicators/{$name}.svg");
+    }
 
     $this->get('/')->assertOk()->assertSeeTextInOrder(['مهمة واختصاصًا', '26', 'مجموعات تنظيمية', '05', 'تصنيفات للتشريعات', '04', 'أقسام رئيسية', '09']);
     $this->get('/en')->assertOk()->assertSeeText('Organizational groups');
+
+    $rows = SiteSettings::current()->values['homepage_indicators'];
+    $rows[0]['icon'] = 'sections';
+    $rows[1]['icon'] = 'home-indicators/custom.svg';
+    $rows[1]['value'] = 77;
+    SiteSettings::save('homepage', ['homepage_indicators' => $rows]);
+    $this->seed(HomeIndicatorSeeder::class);
+    $rows[0]['icon'] = 'home-indicators/sections.svg';
+    expect(SiteSettings::current()->values['homepage_indicators'])->toEqual($rows);
+    $this->get('/en')->assertSee(Storage::disk('uploads')->url($rows[1]['icon']));
 
     SiteSettings::save('homepage', ['homepage_indicators' => []]);
     $this->seed(HomeIndicatorSeeder::class);
