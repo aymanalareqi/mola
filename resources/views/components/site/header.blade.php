@@ -84,7 +84,7 @@
                                     x-transition:leave="motion-safe:transition motion-safe:duration-100 motion-safe:ease-in"
                                     x-transition:enter-start="opacity-0 -translate-y-1"
                                     x-transition:leave-end="opacity-0 -translate-y-1"
-                                    class="absolute start-0 top-full z-20 pt-9">
+                                    class="absolute start-0 top-full z-20 pt-1.5">
                                     <x-site.header-links :links="$children" :current-route="$currentRoute" />
                                 </div>
                             @endif
