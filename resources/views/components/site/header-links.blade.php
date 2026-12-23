@@ -2,15 +2,17 @@
 @props(['links', 'currentRoute', 'mobile' => false])
 
 <ul @class([
-    'grid gap-1 text-base leading-snug whitespace-normal',
-    'my-1 border-s border-site-border ps-2 ms-3' => $mobile,
-    'rounded-xl border border-site-border bg-white p-2 shadow-lg' => ! $mobile,
+    'grid text-base leading-snug whitespace-normal',
+    'my-1 gap-1 border-s border-site-border ps-2 ms-3' => $mobile,
+    'w-max min-w-[196px] max-w-[260px] rounded-xl border border-site-night/10 bg-white p-1.5 shadow-[0_6px_20px_rgba(23,25,29,0.09)]' => ! $mobile,
 ])>
     @foreach ($links as $route => $label)
         <li>
             <a href="{{ PublicUrl::route($route) }}" @if ($currentRoute === $route) aria-current="page" @endif
                 @class([
-                    'flex min-h-11 items-center rounded-lg px-3 py-2 hover:bg-site-red/10 hover:text-site-red focus-visible:outline-2 focus-visible:outline-site-red',
+                    'flex h-full items-center rounded-lg px-3 py-2 hover:bg-site-red/5 hover:text-site-red focus-visible:bg-site-red/5 focus-visible:text-site-red focus-visible:outline-2 focus-visible:outline-site-red motion-safe:transition-colors',
+                    'min-h-11' => $mobile,
+                    'min-h-10 text-[15px]' => ! $mobile,
                     'bg-site-red/10 font-semibold text-site-red' => $currentRoute === $route,
                 ])>{{ __($label) }}</a>
         </li>

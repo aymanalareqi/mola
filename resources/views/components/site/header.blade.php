@@ -62,31 +62,22 @@
                 'services.request-follow-up' => 'website.service_requests.follow_up',
             ]),
         ],
-        ($onHome ? 'website.home.contact' : 'website.navigation.contact_support') => ['route' => 'contact.index'],
+        'website.home.contact' => ['route' => 'contact.index'],
     ];
     $sectionActive = fn (string $route): bool => $currentRoute === $route
         || (str_ends_with($route, '.index') && str_starts_with($currentRoute, substr($route, 0, -5)));
 @endphp
 
-<header @class(['relative z-10', 'border-b border-[#f2f1ee] bg-white' => ! $onHome])>
-    <div @class([
-        'site-container flex min-h-(--site-header-height) items-center justify-between gap-2 sm:gap-3',
-        'xl:pb-1 xl:w-[min(100%-5rem,85rem)]' => $onHome,
-    ])>
+<header @class(['relative z-10', 'shadow-[inset_0_-1px_0_#f2f1ee] bg-white' => ! $onHome])>
+    <div class="site-container flex min-h-(--site-header-height) items-center justify-between gap-2 sm:gap-3 xl:w-[min(100%-5rem,85rem)] xl:pb-1">
         <a href="{{ $homeUrl }}" aria-label="{{ $siteName }}" class="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold xl:shrink-0">
-            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="" width="390" height="87" @class([
-                'h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 rtl:object-right',
-                'xl:h-[51px] xl:w-[220px] ltr:xl:max-[1360px]:w-[180px]' => $onHome,
-                'xl:h-[58px] xl:w-[260px] xl:max-[1440px]:w-[220px] ltr:xl:max-[1360px]:w-[190px]' => ! $onHome,
-            ])>
+            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="" width="390" height="87" class="h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 xl:h-[51px] xl:w-[220px] ltr:xl:max-[1360px]:w-[180px] rtl:object-right">
         </a>
 
-        <nav aria-label="{{ __('website.navigation.main') }}" class="hidden xl:block">
-            <ul @class([
-                'flex items-center gap-2 whitespace-nowrap text-sm leading-[26px] text-site-night ltr:text-[13px] ltr:max-[1400px]:gap-1',
-                'rtl:min-[1360px]:text-base rtl:min-[1440px]:text-lg' => $onHome,
-                'rtl:min-[1440px]:gap-3 rtl:min-[1400px]:text-base' => ! $onHome,
-            ])>
+        <nav aria-label="{{ __('website.navigation.main') }}" class="hidden xl:block"
+            x-data="{ menu: null, pinned: false, close() { this.menu = null; this.pinned = false } }"
+            @click.outside="close()">
+            <ul class="flex items-center gap-2 whitespace-nowrap text-sm leading-[26px] text-site-night ltr:text-[13px] ltr:max-[1400px]:gap-1 rtl:min-[1360px]:text-base rtl:min-[1440px]:text-lg">
                 @foreach ($sections as $label => $section)
                     @php
                         $route = $section['route'] ?? null;
@@ -97,12 +88,11 @@
                     @if ($route)
                         <li class="relative"
                             @if ($children)
-                                x-data="{ expanded: false, pinned: false }"
-                                @pointerenter="if ($event.pointerType === 'mouse') expanded = true"
-                                @pointerleave="if ($event.pointerType === 'mouse' && !pinned && !$el.querySelector(':focus-visible')) expanded = false"
-                                @click.outside="expanded = pinned = false"
-                                @focusout="if (!$el.contains($event.relatedTarget)) expanded = pinned = false"
-                                @keydown.escape="if (expanded) { $event.stopPropagation(); expanded = pinned = false; $refs.toggle.focus() }"
+                                x-data="{ id: {{ $loop->iteration }}, get expanded() { return this.menu === this.id } }"
+                                @pointerenter="if ($event.pointerType === 'mouse' && !expanded) { menu = id; pinned = false }"
+                                @pointerleave="if (expanded && $event.pointerType === 'mouse' && !pinned && !$el.querySelector(':focus-visible')) close()"
+                                @focusout="if (expanded && !$el.contains($event.relatedTarget)) close()"
+                                @keydown.escape="if (expanded) { $event.stopPropagation(); close(); $refs.toggle.focus() }"
                             @endif
                         >
                             <div @class([
@@ -111,22 +101,31 @@
                             ])>
                                 <a href="{{ $route === 'home' ? $homeUrl : PublicUrl::route($route) }}"
                                     @if ($currentRoute === $route) aria-current="page" @elseif ($active) aria-current="location" @endif
-                                    class="flex min-h-11 items-center rounded-sm hover:text-site-red focus-visible:outline-2 focus-visible:outline-site-red">{{ __($label) }}</a>
+                                    class="grid min-h-11 items-center rounded-sm hover:text-site-red focus-visible:outline-2 focus-visible:outline-site-red">
+                                    <span class="col-start-1 row-start-1">{{ __($label) }}</span>
+                                    {{-- Reserve the active label width so navigation stays aligned between pages. --}}
+                                    <span aria-hidden="true" class="invisible col-start-1 row-start-1 font-bold">{{ __($label) }}</span>
+                                </a>
 
                                 @if ($children)
                                     <button type="button" x-ref="toggle" aria-expanded="false" x-bind:aria-expanded="expanded.toString()"
                                         aria-controls="site-menu-{{ $loop->iteration }}"
                                         aria-label="{{ __('website.navigation.submenu', ['section' => __($label)]) }}"
-                                        @click="expanded = !pinned; pinned = expanded"
+                                        @click="if (expanded && pinned) close(); else { menu = id; pinned = true }"
                                         class="grid h-11 w-5 shrink-0 cursor-pointer place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-site-red">
-                                        <img src="{{ asset('images/mola/site/header/chevron.svg') }}" alt="" x-bind:class="{ 'rotate-180': expanded }">
+                                        <img src="{{ asset('images/mola/site/header/chevron.svg') }}" alt="" class="motion-safe:transition-transform motion-safe:duration-200" x-bind:class="{ 'rotate-180': expanded }">
                                     </button>
                                 @endif
                             </div>
 
                             @if ($children)
-                                <div id="site-menu-{{ $loop->iteration }}" hidden x-bind:hidden="!expanded"
-                                    class="absolute start-0 top-full z-20 w-max max-w-72 pt-2">
+                                <div id="site-menu-{{ $loop->iteration }}" x-show="expanded" style="display: none"
+                                    x-bind:inert="!expanded"
+                                    x-transition:enter="motion-safe:transition motion-safe:duration-150 motion-safe:ease-out"
+                                    x-transition:leave="motion-safe:transition motion-safe:duration-100 motion-safe:ease-in"
+                                    x-transition:enter-start="opacity-0 -translate-y-1"
+                                    x-transition:leave-end="opacity-0 -translate-y-1"
+                                    class="absolute start-0 top-full z-20 pt-9">
                                     <x-site.header-links :links="$children" :current-route="$currentRoute" />
                                 </div>
                             @endif
