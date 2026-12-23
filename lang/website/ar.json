@@ -109,7 +109,7 @@
     "website.search.scopes.publications": "الإصدارات",
     "website.search.scopes.library": "المكتبة القانونية",
     "website.search.results": "نتائج البحث",
-    "website.search.results_for": "نتائج البحث عن «:query»",
+    "website.search.results_for": "{1} نتيجة واحدة للبحث عن «:query»|{2} نتيجتان للبحث عن «:query»|[3,10] :count نتائج البحث عن «:query»|[11,*] :count نتيجة للبحث عن «:query»|{0} لا نتائج للبحث عن «:query»",
     "website.search.empty_query": "أدخل كلمة أو رقمًا للبحث.",
     "website.search.no_results": "لا توجد نتائج مطابقة للبحث.",
     "website.brand.name": "وزارة الشؤون القانونية",

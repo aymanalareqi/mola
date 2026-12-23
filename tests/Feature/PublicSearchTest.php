@@ -14,6 +14,7 @@ it('searches the four public legal sections and opens results in the selected la
         'slug' => 'justice-issue',
         'issue_number' => '724',
         'title' => ['ar' => 'عدد العدالة'],
+        'description' => ['ar' => 'تفاصيل العدد الرسمي'],
         'published_on' => today(),
         'is_active' => true,
     ];
@@ -49,6 +50,10 @@ it('searches the four public legal sections and opens results in the selected la
         ->assertOk()
         ->assertSeeText('دستور العدالة')
         ->assertSeeText('عدد العدالة')
+        ->assertSeeText('تفاصيل العدد الرسمي')
+        ->assertSeeText('4 results for “العدالة”')
+        ->assertDontSee('images/mola/site/search/more.svg')
+        ->assertDontSee('id="public-search-query"', false)
         ->assertSeeText('دليل العدالة')
         ->assertSeeText('Reference on justice')
         ->assertDontSeeText('العدالة مسودة')
@@ -61,7 +66,9 @@ it('searches the four public legal sections and opens results in the selected la
     $this->get('/search?'.http_build_query(['q' => 'العدالة', 'scope' => 'library']))
         ->assertOk()->assertSeeText('مرجع العدالة')->assertDontSeeText('دليل العدالة');
     $this->get('/search?'.http_build_query(['q' => '٧٢٤', 'scope' => 'gazette']))
-        ->assertOk()->assertSeeText('عدد العدالة');
+        ->assertOk()->assertSeeText('عدد العدالة')
+        ->assertSeeText('نتيجة واحدة للبحث عن «٧٢٤»')
+        ->assertSee('value="gazette" checked', false);
     $this->get('/en/publications/guides?item=justice-guide')
         ->assertOk()->assertSeeText('دليل العدالة')->assertDontSeeText('Unrelated guide');
     $this->get('/en/search?q=%25')->assertOk()->assertSeeText('No results match your search.');

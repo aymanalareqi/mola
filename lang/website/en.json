@@ -109,7 +109,7 @@
     "website.search.scopes.publications": "Publications",
     "website.search.scopes.library": "Legal Library",
     "website.search.results": "Search results",
-    "website.search.results_for": "Results for “:query”",
+    "website.search.results_for": "{1} :count result for “:query”|[0,*] :count results for “:query”",
     "website.search.empty_query": "Enter a keyword or number to search.",
     "website.search.no_results": "No results match your search.",
     "website.brand.name": "Ministry of Legal Affairs",

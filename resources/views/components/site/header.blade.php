@@ -3,7 +3,7 @@
 @use(App\Support\PublicUrl)
 @use(Mcamara\LaravelLocalization\Facades\LaravelLocalization)
 
-@props(['siteName'])
+@props(['siteName', 'searchTerm' => null, 'searchScope' => 'all'])
 
 @php
     $isArabic = app()->getLocale() === 'ar';
@@ -11,6 +11,7 @@
     $currentRoute = str_replace('.localized.', '.', request()->route()?->getName() ?? '');
     $consultationService = ElectronicService::publishedConsultation();
     $onHome = $currentRoute === 'home';
+    $hasSearchDialog = $onHome || $searchTerm !== null;
     $sections = [
         'website.navigation.home' => ['route' => 'home'],
         'website.navigation.ministry' => [
@@ -139,13 +140,14 @@
 
         <div class="flex shrink-0 items-center gap-1 xl:gap-1.5" x-data>
             <a href="{{ PublicUrl::route('search.index') }}" aria-label="{{ __('website.news.search_button') }}"
-                @if ($onHome) aria-haspopup="dialog" @click.prevent="$refs.homeSearch.showModal()" @endif
+                @if ($hasSearchDialog) aria-haspopup="dialog" @click.prevent="$refs.homeSearch.showModal()" @endif
                 class="grid size-10 place-items-center rounded-full hover:bg-site-night/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
                 <img src="{{ asset('images/mola/site/search/header-magnifier.svg') }}" alt="">
             </a>
 
-            @if ($onHome)
+            @if ($hasSearchDialog)
                 <dialog x-ref="homeSearch" aria-labelledby="home-search-dialog-title" @click.self="$el.close()"
+                    @keydown.escape.prevent="$el.close()"
                     class="m-auto w-[min(600px,100%-2rem)] rounded-[14px] bg-white text-site-ink backdrop:bg-site-night/65 backdrop:backdrop-blur-sm">
                     <form action="{{ PublicUrl::route('search.index') }}" method="get" class="grid gap-4 p-6">
                         <div class="flex items-center justify-between">
@@ -155,10 +157,13 @@
                             </button>
                         </div>
                         <div class="flex gap-2.5">
-                            <input id="home-search-input" name="q" type="search" required autofocus maxlength="100"
+                            <input id="home-search-input" name="q" value="{{ $searchTerm }}" type="search" required autofocus maxlength="100"
                                 placeholder="{{ __('website.laws.search') }}" class="min-w-0 flex-1 rounded-[10px] border border-site-border px-4 focus:outline-site-red">
                             <button class="min-h-12.5 cursor-pointer rounded-[10px] bg-site-red px-4 font-semibold text-white hover:bg-site-red-hover sm:w-28">{{ __('website.news.search_button') }}</button>
                         </div>
+                        @if ($searchTerm !== null)
+                            <x-site.search-scopes :scope="$searchScope" />
+                        @endif
                     </form>
                 </dialog>
             @endif

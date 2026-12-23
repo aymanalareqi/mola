@@ -47,10 +47,12 @@ class PublicSearchController extends Controller
 
             $results->through(function (\stdClass $row) use ($locale): array {
                 $titles = json_decode($row->title, true);
-                $title = filled($titles[$locale] ?? null) ? $titles[$locale] : ($titles['ar'] ?? '');
+                $summaries = json_decode($row->excerpt ?? '[]', true);
+                $summary = filled($summaries[$locale] ?? null) ? $summaries[$locale] : ($summaries['ar'] ?? '');
 
                 return [
-                    'title' => $title,
+                    'title' => filled($titles[$locale] ?? null) ? $titles[$locale] : ($titles['ar'] ?? ''),
+                    'summary' => Str::squish(strip_tags($summary)),
                     'scope' => $row->scope,
                     'url' => match ($row->scope) {
                         'legislation' => $row->slug === LegalDocument::CONSTITUTION
@@ -140,6 +142,7 @@ class PublicSearchController extends Controller
         });
 
         return $query->select('id', 'slug', 'title', 'updated_at')
+            ->addSelect($scope === 'gazette' ? 'description as excerpt' : 'summary as excerpt')
             ->selectRaw("? as scope, {$kind} as kind", [$scope])->toBase();
     }
 }
