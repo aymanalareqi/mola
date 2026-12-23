@@ -200,11 +200,53 @@
         },
         "blocks": [
             {
-                "layout": "empty",
+                "layout": "departments",
                 "title": {
-                    "ar": "المحتوى غير متوفر",
-                    "en": "Content is not available"
-                }
+                    "ar": "القطاعات والإدارات",
+                    "en": "Sectors and Departments"
+                },
+                "items": [
+                    {
+                        "title": {
+                            "ar": "قطاع الإفتاء والتشريع",
+                            "en": "Legal Opinions and Legislation"
+                        },
+                        "body": {
+                            "ar": "الإدارة العامة للتشريع\nالإدارة العامة للإفتاء\nالإدارة العامة للاتفاقيات والمعاهدات والعقود",
+                            "en": "General Directorate of Legislation\nGeneral Directorate of Legal opinions\nGeneral Directorate of Agreements, treaties, and contracts"
+                        }
+                    },
+                    {
+                        "title": {
+                            "ar": "قطاع قضايا الدولة",
+                            "en": "State Litigation"
+                        },
+                        "body": {
+                            "ar": "الإدارة العامة لقضايا الدولة\nالإدارة العامة للمنازعات الخارجية\nالإدارة العامة للتحكيم الحكومي",
+                            "en": "General Directorate of State cases\nGeneral Directorate of External disputes\nGeneral Directorate of Government arbitration"
+                        }
+                    },
+                    {
+                        "title": {
+                            "ar": "قطاع الجريدة الرسمية والبحوث",
+                            "en": "Official Gazette and Research"
+                        },
+                        "body": {
+                            "ar": "الإدارة العامة للجريدة الرسمية\nالإدارة العامة للإصدار والتوثيق\nالإدارة العامة للبحوث والمعلومات\nالإدارة العامة لمعالجة البيانات",
+                            "en": "General Directorate of Official Gazette\nGeneral Directorate of Publishing and documentation\nGeneral Directorate of Research and information\nGeneral Directorate of Data processing"
+                        }
+                    },
+                    {
+                        "title": {
+                            "ar": "قطاع الرقابة والتوعية القانونية",
+                            "en": "Legal Oversight and Awareness"
+                        },
+                        "body": {
+                            "ar": "الإدارة العامة للرقابة القانونية\nالإدارة العامة للتوعية القانونية\nالإدارة العامة للفروع\nالإدارة العامة للدراسات القانونية",
+                            "en": "General Directorate of Legal oversight\nGeneral Directorate of Legal awareness\nGeneral Directorate of Branches\nGeneral Directorate of Legal studies"
+                        }
+                    }
+                ]
             }
         ]
     }

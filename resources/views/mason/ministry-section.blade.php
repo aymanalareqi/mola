@@ -68,8 +68,8 @@
     <section @class([
         'min-w-0',
         'rounded-2xl border border-site-border p-5 sm:p-[34px]' => ! $inArticle,
-        'bg-white' => ! $inArticle && in_array($layout, ['organization', 'numbered'], true),
-        'bg-site-paper' => ! $inArticle && ! in_array($layout, ['organization', 'numbered'], true),
+        'bg-white' => ! $inArticle && in_array($layout, ['organization', 'departments', 'numbered'], true),
+        'bg-site-paper' => ! $inArticle && ! in_array($layout, ['organization', 'departments', 'numbered'], true),
     ])>
         <h2 class="mb-8 flex items-center gap-3 border-b border-site-border pb-5 text-2xl font-semibold text-site-night">
             <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
@@ -101,6 +101,9 @@
                         </li>
                     @endforeach
                 </ol>
+                @break
+            @case('departments')
+                @include('mason.ministry-departments')
                 @break
             @case('organization')
                 @include('mason.ministry-organization', ['leaders' => array_values($lines($body))])

@@ -51,6 +51,7 @@ abstract class MinistrySection extends Brick
             'numbered' => Ministry\NumberedListSection::class,
             'biography' => Ministry\BiographySection::class,
             'organization' => Ministry\OrganizationSection::class,
+            'departments' => Ministry\DepartmentsSection::class,
             'gallery' => Ministry\GallerySection::class,
             'empty' => Ministry\EmptyStateSection::class,
         ];
@@ -116,7 +117,7 @@ abstract class MinistrySection extends Brick
                     ->directory(MinistryValueIcon::DIRECTORY)
                     ->preventFilePathTampering(allowFilePathUsing: static::isSavedMediaPath(...))
                     ->visible(static::LAYOUT === 'values'),
-            ])->defaultItems(0)->maxItems(40)->visible(in_array(static::LAYOUT, ['values', 'organization', 'biography'], true)),
+            ])->defaultItems(0)->maxItems(40)->visible(in_array(static::LAYOUT, ['values', 'organization', 'departments', 'biography'], true)),
         ]);
     }
 

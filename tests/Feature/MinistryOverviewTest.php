@@ -235,7 +235,7 @@ it('publishes each Ministry route with its Mason content and active navigation',
     $this->get('/en/ministry/biography')->assertSeeText('Education');
     $this->get('/en/ministry/mandates')->assertSeeText('Represent the state');
     $this->get('/en/ministry/organization')->assertSeeText('Ministry Council');
-    $this->get('/en/ministry/departments')->assertSeeText('Content is not available');
+    $this->get('/en/ministry/departments')->assertSeeText('General Directorate of Data processing')->assertDontSeeText('Ministry Council');
 });
 
 it('uploads an SVG in the values brick and keeps the other icons from older content', function (): void {

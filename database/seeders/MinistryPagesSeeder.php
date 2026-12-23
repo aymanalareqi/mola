@@ -12,9 +12,11 @@ use RuntimeException;
 
 class MinistryPagesSeeder extends Seeder
 {
-    public function run(): void
+    public function run(bool $structureOnly = false): void
     {
-        $this->call(MinistryOverviewSeeder::class);
+        if (! $structureOnly) {
+            $this->call(MinistryOverviewSeeder::class);
+        }
 
         $source = file_get_contents(__DIR__.'/assets/ministry-content.json');
         if ($source === false) {
@@ -23,7 +25,7 @@ class MinistryPagesSeeder extends Seeder
         $pages = json_decode($source, true, flags: JSON_THROW_ON_ERROR);
 
         foreach (MinistryPage::cases() as $position => $page) {
-            if ($page === MinistryPage::Overview) {
+            if ($page === MinistryPage::Overview || ($structureOnly && ! in_array($page, [MinistryPage::Organization, MinistryPage::Departments], true))) {
                 continue;
             }
 
@@ -38,19 +40,28 @@ class MinistryPagesSeeder extends Seeder
             };
 
             $content = $pages[$page->name];
-            ContentPage::query()->firstOrCreate(['slug' => $page->value], [
+            $record = ContentPage::query()->firstOrCreate(['slug' => $page->value], [
                 'title' => $content['title'],
                 'summary' => ['ar' => 'تعرّف على وزارة الشؤون القانونية', 'en' => 'Learn about the Ministry of Legal Affairs'],
                 'is_active' => true,
                 'sort_order' => $position + 1,
                 'content' => array_map(MinistrySection::block(...), $content['blocks']),
             ]);
+
+            $blocks = $record->masonContent();
+            $isPlaceholder = count($blocks) === 1
+                && ($blocks[0]['attrs']['id'] ?? null) === \App\Mason\Ministry\EmptyStateSection::getId();
+
+            if (in_array($page, [MinistryPage::Organization, MinistryPage::Departments], true)
+                && ($blocks === [] || ($page === MinistryPage::Departments && $isPlaceholder))) {
+                $record->update(['content' => array_map(MinistrySection::block(...), $content['blocks'])]);
+            }
         }
 
-        $this->seedPageIcons();
+        $this->seedPageIcons($structureOnly);
     }
 
-    private function seedPageIcons(): void
+    private function seedPageIcons(bool $structureOnly): void
     {
         $icons = [
             MinistryPage::Overview->value => 'info.svg',
@@ -62,6 +73,10 @@ class MinistryPagesSeeder extends Seeder
         ];
 
         foreach ($icons as $slug => $filename) {
+            if ($structureOnly && ! in_array($slug, [MinistryPage::Organization->value, MinistryPage::Departments->value], true)) {
+                continue;
+            }
+
             $path = ContentPage::ICON_DIRECTORY.'/'.$filename;
 
             if (! Storage::exists($path) && Storage::putFileAs(
