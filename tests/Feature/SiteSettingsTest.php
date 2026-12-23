@@ -62,6 +62,20 @@ it('protects the website settings page and applies each tab independently', func
             ->set('data.homepage.homepage_indicators', [['label' => ['ar' => 'المهام', 'en' => 'Mandates'], 'value' => 26, 'icon' => []]])
             ->set('data.homepage.homepage_indicators.0.icon', [UploadedFile::fake()->createWithContent('icon.svg', '<svg xmlns="http://www.w3.org/2000/svg"><circle r="5"/></svg>')])
             ->call('save', 'homepage')->assertHasNoErrors();
+        $page->set('data.navigation.header_menu', [
+            ['kind' => 'dropdown', 'label' => ['ar' => 'الرئيسية'], 'enabled' => true, 'children' => [
+                ['kind' => 'internal', 'route' => 'ministry.departments', 'label' => ['ar' => 'دليل القطاعات', 'en' => 'Sector directory'], 'enabled' => true],
+                ['kind' => 'internal', 'route' => 'contact.index', 'label' => ['ar' => 'رابط مخفي', 'en' => 'Hidden menu link'], 'enabled' => false],
+            ]],
+        ])->set('data.navigation.footer_menu', [
+            ['label' => ['ar' => 'روابط مفيدة', 'en' => 'Useful links'], 'enabled' => true, 'children' => [
+                ['kind' => 'external', 'url' => 'https://example.com/directory', 'label' => ['ar' => 'دليل خارجي', 'en' => 'External directory'], 'new_tab' => true, 'enabled' => true],
+            ]],
+        ])->call('save', 'navigation')->assertHasNoErrors();
+
+        $page->set('data.navigation.footer_menu.0.children.0.url', 'javascript:alert(1)')
+            ->call('save', 'navigation')
+            ->assertHasErrors(['data.navigation.footer_menu.0.children.0.url']);
     } finally {
         $restoreRepeater();
     }
@@ -91,6 +105,12 @@ it('protects the website settings page and applies each tab independently', func
         ->assertDontSee('https://x.com/mola_yemen');
     $this->get('/contact')->assertOk()->assertSeeText('عنوان جديد')->assertSeeText('موقع الوزارة');
     $this->get('/en')->assertOk()
+        ->assertSeeText('Sector directory')
+        ->assertSee('href="'.url('/en/ministry/departments').'"', false)
+        ->assertDontSeeText('Hidden menu link')
+        ->assertSeeText('Useful links')
+        ->assertSee('href="https://example.com/directory"', false)
+        ->assertSee('target="_blank" rel="noopener noreferrer"', false)
         ->assertSeeText('Mandates')
         ->assertSee($facebookAnchor, escape: false)
         ->assertSee('images/mola/site/contact/facebook.svg')

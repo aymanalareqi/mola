@@ -1,4 +1,4 @@
-@use(App\Support\PublicUrl)
+@use(App\Support\SiteNavigation)
 
 @props(['siteName', 'settings'])
 
@@ -6,25 +6,7 @@
     $wideFooter = request()->routeIs('home', 'search.index', 'search.localized.index');
     $socialLinks = $settings->socialLinks();
     $footerPlatforms = array_intersect(['youtube', 'instagram', 'facebook', 'telegram', 'linkedin', 'x'], array_keys($socialLinks));
-    $links = [
-        'website.navigation.ministry_overview' => 'ministry.index',
-        'website.navigation.legislation' => 'legislation.laws.index',
-        'website.navigation.minister_message' => 'ministry.message',
-        'website.navigation.sectors_departments' => 'ministry.departments',
-        'website.navigation.organizational_structure' => 'ministry.organization',
-        'website.navigation.legal_library' => 'legal-library.index',
-        'website.navigation.media_center' => 'news.index',
-        'website.navigation.press_releases' => 'press-releases.index',
-        'website.navigation.official_gazette' => 'gazette.index',
-        'website.navigation.publications' => 'publications.index',
-        'website.navigation.contact_information' => 'contact.index',
-        'website.navigation.electronic_services' => 'services.index',
-    ];
-    $groups = [
-        'website.navigation.about_ministry' => ['website.navigation.ministry_overview', 'website.navigation.minister_message', 'website.navigation.sectors_departments', 'website.navigation.organizational_structure'],
-        'website.navigation.legal_content' => ['website.navigation.legislation', 'website.navigation.official_gazette', 'website.navigation.legal_library', 'website.navigation.publications'],
-        'website.navigation.contact_support' => ['website.navigation.contact_information', 'website.navigation.media_center', 'website.navigation.electronic_services', 'website.navigation.press_releases'],
-    ];
+    $groups = SiteNavigation::items($settings->values['footer_menu'], groups: true);
 @endphp
 
 <footer class="site-footer bg-site-night text-white">
@@ -74,16 +56,13 @@
                 @endif
             </div>
 
-            @foreach ($groups as $heading => $items)
+            @foreach ($groups as $group)
                 <section>
-                    <h2 class="{{ $wideFooter ? 'mb-2.5 text-xl leading-8 font-semibold' : 'mb-3 font-bold' }}">{{ __($heading) }}</h2>
+                    <h2 class="{{ $wideFooter ? 'mb-2.5 text-xl leading-8 font-semibold' : 'mb-3 font-bold' }}">{{ $group['label'] }}</h2>
                     <ul class="text-site-on-dark {{ $wideFooter ? 'space-y-2.5 text-base leading-6' : 'space-y-2 text-sm' }}">
-                        @foreach ($items as $item)
-                            @if (isset($links[$item]))
-                                <li><a href="{{ PublicUrl::route($links[$item]) }}" class="rounded hover:underline focus-visible:outline-2 focus-visible:outline-site-gold">{{ __($item) }}</a></li>
-                            @else
-                                <li>{{ __($item) }}</li>
-                            @endif
+                        @foreach ($group['children'] as $item)
+                            <li><a href="{{ $item['url'] }}" @if ($item['new_tab']) target="_blank" rel="noopener noreferrer" @endif
+                                class="rounded hover:underline focus-visible:outline-2 focus-visible:outline-site-gold">{{ $item['label'] }}</a></li>
                         @endforeach
                     </ul>
                 </section>

@@ -1,70 +1,16 @@
-@use(App\Enums\MinistryPage)
-@use(App\Models\ElectronicService)
+@use(App\Support\SiteNavigation)
 @use(App\Support\PublicUrl)
 @use(Mcamara\LaravelLocalization\Facades\LaravelLocalization)
 
-@props(['siteName', 'searchTerm' => null, 'searchScope' => 'all'])
+@props(['siteName', 'searchTerm' => null, 'searchScope' => 'all', 'settings'])
 
 @php
     $isArabic = app()->getLocale() === 'ar';
     $homeUrl = route('home', ['locale' => $isArabic ? null : app()->getLocale()]);
     $currentRoute = str_replace('.localized.', '.', request()->route()?->getName() ?? '');
-    $consultationService = ElectronicService::publishedConsultation();
     $onHome = $currentRoute === 'home';
     $hasSearchDialog = $onHome || $searchTerm !== null;
-    $sections = [
-        'website.navigation.home' => ['route' => 'home'],
-        'website.navigation.ministry' => [
-            'route' => 'ministry.index',
-            'children' => collect(MinistryPage::cases())->mapWithKeys(fn (MinistryPage $page) => [
-                'ministry.'.$page->routeSuffix() => $page->navigationLabel(),
-            ])->all(),
-        ],
-        'website.navigation.legislation' => [
-            'route' => 'legislation.laws.index',
-            'children' => [
-                'legislation.index' => 'website.legislation.constitution',
-                'legislation.laws.index' => 'website.legislation.laws',
-                'legislation.regulations.index' => 'website.legislation.regulations',
-                'legislation.agreements.index' => 'website.legislation.agreements',
-                'legislation.treaties.index' => 'website.legislation.treaties',
-            ],
-        ],
-        'website.navigation.publications' => [
-            'route' => 'publications.index',
-            'children' => [
-                'publications.index' => 'website.publications.research',
-                'publications.guides' => 'website.publications.guides',
-            ],
-        ],
-        'website.navigation.official_gazette' => [
-            'route' => 'gazette.about',
-            'children' => [
-                'gazette.about' => 'website.gazette.about',
-                'gazette.index' => 'website.gazette.archive',
-            ],
-        ],
-        'website.navigation.legal_library' => ['route' => 'legal-library.index'],
-        'website.navigation.media_center' => [
-            'route' => 'news.index',
-            'children' => [
-                'news.index' => 'website.news.title',
-                'events.index' => 'website.events.title',
-                'press-releases.index' => 'website.navigation.press_releases',
-                'photos.index' => 'website.photos.title',
-                'videos.index' => 'website.videos.title',
-            ],
-        ],
-        'website.navigation.electronic_services' => [
-            'route' => 'services.index',
-            'children' => array_filter([
-                'services.index' => 'website.services.directory',
-                'services.consultation' => $consultationService?->title,
-                'services.request-follow-up' => 'website.service_requests.follow_up',
-            ]),
-        ],
-        'website.home.contact' => ['route' => 'contact.index'],
-    ];
+    $sections = SiteNavigation::items($settings->values['header_menu']);
     $sectionActive = fn (string $route): bool => $currentRoute === $route
         || (str_ends_with($route, '.index') && str_starts_with($currentRoute, substr($route, 0, -5)));
 @endphp
@@ -88,14 +34,15 @@
             x-data="{ menu: null, pinned: false, close() { this.menu = null; this.pinned = false } }"
             @click.outside="close()">
             <ul class="flex items-center gap-2 whitespace-nowrap text-sm leading-[26px] text-site-night ltr:text-[13px] ltr:max-[1400px]:gap-1 rtl:min-[1360px]:text-base rtl:min-[1440px]:text-lg">
-                @foreach ($sections as $label => $section)
+                @foreach ($sections as $section)
                     @php
-                        $route = $section['route'] ?? null;
+                        $route = $section['route'];
+                        $label = $section['label'];
                         $children = $section['children'] ?? [];
-                        $active = collect(array_keys($children))->contains($sectionActive) || ($route && $sectionActive($route));
+                        $active = collect($children)->pluck('route')->filter()->contains($sectionActive) || ($route && $sectionActive($route));
                     @endphp
 
-                    @if ($route)
+                    @if ($section['url'] || $children)
                         <li class="relative"
                             @if ($children)
                                 x-data="{ id: {{ $loop->iteration }}, get expanded() { return this.menu === this.id } }"
@@ -109,22 +56,24 @@
                                 'relative flex min-h-11 items-center',
                                 'font-bold after:pointer-events-none after:absolute after:top-[calc(50%+19px)] after:left-1/2 after:h-[18px] after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-site-red' => $active,
                             ])>
-                                <a href="{{ $route === 'home' ? $homeUrl : PublicUrl::route($route) }}"
-                                    @if ($currentRoute === $route) aria-current="page" @elseif ($active) aria-current="location" @endif
-                                    class="grid min-h-11 items-center rounded-sm hover:text-site-red focus-visible:outline-2 focus-visible:outline-site-red">
-                                    <span class="col-start-1 row-start-1">{{ __($label) }}</span>
-                                    {{-- Reserve the active label width so navigation stays aligned between pages. --}}
-                                    <span aria-hidden="true" class="invisible col-start-1 row-start-1 font-bold">{{ __($label) }}</span>
-                                </a>
-
                                 @if ($children)
                                     <button type="button" x-ref="toggle" aria-expanded="false" x-bind:aria-expanded="expanded.toString()"
                                         aria-controls="site-menu-{{ $loop->iteration }}"
-                                        aria-label="{{ __('website.navigation.submenu', ['section' => __($label)]) }}"
+                                        aria-label="{{ __('website.navigation.submenu', ['section' => $label]) }}"
                                         @click="if (expanded && pinned) close(); else { menu = id; pinned = true }"
-                                        class="grid h-11 w-5 shrink-0 cursor-pointer place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-site-red">
+                                        class="flex h-11 items-center gap-1 cursor-pointer place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-site-red">
+                                        <span class="grid"><span class="col-start-1 row-start-1">{{ $label }}</span><span aria-hidden="true" class="invisible col-start-1 row-start-1 font-bold">{{ $label }}</span></span>
                                         <img src="{{ asset('images/mola/site/header/chevron.svg') }}" alt="" class="motion-safe:transition-transform motion-safe:duration-200" x-bind:class="{ 'rotate-180': expanded }">
                                     </button>
+                                @else
+                                    <a href="{{ $section['url'] }}"
+                                        @if ($section['new_tab']) target="_blank" rel="noopener noreferrer" @endif
+                                        @if ($currentRoute === $route) aria-current="page" @elseif ($active) aria-current="location" @endif
+                                        class="grid min-h-11 items-center rounded-sm hover:text-site-red focus-visible:outline-2 focus-visible:outline-site-red">
+                                        <span class="col-start-1 row-start-1">{{ $label }}</span>
+                                        {{-- Reserve the active label width so navigation stays aligned between pages. --}}
+                                        <span aria-hidden="true" class="invisible col-start-1 row-start-1 font-bold">{{ $label }}</span>
+                                    </a>
                                 @endif
                             </div>
 
@@ -141,7 +90,7 @@
                             @endif
                         </li>
                     @else
-                        <li class="text-site-muted">{{ __($label) }}</li>
+                        <li class="text-site-muted">{{ $label }}</li>
                     @endif
                 @endforeach
             </ul>
@@ -200,11 +149,12 @@
 
                 <nav aria-label="{{ __('website.navigation.main') }}" class="absolute inset-x-4 top-full z-10 max-h-[calc(100dvh-var(--site-header-height)-1rem)] overflow-y-auto overscroll-contain rounded-xl border border-site-border bg-white p-3 shadow-xl sm:inset-x-8">
                     <ul class="grid gap-1">
-                        @foreach ($sections as $label => $section)
+                        @foreach ($sections as $section)
                             @php
-                                $route = $section['route'] ?? null;
+                                $route = $section['route'];
+                                $label = $section['label'];
                                 $children = $section['children'] ?? [];
-                                $active = collect(array_keys($children))->contains($sectionActive) || ($route && $sectionActive($route));
+                                $active = collect($children)->pluck('route')->filter()->contains($sectionActive) || ($route && $sectionActive($route));
                             @endphp
 
                             <li>
@@ -215,20 +165,21 @@
                                             'flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-site-red [&::-webkit-details-marker]:hidden',
                                             'bg-site-red/10 font-semibold text-site-red' => $active,
                                         ])>
-                                            {{ __($label) }}
+                                            {{ $label }}
                                             <img src="{{ asset('images/mola/site/header/chevron.svg') }}" alt="" class="shrink-0 group-open:rotate-180">
                                         </summary>
                                         <x-site.header-links :links="$children" :current-route="$currentRoute" :mobile="true" />
                                     </details>
-                                @elseif ($route)
-                                    <a href="{{ $route === 'home' ? $homeUrl : PublicUrl::route($route) }}"
+                                @elseif ($section['url'])
+                                    <a href="{{ $section['url'] }}"
+                                        @if ($section['new_tab']) target="_blank" rel="noopener noreferrer" @endif
                                         @if ($currentRoute === $route) aria-current="page" @endif
                                         @class([
                                             'flex min-h-11 items-center rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-site-red',
                                             'bg-site-red/10 font-semibold text-site-red' => $active,
-                                        ])>{{ __($label) }}</a>
+                                        ])>{{ $label }}</a>
                                 @else
-                                    <span class="flex min-h-11 items-center px-3 py-2 text-site-muted">{{ __($label) }}</span>
+                                    <span class="flex min-h-11 items-center px-3 py-2 text-site-muted">{{ $label }}</span>
                                 @endif
                             </li>
                         @endforeach

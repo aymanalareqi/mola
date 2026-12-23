@@ -373,5 +373,20 @@
     "Office hours": "ساعات العمل",
     "Phone numbers": "أرقام الهاتف",
     "Social media links": "روابط التواصل الاجتماعي",
-    "Settings saved": "تم حفظ الإعدادات"
+    "Settings saved": "تم حفظ الإعدادات",
+    "Navigation": "التنقل",
+    "Header navigation": "تنقل الهيدر",
+    "Footer navigation": "تنقل الفوتر",
+    "Add a link": "إضافة رابط",
+    "Add a group": "إضافة مجموعة",
+    "Submenu links": "روابط القائمة الفرعية",
+    "Group links": "روابط المجموعة",
+    "Visible": "ظاهر",
+    "Link type": "نوع الرابط",
+    "Internal page": "صفحة داخلية",
+    "External link": "رابط خارجي",
+    "Open in a new tab": "فتح في تبويب جديد",
+    "Page": "الصفحة",
+    "URL": "الرابط",
+    "Dropdown menu": "قائمة منسدلة"
 }

@@ -6,6 +6,7 @@ use App\Enums\AdminNavigationGroup;
 use App\Filament\Forms\Components\SvgUpload;
 use App\Models\Admin;
 use App\Models\Publication;
+use App\Support\SiteNavigation;
 use App\Support\SiteSettings as WebsiteSettings;
 use BackedEnum;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
@@ -16,17 +17,21 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Validation\Rule;
 use UnitEnum;
 
 class SiteSettings extends Page
@@ -46,6 +51,7 @@ class SiteSettings extends Page
         'general' => ['General settings', 'generalForm'],
         'contact' => ['Contact information', 'contactForm'],
         'social' => ['Social media links', 'socialForm'],
+        'navigation' => ['Navigation', 'navigationForm'],
         'homepage' => ['Homepage', 'homepageForm'],
     ];
 
@@ -72,7 +78,17 @@ class SiteSettings extends Page
         $settings = WebsiteSettings::current();
 
         foreach (self::TABS as $tab => [, $formName]) {
-            $this->getSchema($formName)?->fill($settings->group($tab));
+            $values = $settings->group($tab);
+            if ($tab === 'navigation') {
+                foreach ($values['header_menu'] as &$item) {
+                    if (! empty($item['children'])) {
+                        $item['kind'] = 'dropdown';
+                    }
+                }
+                unset($item);
+            }
+
+            $this->getSchema($formName)?->fill($values);
         }
     }
 
@@ -175,6 +191,65 @@ class SiteSettings extends Page
                     ]),
             ]),
         ]);
+    }
+
+    public function navigationForm(Schema $schema): Schema
+    {
+        return $schema->statePath('data.navigation')->components([
+            Section::make(__('Header navigation'))->columnSpanFull()->schema([
+                Repeater::make('header_menu')->hiddenLabel()->defaultItems(0)->collapsible()->collapsed()
+                    ->itemLabel(fn (array $state): string => WebsiteSettings::translation($state['label'] ?? []))
+                    ->addActionLabel(__('Add a link'))->schema([
+                        ...$this->navigationLinkFields(allowDropdown: true),
+                        $this->navigationLinks()->label(__('Submenu links'))
+                            ->visible(fn (Get $get): bool => $get('kind') === 'dropdown')
+                            ->minItems(1),
+                    ]),
+            ]),
+            Section::make(__('Footer navigation'))->columnSpanFull()->schema([
+                Repeater::make('footer_menu')->hiddenLabel()->defaultItems(0)->collapsible()->collapsed()
+                    ->itemLabel(fn (array $state): string => WebsiteSettings::translation($state['label'] ?? []))
+                    ->addActionLabel(__('Add a group'))->schema([
+                        $this->navigationLabelField(),
+                        Toggle::make('enabled')->label(__('Visible'))->default(true),
+                        $this->navigationLinks()->label(__('Group links')),
+                    ]),
+            ]),
+        ]);
+    }
+
+    private function navigationLinks(): Repeater
+    {
+        return Repeater::make('children')->defaultItems(0)->collapsible()->collapsed()
+            ->itemLabel(fn (array $state): string => WebsiteSettings::translation($state['label'] ?? []))
+            ->addActionLabel(__('Add a link'))->schema($this->navigationLinkFields());
+    }
+
+    private function navigationLabelField(): Component
+    {
+        return TextInput::make('label')->label(__('Label'))->maxLength(100)->live(onBlur: true)
+            ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'));
+    }
+
+    private function navigationLinkFields(bool $allowDropdown = false): array
+    {
+        return [
+            $this->navigationLabelField(),
+            Toggle::make('enabled')->label(__('Visible'))->default(true),
+            Select::make('kind')->label(__('Link type'))->options([
+                'internal' => __('Internal page'),
+                'external' => __('External link'),
+                ...($allowDropdown ? ['dropdown' => __('Dropdown menu')] : []),
+            ])->default('internal')->required()->live(),
+            Select::make('route')->label(__('Page'))->options(SiteNavigation::destinations())->searchable()
+                ->visible(fn (Get $get): bool => $get('kind') === 'internal')
+                ->required()->rule(Rule::in(array_keys(SiteNavigation::destinations()))),
+            TextInput::make('url')->label(__('URL'))->maxLength(2048)
+                ->visible(fn (Get $get): bool => $get('kind') === 'external')
+                ->required()->rule('url:http,https'),
+            Toggle::make('new_tab')->label(__('Open in a new tab'))->default(false)
+                ->visible(fn (Get $get): bool => $get('kind') === 'external'),
+        ];
     }
 
     public function save(string $tab): void

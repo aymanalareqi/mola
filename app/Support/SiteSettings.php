@@ -14,6 +14,7 @@ final class SiteSettings
         'general' => ['site_name', 'footer_description'],
         'contact' => ['address', 'working_hours', 'email', 'phones', 'map_url'],
         'social' => ['social_links'],
+        'navigation' => ['header_menu', 'footer_menu'],
         'homepage' => ['homepage_publications', 'homepage_indicators'],
     ];
 
@@ -84,6 +85,7 @@ final class SiteSettings
                 fn (array $link): ?string => is_string($link['url'] ?? null) ? $link['url'] : null,
                 Config::array('contact.social'),
             ),
+            ...SiteNavigation::defaults(),
             'homepage_publications' => [],
             'homepage_indicators' => [],
         ];

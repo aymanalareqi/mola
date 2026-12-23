@@ -26,7 +26,7 @@
         </a>
 
         <div class="relative isolate flex flex-1 flex-col bg-white [--site-header-height:92px] xl:[--site-header-height:110px]">
-            <x-site.header :site-name="$siteName" :search-term="$searchTerm" :search-scope="$searchScope" />
+            <x-site.header :settings="$siteSettings" :site-name="$siteName" :search-term="$searchTerm" :search-scope="$searchScope" />
 
             <main id="main-content" class="relative z-0 flex flex-1 flex-col" tabindex="-1">
                 {{ $slot }}
