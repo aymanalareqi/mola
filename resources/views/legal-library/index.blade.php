@@ -36,7 +36,7 @@
             @else
                 <ul class="mt-4 grid gap-4 lg:grid-cols-2">
                     @foreach ($items as $item)
-                        <li class="min-w-0"><x-site.library-card :item="$item" /></li>
+                        <li data-card-reveal class="min-w-0"><x-site.library-card :item="$item" /></li>
                     @endforeach
                 </ul>
             @endif

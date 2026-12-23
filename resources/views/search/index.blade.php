@@ -17,7 +17,7 @@
                 @else
                     <ul class="mt-1.5 divide-y divide-[#ece9e5]">
                         @foreach ($results as $result)
-                            <li class="py-1.5 first:pt-0 last:pb-0">
+                            <li data-card-reveal class="py-1.5 first:pt-0 last:pb-0">
                                 <a href="{{ $result['url'] }}" class="group -mx-2 flex min-h-24 flex-col justify-center gap-1 rounded-lg px-2 py-3 wrap-break-word hover:bg-site-paper focus-visible:bg-site-paper focus-visible:outline-2 focus-visible:outline-site-red">
                                     <h3 class="text-xl leading-[30px] font-semibold text-[#b52630] group-hover:underline">{{ $result['title'] }}</h3>
                                     <p class="line-clamp-2 leading-6 text-[#666970]">{{ $result['summary'] ?: __('website.search.scopes.'.$result['scope']) }}</p>

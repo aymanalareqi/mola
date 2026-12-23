@@ -28,7 +28,7 @@
         </div>
         <p class="mt-4 ps-4 text-site-muted">{{ __('website.home.awareness.description') }}</p>
 
-        <div @class(['mt-8 min-w-0 lg:mt-11.75', 'swiper' => $hasCarousel])>
+        <div data-card-reveal @class(['mt-8 min-w-0 lg:mt-11.75', 'swiper' => $hasCarousel])>
             <ul @class(['swiper-wrapper' => $hasCarousel, 'grid gap-6 lg:grid-cols-3' => ! $hasCarousel])>
                 @foreach ($messages as $message)
                     <li @class([

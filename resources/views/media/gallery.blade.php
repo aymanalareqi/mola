@@ -4,7 +4,7 @@
 <x-site.media-index :section="$section" :entries="$entries">
     <ul class="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
         @foreach ($entries as $entry)
-            <li class="min-w-0">
+            <li data-card-reveal class="min-w-0">
                 <a href="{{ PublicUrl::route($section.'.show', ['slug' => $entry->slug]) }}" class="group block h-full overflow-hidden rounded-2xl bg-white shadow-[0_4px_4px_#c0c0c040] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
                     <div class="relative">
                         <img src="{{ Storage::disk('uploads')->url($section === 'videos' ? $entry->thumbnail_path : $entry->cover_path) }}" alt="" loading="lazy"

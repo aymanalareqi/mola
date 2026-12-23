@@ -19,7 +19,7 @@
         <p class="mt-4 ps-4 text-site-muted">{{ __('website.news.intro') }}</p>
 
         <div @class(['mt-8 grid gap-6 lg:mt-[47px]', 'lg:grid-cols-[minmax(0,790fr)_minmax(0,526fr)]' => $news->count() > 1])>
-            <a href="{{ $lead->publicUrl() }}" class="group relative isolate flex min-h-80 items-end overflow-hidden rounded-[18px] bg-site-night p-6 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red sm:p-10 lg:min-h-[473px]">
+            <a data-card-reveal href="{{ $lead->publicUrl() }}" class="group relative isolate flex min-h-80 items-end overflow-hidden rounded-[18px] bg-site-night p-6 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red sm:p-10 lg:min-h-[473px]">
                 <img src="{{ Storage::url($lead->cover_path) }}" loading="lazy" alt="" class="absolute inset-0 -z-20 size-full object-cover">
                 <span class="absolute inset-0 -z-10 bg-linear-to-b from-transparent from-15% to-site-night/90 to-75%" aria-hidden="true"></span>
                 <div class="space-y-4">
@@ -32,7 +32,7 @@
             @if ($news->count() > 1)
                 <ul class="grid content-start gap-2.5">
                     @foreach ($news->skip(1) as $article)
-                        <li><x-site.news-side-card :article="$article" /></li>
+                        <li data-card-reveal><x-site.news-side-card :article="$article" /></li>
                     @endforeach
                 </ul>
             @endif

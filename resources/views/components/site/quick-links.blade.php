@@ -11,11 +11,11 @@
             @foreach ($links as $link)
                 @php($tag = $link['url'] ? 'a' : 'div')
 
-                <li>
+                <li data-card-reveal>
                     <{{ $tag }}
                         @if ($link['url']) href="{{ $link['url'] }}" @endif
                         @class([
-                            'group grid h-full min-h-58 grid-rows-[48px_1fr_24px] gap-4 rounded-2xl bg-site-paper px-6 py-4 text-site-night motion-safe:transition-colors hover:bg-site-night hover:text-[#f2f1ee]',
+                            'group grid h-full min-h-58 grid-rows-[48px_1fr_24px] gap-4 rounded-2xl bg-site-paper px-6 py-4 text-site-night motion-safe:motion-safe:transition-[color,background-color,translate] motion-safe:duration-300 motion-safe:hover:-translate-y-1.5 motion-safe:focus-visible:-translate-y-1.5 hover:bg-site-night hover:text-[#f2f1ee]',
                             'focus-visible:bg-site-night focus-visible:text-[#f2f1ee] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red' => $link['url'],
                         ])
                     >

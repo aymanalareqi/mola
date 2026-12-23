@@ -20,7 +20,7 @@
             'pb-10 @min-[48rem]:pb-22' => $items !== [],
         ])>
             @foreach ($leadership as $leader)
-                <li @class([
+                <li data-card-reveal @class([
                     'relative mx-auto mt-5 grid min-h-18 w-full max-w-70 place-items-center rounded-[10px] bg-[#f2f1ee] px-3 py-3 text-lg font-semibold wrap-break-word text-site-night',
                     'before:absolute before:bottom-full before:left-1/2 before:h-5 before:w-px before:bg-site-gold' => count($leadership) === 2,
                     'after:absolute after:top-full after:left-1/2 after:hidden after:h-22 after:w-px after:bg-site-gold @min-[48rem]:after:block' => $loop->first && $connectSectors,
@@ -36,7 +36,7 @@
             'before:absolute before:inset-x-[12.5%] before:top-0 before:hidden before:border-t before:border-site-gold @min-[48rem]:before:block' => $connectSectors,
         ])>
             @foreach ($items as $item)
-                <li @class(['relative min-w-0 rounded-xl bg-site-paper px-4 py-5 @min-[48rem]:rounded-none @min-[48rem]:bg-transparent @min-[48rem]:px-1',
+                <li data-card-reveal @class(['relative min-w-0 rounded-xl bg-site-paper px-4 py-5 @min-[48rem]:rounded-none @min-[48rem]:bg-transparent @min-[48rem]:px-1',
                     '@min-[48rem]:pt-7 before:absolute before:left-1/2 before:top-0 before:hidden before:h-8 before:w-px before:bg-site-gold @min-[48rem]:before:block' => $connectSectors,
                 ])>
                     <div class="relative mx-auto mb-2 size-4.5 rounded-full {{ $loop->first ? 'bg-site-red' : 'bg-site-gold' }}" aria-hidden="true"></div>

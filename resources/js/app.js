@@ -4,13 +4,15 @@ import { A11y, Autoplay, EffectFade, Navigation, Pagination } from 'swiper/modul
 import 'swiper/css';
 import 'swiper/css/effect-fade';
 
+import './card-motion';
+
 const carouselAutoplay = { delay: 5000, disableOnInteraction: false };
 
 function bindCarouselAutoplay(carousel, swiper, reducedMotion) {
     let hovering = false;
 
     const syncAutoplay = () => {
-        swiper.params.speed = reducedMotion.matches ? 0 : 300;
+        swiper.params.speed = reducedMotion.matches ? 0 : 500;
 
         if (reducedMotion.matches || document.hidden || hovering ||
             carousel.querySelector(':focus-visible')) {

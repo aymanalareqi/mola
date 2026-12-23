@@ -52,7 +52,7 @@
                 @else
                     <ul class="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
                         @foreach ($publications as $publication)
-                            <li class="min-w-0"><x-site.publication-card :publication="$publication" /></li>
+                            <li data-card-reveal class="min-w-0"><x-site.publication-card :publication="$publication" /></li>
                         @endforeach
                     </ul>
                 @endif

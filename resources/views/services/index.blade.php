@@ -22,7 +22,7 @@
         @if ($services->isNotEmpty())
             <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
                 @foreach ($services as $service)
-                    <li class="min-w-0">
+                    <li data-card-reveal class="min-w-0">
                         <a href="{{ $service->publicUrl() }}"
                             class="group flex h-full flex-col items-center gap-5 rounded-2xl border border-site-border bg-white px-4 py-7 hover:border-site-red focus-visible:outline-2 focus-visible:outline-site-red">
                             <x-site.service-icon :src="$service->iconUrl()" />

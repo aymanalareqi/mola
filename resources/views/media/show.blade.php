@@ -40,7 +40,7 @@
                     </h2>
                     <ul class="grid gap-2.5">
                         @foreach ($related as $item)
-                            <li>@if ($section === 'press-releases')
+                            <li data-card-reveal>@if ($section === 'press-releases')
                                 <a href="{{ $item->publicUrl() }}" class="block rounded-xl bg-site-paper p-4 font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-site-red">{{ $item->title }}</a>
                             @else
                                 <x-site.news-side-card :article="$item" :show-date="$section !== 'awareness'" compact />

@@ -14,7 +14,7 @@
 @endphp
 
 @if (in_array($layout, ['vision', 'mission'], true))
-    <section @class(['grid min-w-0 overflow-hidden rounded-2xl', 'sm:grid-cols-2' => $image, 'bg-[#fcf0db]' => $layout === 'mission', 'bg-[#f2f1ee]' => $layout === 'vision'])>
+    <section data-card-reveal @class(['grid min-w-0 overflow-hidden rounded-2xl', 'sm:grid-cols-2' => $image, 'bg-[#fcf0db]' => $layout === 'mission', 'bg-[#f2f1ee]' => $layout === 'vision'])>
         @if ($image)
             <div @class(['relative aspect-[1.6] min-w-0 sm:aspect-auto sm:min-h-[328px]', 'sm:order-last' => $layout === 'mission'])>
                 <img src="{{ $image }}" alt="" loading="lazy" @class([
@@ -37,7 +37,7 @@
         @if ($publicPage) x-data="{ photo: null }" @endif>
         @foreach ((array) ($settings['photos'] ?? []) as $photo)
             @if ($url = $mediaUrl($photo))
-                <a href="{{ $url }}" class="group overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-site-red"
+                <a data-card-reveal href="{{ $url }}" class="group overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-site-red"
                     @if ($publicPage)
                         aria-haspopup="dialog"
                         x-on:click.prevent="photo = { url: $el.href, alt: $el.querySelector('img').alt }; $refs.photoViewer.showModal()"
@@ -80,7 +80,7 @@
                 <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     @foreach ($items as $item)
                         @php($icon = $mediaUrl($item['icon_path'] ?? null))
-                        <li class="min-w-0 rounded-[10px] bg-white px-4 py-4 text-center">
+                        <li data-card-reveal class="min-w-0 rounded-[10px] bg-white px-4 py-4 text-center">
                             @if ($icon)
                                 <span class="mx-auto mb-4 grid size-12.5 place-items-center rounded-[13px] bg-[#30343a]">
                                     <img src="{{ $icon }}" alt="">

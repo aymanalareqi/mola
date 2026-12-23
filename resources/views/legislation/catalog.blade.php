@@ -95,7 +95,7 @@
                     'gap-y-4 rounded-2xl' => ! $isInternationalInstrument,
                 ])>
                     @forelse ($documents as $document)
-                        <article @class([
+                        <article data-card-reveal @class([
                             'relative flex min-w-0 flex-col rounded-2xl border border-site-border bg-white px-4',
                             'py-6 xl:min-h-[262px]' => $isInternationalInstrument,
                             'py-5' => ! $isInternationalInstrument,

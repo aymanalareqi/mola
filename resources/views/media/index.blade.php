@@ -17,13 +17,13 @@
     @if ($section === 'press-releases')
         <ul class="mt-4 grid gap-3">
             @foreach ($articles as $article)
-                <li><x-site.press-card :article="$article" /></li>
+                <li data-card-reveal><x-site.press-card :article="$article" /></li>
             @endforeach
         </ul>
     @else
         <ul class="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
             @foreach ($articles as $article)
-                <li class="min-w-0">
+                <li data-card-reveal class="min-w-0">
                     <a href="{{ $article->publicUrl() }}" class="group block h-full overflow-hidden rounded-2xl bg-white shadow-[0_4px_4px_#c0c0c040] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
                         <img src="{{ Storage::url($article->cover_path) }}" loading="lazy" alt="" class="aspect-[1.94] w-full object-cover brightness-80">
                         <div class="grid gap-2.5 p-4">

@@ -6,7 +6,7 @@
 
     <div class="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,456fr)_minmax(0,850fr)] lg:gap-[30px]">
         <aside aria-label="{{ __('website.navigation.contact_information') }}" class="grid gap-2.5">
-            <dl class="rounded-2xl border border-site-border bg-site-paper p-5 sm:p-6">
+            <dl data-card-reveal class="rounded-2xl border border-site-border bg-site-paper p-5 sm:p-6">
                 <div class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5">
                     <div class="grid size-14 shrink-0 place-items-center rounded-full bg-[#f2f1ee] sm:size-16">
                         <img src="{{ asset('images/mola/site/contact/location.svg') }}" alt="">
@@ -66,7 +66,7 @@
             </dl>
 
             @if ($socialLinks !== [])
-                <section class="rounded-xl border border-site-border bg-site-paper p-4">
+                <section data-card-reveal class="rounded-xl border border-site-border bg-site-paper p-4">
                     <h2 class="text-lg font-semibold text-site-night">{{ __('website.contact.social') }}</h2>
                     <ul class="mt-3 flex flex-wrap gap-2 sm:gap-3">
                         @foreach ($socialLinks as $platform => $link)

@@ -10,6 +10,6 @@
             {{ __('website.search.heading') }}
         </h2>
 
-        <x-site.public-search-form :home="true" class="mt-6 sm:mt-10 sm:min-h-[210px]" />
+        <x-site.public-search-form data-card-reveal :home="true" class="mt-6 sm:mt-10 sm:min-h-[210px]" />
     </div>
 </section>

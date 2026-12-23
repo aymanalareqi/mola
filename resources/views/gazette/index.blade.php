@@ -47,7 +47,7 @@
                 @if ($issues->isNotEmpty())
                     <ul class="mt-4 grid gap-4">
                         @foreach ($issues as $issue)
-                            <li class="min-w-0"><x-site.gazette-issue-card :issue="$issue" :purchasable="in_array($issue->getKey(), $purchasableIssueIds, true)" /></li>
+                            <li data-card-reveal class="min-w-0"><x-site.gazette-issue-card :issue="$issue" :purchasable="in_array($issue->getKey(), $purchasableIssueIds, true)" /></li>
                         @endforeach
                     </ul>
                 @else
