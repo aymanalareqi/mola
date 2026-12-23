@@ -1,11 +1,11 @@
 <div class="flex flex-1 flex-col">
-    <div class="relative isolate flex flex-1 flex-col">
+    <div class="site-hero relative isolate flex flex-col">
         <div class="site-intro-background" aria-hidden="true"></div>
 
         @php($hasCarousel = count($slides) > 1)
 
         <section
-            class="site-container flex flex-1 flex-col justify-center py-10 sm:py-14 lg:max-w-310 lg:pt-[35px] lg:pb-[77px]"
+            class="site-container flex flex-1 flex-col justify-center py-4 lg:max-w-310 lg:pt-[35px] lg:pb-[77px]"
             @if ($hasCarousel)
                 data-homepage-carousel
                 aria-label="{{ __('website.home.carousel') }}"
@@ -23,17 +23,22 @@
                             @if ($hasCarousel) class="swiper-slide" @endif
                             @if (! $loop->first) inert aria-hidden="true" @endif
                         >
-                            <div @class(['grid h-full w-full items-center gap-y-8', 'lg:grid-cols-2 lg:gap-x-16 xl:gap-x-28' => $imageUrl])>
-                                <div @class(['mx-auto text-center' => ! $imageUrl])>
-                                    <{{ $heading }} @if ($loop->first) id="hero-title" @endif class="max-w-145 text-4xl leading-tight font-bold text-pretty break-words sm:text-5xl lg:text-[3.625rem] rtl:leading-[1.45] lg:rtl:leading-[98px] lg:rtl:-my-[7px]">
+                            <div @class([
+                                'flex h-full w-full flex-col items-center justify-center gap-y-5 lg:grid lg:gap-y-8',
+                                'max-lg:min-h-[calc(var(--hero-height)-88px)]' => $imageUrl && $hasCarousel,
+                                'max-lg:min-h-[calc(var(--hero-height)-32px)]' => $imageUrl && ! $hasCarousel,
+                                'lg:grid-cols-2 lg:gap-x-16 xl:gap-x-28' => $imageUrl,
+                            ])>
+                                <div @class(['max-lg:w-full max-lg:shrink-0 max-lg:text-center', 'mx-auto text-center' => ! $imageUrl])>
+                                    <{{ $heading }} @if ($loop->first) id="hero-title" @endif class="max-lg:mx-auto max-w-145 text-[clamp(1.875rem,4.5dvh,2.25rem)] leading-tight font-bold text-pretty break-words sm:text-[2.625rem] lg:text-5xl xl:text-[3.625rem] rtl:leading-[1.45] xl:rtl:leading-[98px] xl:rtl:-my-[7px]">
                                         {{ ($slide['title'] ?? null) ?: __('website.home.intro_title') }}
                                     </{{ $heading }}>
-                                    <p @class(['mt-6 max-w-[499px] text-base leading-[1.45] font-medium text-site-muted sm:text-[21px] sm:leading-[30px]', 'mx-auto' => ! $imageUrl])>
+                                    <p @class(['mt-4 max-lg:mx-auto max-w-[499px] lg:mt-6 text-base leading-[1.45] font-medium text-site-muted sm:text-[21px] sm:leading-[30px]', 'mx-auto' => ! $imageUrl])>
                                         {{ ($slide['summary'] ?? null) ?: __('website.home.intro_summary') }}
                                     </p>
 
                                     @if (! empty($slide['actionUrl']) && ! empty($slide['actionLabel']))
-                                        <a href="{{ $slide['actionUrl'] }}" class="mt-8 inline-flex min-h-12.5 items-center justify-center gap-2.5 rounded-xl bg-site-red px-7 font-semibold sm:min-w-[215px] sm:px-10 sm:text-lg text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
+                                        <a href="{{ $slide['actionUrl'] }}" class="mt-5 inline-flex min-h-12.5 lg:mt-8 items-center justify-center gap-2.5 rounded-xl bg-site-red px-7 font-semibold sm:min-w-[215px] sm:px-10 sm:text-lg text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-red">
                                             {{ $slide['actionLabel'] }}
                                             <img src="{{ asset('images/mola/site/external-link.svg') }}" alt="" width="24" height="24">
                                         </a>
@@ -41,7 +46,7 @@
                                 </div>
 
                                 @if ($imageUrl)
-                                    <div class="mx-auto w-full max-w-[455px] lg:mx-0 lg:justify-self-end">
+                                    <div class="mx-auto w-full max-w-(--hero-photo-width) max-lg:grid max-lg:min-h-36 max-lg:flex-1 max-lg:place-items-center max-lg:[container-type:size] lg:mx-0 lg:justify-self-end">
                                         <div class="site-hero-photo relative isolate">
                                             <div class="site-hero-photo-crop">
                                                 <img src="{{ $imageUrl }}" alt="" @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif width="1116" height="1410">
@@ -56,7 +61,7 @@
             </div>
 
             @if ($hasCarousel)
-                <div class="mt-[29px] flex w-full flex-wrap items-center justify-between gap-4 lg:grid lg:grid-cols-2 lg:gap-x-16 xl:gap-x-28">
+                <div class="mt-4 flex w-full flex-wrap items-center justify-between gap-4 lg:mt-[29px] lg:grid lg:grid-cols-2 lg:gap-x-16 xl:gap-x-28">
                     <div
                         class="flex flex-wrap items-center gap-1"
                         data-carousel-pagination
@@ -65,7 +70,7 @@
                         role="group"
                     ></div>
 
-                    <div class="flex justify-center gap-2.5 lg:w-full lg:max-w-[455px] lg:justify-self-end">
+                    <div class="flex justify-center gap-2.5 lg:w-full lg:max-w-(--hero-photo-width) lg:justify-self-end">
                         <button type="button" data-carousel-prev aria-label="{{ __('website.home.previous_slide') }}" class="grid size-10 cursor-pointer place-items-center rounded-full border border-site-border hover:bg-site-red/10 focus-visible:outline-2 focus-visible:outline-site-red">
                             <span aria-hidden="true" class="site-hero-chevron ltr:rotate-180"></span>
                         </button>

@@ -83,6 +83,17 @@ html:has(.site-gazette-dialog:modal) {
     isolation: isolate;
 }
 
+.site-hero {
+    --hero-height: calc(100dvh - var(--site-header-height));
+    --hero-photo-width: 455px;
+    min-height: var(--hero-height);
+
+    @variant lg {
+        /* Reserve the vertical padding and carousel controls before sizing the photo. */
+        --hero-photo-width: clamp(16rem, calc((var(--hero-height) - 181px) * 455 / 569), 455px);
+    }
+}
+
 /* Figma 1005:10381: two 423 × 529 masks offset by 23px inside a 455 × 569 frame. */
 .site-hero-photo {
     aspect-ratio: 455 / 569;
@@ -149,9 +160,10 @@ html:has(.site-gazette-dialog:modal) {
     mask: url('../images/homepage-chevron.svg') center / contain no-repeat;
 }
 
-@media (max-width: 639px) {
+@media (width < 64rem) {
+    /* Fit the frame into the space left by each slide's translated copy. */
     .site-hero-photo {
-        margin-inline: 0.5rem;
+        width: min(100%, calc(100cqh * 455 / 569));
     }
 }
 
