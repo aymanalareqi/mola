@@ -8,11 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('gazette_issues', function (Blueprint $table): void {
-            $table->decimal('price', 12, 2)->nullable();
-            $table->char('currency_code', 3)->nullable();
-        });
-
         Schema::create('payment_methods', function (Blueprint $table): void {
             $table->id();
             $table->string('code', 60)->unique();
@@ -36,6 +31,7 @@ return new class extends Migration
             $table->decimal('amount', 12, 2);
             $table->char('currency_code', 3);
             $table->string('transfer_reference', 100);
+            $table->string('transfer_receipt_path')->nullable();
             $table->string('confirmed_transfer_reference', 100)->nullable();
             $table->string('status', 24)->default('pending')->index();
             $table->foreignId('reviewed_by')->nullable()->constrained('admins')->nullOnDelete();
@@ -50,8 +46,5 @@ return new class extends Migration
     {
         Schema::dropIfExists('gazette_purchases');
         Schema::dropIfExists('payment_methods');
-        Schema::table('gazette_issues', function (Blueprint $table): void {
-            $table->dropColumn(['price', 'currency_code']);
-        });
     }
 };

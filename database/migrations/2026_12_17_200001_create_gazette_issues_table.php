@@ -17,6 +17,8 @@ return new class extends Migration
             $table->date('published_on')->nullable();
             $table->string('cover_path')->nullable();
             $table->string('pdf_path')->nullable();
+            $table->decimal('price', 12, 2)->nullable();
+            $table->char('currency_code', 3)->nullable();
             $table->boolean('published')->default(false);
             $table->timestamps();
 

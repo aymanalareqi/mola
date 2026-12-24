@@ -18,6 +18,9 @@ return new class extends Migration
             $table->string('cover_path');
             $table->string('status')->default('draft');
             $table->dateTime('published_at')->nullable();
+            $table->date('event_on')->nullable();
+            $table->json('news_images')->nullable();
+            $table->json('news_videos')->nullable();
             $table->timestamps();
 
             $table->index(['type', 'status', 'published_at']);
