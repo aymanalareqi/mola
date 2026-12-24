@@ -26,6 +26,8 @@ class GazetteIssueResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::OfficialGazette;
 
+    protected static ?int $navigationSort = 10;
+
     protected static ?string $recordTitleAttribute = 'title';
 
     public static function form(Schema $schema): Schema

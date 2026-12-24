@@ -26,7 +26,7 @@ class GalleryAlbumResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::MediaCenter;
 
-    protected static ?int $navigationSort = 55;
+    protected static ?int $navigationSort = 60;
 
     protected static ?string $recordTitleAttribute = 'title';
 

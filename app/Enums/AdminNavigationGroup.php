@@ -8,8 +8,8 @@ enum AdminNavigationGroup: string implements HasLabel
 {
     case Content = 'content';
     case Legislation = 'legislation';
-    case OfficialGazette = 'official_gazette';
     case LegislationLookups = 'legislation_lookups';
+    case OfficialGazette = 'official_gazette';
     case LegalLibrary = 'legal_library';
     case MediaCenter = 'media_center';
     case ElectronicServices = 'electronic_services';

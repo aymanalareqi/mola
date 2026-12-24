@@ -21,6 +21,8 @@ class ElectronicServiceRequestResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::ElectronicServices;
 
+    protected static ?int $navigationSort = 20;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;
 
     protected static ?string $recordTitleAttribute = 'subject';
