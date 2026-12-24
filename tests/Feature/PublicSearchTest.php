@@ -9,14 +9,14 @@ use App\Models\Publication;
 
 it('searches the four public legal sections and opens results in the selected language', function (): void {
     $this->withoutVite();
-    LegalDocument::create(['slug' => LegalDocument::CONSTITUTION, 'title' => ['ar' => 'دستور العدالة'], 'is_active' => true]);
+    LegalDocument::create(['slug' => LegalDocument::CONSTITUTION, 'title' => ['ar' => 'دستور العدالة'], 'published' => true]);
     $issue = [
         'slug' => 'justice-issue',
         'issue_number' => '724',
         'title' => ['ar' => 'عدد العدالة'],
         'description' => ['ar' => 'تفاصيل العدد الرسمي'],
         'published_on' => today(),
-        'is_active' => true,
+        'published' => true,
     ];
     GazetteIssue::create($issue);
     GazetteIssue::create([...$issue, 'slug' => 'future-issue', 'title' => ['ar' => 'العدالة عدد مستقبلي'], 'published_on' => today()->addDay()]);
@@ -84,7 +84,7 @@ it('keeps the selected scope and term on subsequent result pages', function (): 
             'issue_number' => (string) $number,
             'title' => ['en' => 'Access issue '.$number],
             'published_on' => today(),
-            'is_active' => true,
+            'published' => true,
         ]);
     }
 

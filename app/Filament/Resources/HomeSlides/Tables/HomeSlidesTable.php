@@ -18,7 +18,7 @@ class HomeSlidesTable
                 ImageColumn::make('image_path')->label(__('Image'))->visibility('public'),
                 TextColumn::make('title')->label(__('Title'))->searchable()->translatable(),
                 TextColumn::make('sort_order')->label(__('Sort order'))->sortable(),
-                IconColumn::make('is_active')->label(__('Active'))->boolean(),
+                IconColumn::make('published')->label(__('Published'))->boolean(),
             ])
             ->defaultSort('sort_order')
             ->recordActions([

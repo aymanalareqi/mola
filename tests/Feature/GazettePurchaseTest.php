@@ -52,13 +52,13 @@ it('makes seeded sample issues purchasable in development and preserves edited d
     $issue = GazetteIssue::where('slug', 'sample-gazette-212')->sole();
     $issue->update(['price' => '150.00', 'currency_code' => 'USD']);
     $method = PaymentMethod::where('code', 'money-transfer')->sole();
-    $method->update(['is_active' => false]);
+    $method->update(['published' => false]);
 
     $this->seed(GazetteIssueSeeder::class);
 
     expect($issue->refresh()->price)->toBe('150.00')
         ->and($issue->currency_code)->toBe('USD')
-        ->and($method->refresh()->is_active)->toBeFalse();
+        ->and($method->refresh()->published)->toBeFalse();
 });
 
 it('offers both configurable transfer methods and preserves edited payment instructions when reseeded', function (): void {
@@ -77,13 +77,13 @@ it('offers both configurable transfer methods and preserves edited payment instr
     $method = PaymentMethod::where('code', 'bank-transfer')->sole();
     $this->get('/admin/payment-methods')->assertOk();
     $page = Livewire::test(ManagePaymentMethods::class);
-    $page->callAction(TestAction::make('edit')->table($method), ['is_active' => true])
+    $page->callAction(TestAction::make('edit')->table($method), ['published' => true])
         ->assertHasActionErrors(['instructions.ar' => 'required']);
     $page->setActionData(['instructions' => ['ar' => 'تعليمات حوالة تجريبية', 'en' => 'Test transfer instructions']])
         ->callMountedAction()->assertHasNoActionErrors();
 
     $this->seed(PaymentMethodSeeder::class);
-    expect($method->fresh()->is_active)->toBeTrue()
+    expect($method->fresh()->published)->toBeTrue()
         ->and($method->fresh()->getTranslation('instructions', 'en'))->toBe('Test transfer instructions')
         ->and(PaymentMethod::count())->toBe(2);
 });
@@ -98,10 +98,10 @@ it('records the quoted price, requires authorized transfer approval and restrict
         'title' => ['ar' => 'عدد تجريبي', 'en' => 'Sample issue'],
         'published_on' => today()->subDay(),
         'pdf_path' => 'gazette/issues/fixture.pdf',
-        'is_active' => true,
+        'published' => true,
     ]);
     $method = PaymentMethod::where('code', 'bank-transfer')->sole();
-    $method->update(['is_active' => true, 'instructions' => ['ar' => 'تعليمات تجريبية', 'en' => 'Test transfer instructions']]);
+    $method->update(['published' => true, 'instructions' => ['ar' => 'تعليمات تجريبية', 'en' => 'Test transfer instructions']]);
     $detail = '/en/gazette?issue=purchase-example';
     $url = '/en/gazette/purchase-example/purchase';
     $this->get($url)->assertNotFound();

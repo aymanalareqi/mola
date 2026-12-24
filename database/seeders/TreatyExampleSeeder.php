@@ -43,7 +43,7 @@ class TreatyExampleSeeder extends Seeder
                     'document_type_id' => $type->id,
                     'issuing_organization_id' => $council->id,
                     'ratification_status' => RatificationStatus::Pending,
-                    'is_active' => true,
+                    'published' => true,
                 ]);
 
                 if ($treaty->wasRecentlyCreated) {

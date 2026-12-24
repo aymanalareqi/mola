@@ -16,7 +16,7 @@ use Spatie\Translatable\HasTranslations;
  *
  * @property array<array{label?: array<string, string|null>, label_ar?: string, label_en?: string|null, type: string, required: bool}>|null $request_fields
  */
-#[Fillable(['slug', 'title', 'summary', 'description', 'icon_path', 'cover_path', 'sort_order', 'is_active', 'accepts_requests', 'request_fields'])]
+#[Fillable(['slug', 'title', 'summary', 'description', 'icon_path', 'cover_path', 'sort_order', 'published', 'accepts_requests', 'request_fields'])]
 class ElectronicService extends Model
 {
     use HasTranslations;
@@ -35,7 +35,7 @@ class ElectronicService extends Model
     #[Scope]
     protected function published(Builder $query): void
     {
-        $query->where('is_active', true);
+        $query->where('published', true);
     }
 
     public static function publishedConsultation(): ?self
@@ -99,6 +99,6 @@ class ElectronicService extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'accepts_requests' => 'boolean', 'request_fields' => 'array'];
+        return ['published' => 'boolean', 'accepts_requests' => 'boolean', 'request_fields' => 'array'];
     }
 }

@@ -46,8 +46,8 @@ class GazetteIssueForm
                 ->columns(2)
                 ->schema([
                     DatePicker::make('published_on')->label(__('Publication date'))
-                        ->required(fn (Get $get): bool => (bool) $get('is_active')),
-                    Toggle::make('is_active')->label(__('Active'))->default(false)->live(),
+                        ->required(fn (Get $get): bool => (bool) $get('published')),
+                    Toggle::make('published')->label(__('Published'))->default(false)->live(),
                 ]),
             Section::make(__('Issue pricing'))->columnSpanFull()->columns(2)->schema([
                 TextInput::make('price')->label(__('Price'))->numeric()->step(0.01)->minValue(0.01)

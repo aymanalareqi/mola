@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['title', 'summary', 'image_path', 'action_label', 'action_url', 'sort_order', 'is_active'])]
+#[Fillable(['title', 'summary', 'image_path', 'action_label', 'action_url', 'sort_order', 'published'])]
 class HomeSlide extends Model
 {
     use HasTranslations;
@@ -22,6 +22,6 @@ class HomeSlide extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['published' => 'boolean'];
     }
 }

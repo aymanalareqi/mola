@@ -44,7 +44,7 @@ class MinistryPagesSeeder extends Seeder
             $record = ContentPage::query()->firstOrCreate(['slug' => $page->value], [
                 'title' => $content['title'],
                 'summary' => ['ar' => 'تعرّف على وزارة الشؤون القانونية', 'en' => 'Learn about the Ministry of Legal Affairs'],
-                'is_active' => true,
+                'published' => true,
                 'sort_order' => $position + 1,
                 'content' => array_map(MinistrySection::block(...), $content['blocks']),
             ]);

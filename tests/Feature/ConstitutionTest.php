@@ -23,7 +23,7 @@ it('reads published chapters and searches by localized text and Arabic digits', 
     $document = LegalDocument::create([
         'slug' => LegalDocument::CONSTITUTION,
         'title' => ['ar' => 'الدستور', 'en' => 'The Constitution'],
-        'is_active' => true,
+        'published' => true,
     ]);
 
     $first = $document->sections()->create(['number' => 1, 'title' => ['ar' => 'المبادئ العامة', 'en' => 'Principles'], 'sort_order' => 1]);
@@ -46,7 +46,7 @@ it('reads published chapters and searches by localized text and Arabic digits', 
     Storage::disk('local')->put('legal-documents/constitution.pdf', '%PDF-1.4');
     $document->update(['pdf_path' => 'legal-documents/constitution.pdf']);
     $this->get('/en/legislation/constitution/pdf')->assertDownload('constitution.pdf');
-    $document->update(['is_active' => false]);
+    $document->update(['published' => false]);
     $this->get('/legislation/constitution')->assertNotFound();
     $this->get('/legislation/constitution/pdf')->assertNotFound();
 });

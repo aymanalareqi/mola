@@ -18,10 +18,10 @@ class GazetteIssuesTable
                 TextColumn::make('issue_number')->label(__('Issue number'))->badge()->searchable(),
                 TextColumn::make('title')->label(__('Title'))->translatable()->searchable(),
                 TextColumn::make('published_on')->label(__('Publication date'))->date()->sortable(),
-                IconColumn::make('is_active')->label(__('Active'))->boolean(),
+                IconColumn::make('published')->label(__('Published'))->boolean(),
             ])
             ->defaultSort('published_on', 'desc')
-            ->filters([TernaryFilter::make('is_active')->label(__('Active'))])
+            ->filters([TernaryFilter::make('published')->label(__('Published'))])
             ->recordActions([ViewAction::make(), EditAction::make()]);
     }
 }

@@ -73,7 +73,7 @@ class HomeSlideSeeder extends Seeder
             HomeSlide::query()->create([
                 ...$slide,
                 'image_path' => $imagePath,
-                'is_active' => true,
+                'published' => true,
             ]);
         }
     }

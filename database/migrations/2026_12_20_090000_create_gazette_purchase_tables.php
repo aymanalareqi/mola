@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('code', 60)->unique();
             $table->json('name');
             $table->json('instructions')->nullable();
-            $table->boolean('is_active')->default(false);
+            $table->boolean('published')->default(false);
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
         });

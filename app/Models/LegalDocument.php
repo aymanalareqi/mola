@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
 #[Fillable([
-    'slug', 'title', 'summary', 'pdf_path', 'is_active', 'catalog', 'category_id', 'document_type_id', 'document_number', 'issued_year',
+    'slug', 'title', 'summary', 'pdf_path', 'published', 'catalog', 'category_id', 'document_type_id', 'document_number', 'issued_year',
     'issuing_organization_id', 'implemented_law_id',
     'signed_year', 'subject', 'ratification_status',
 ])]
@@ -87,7 +87,7 @@ class LegalDocument extends Model
     protected function casts(): array
     {
         return [
-            'is_active' => 'boolean',
+            'published' => 'boolean',
             'catalog' => LegalCatalog::class,
             'issued_year' => 'integer',
             'signed_year' => 'integer',

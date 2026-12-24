@@ -12,7 +12,7 @@ class MinistryOverviewController extends Controller
     public function __invoke(Request $request): View
     {
         $kind = MinistryPage::from((string) $request->route('page'));
-        $page = ContentPage::query()->where('slug', $kind->value)->where('is_active', true)->firstOrFail();
+        $page = ContentPage::query()->where('slug', $kind->value)->where('published', true)->firstOrFail();
         $navigation = ContentPage::query()->whereIn('slug', array_column(MinistryPage::cases(), 'value'))
             ->orderBy('sort_order')->orderBy('id')
             ->get(['slug', 'icon_path'])->keyBy('slug');

@@ -39,7 +39,7 @@ it('keeps treaties separate from agreements and serves localized details and pub
     $this->get('/legislation/agreements/'.$slug)->assertNotFound();
     $this->get('/legislation/treaties/legal-administrative-cooperation-example')->assertNotFound();
 
-    $treaty->update(['is_active' => false]);
+    $treaty->update(['published' => false]);
     $this->get('/legislation/treaties/'.$slug)->assertNotFound();
     $this->get('/legislation/treaties/'.$slug.'/pdf')->assertNotFound();
 });

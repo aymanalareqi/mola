@@ -93,7 +93,7 @@ it('renders all published slides in order on the initial response', function ():
             'title' => ['ar' => $entry['ar'], 'en' => $entry['en']],
             'image_path' => 'home-slides/example.webp',
             'sort_order' => $entry['order'],
-            'is_active' => $entry['active'],
+            'published' => $entry['active'],
         ]);
     }
 

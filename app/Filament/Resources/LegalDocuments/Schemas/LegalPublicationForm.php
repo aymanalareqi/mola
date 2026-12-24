@@ -57,7 +57,7 @@ class LegalPublicationForm
                 Textarea::make('summary')->label(__('Summary'))->maxLength(1000)->translatable()->columnSpanFull(),
                 FileUpload::make('pdf_path')->label(__('PDF file'))->disk('local')->directory($catalog->value)
                     ->visibility('private')->acceptedFileTypes(['application/pdf'])->maxSize(20480)->preventFilePathTampering(),
-                Toggle::make('is_active')->label(__('Published'))->default(false),
+                Toggle::make('published')->label(__('Published'))->default(false),
             ]),
         ]);
     }

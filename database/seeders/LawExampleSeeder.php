@@ -60,7 +60,7 @@ class LawExampleSeeder extends Seeder
                     ...$example,
                     'catalog' => LegalCatalog::Laws,
                     'category_id' => $category->id,
-                    'is_active' => true,
+                    'published' => true,
                 ]);
 
                 if ($law->wasRecentlyCreated && $slug === 'government-services-example') {

@@ -39,7 +39,7 @@ class ElectronicServiceSeeder extends Seeder
                 'cover_path' => $coverPath,
                 'accepts_requests' => false,
                 'sort_order' => 1,
-                'is_active' => true,
+                'published' => true,
             ],
             [
                 'slug' => 'draft-law-review',
@@ -58,7 +58,7 @@ class ElectronicServiceSeeder extends Seeder
                 'cover_path' => null,
                 'accepts_requests' => false,
                 'sort_order' => 2,
-                'is_active' => true,
+                'published' => true,
             ],
             [
                 'slug' => 'legal-document-notarization',
@@ -77,7 +77,7 @@ class ElectronicServiceSeeder extends Seeder
                 'cover_path' => null,
                 'accepts_requests' => false,
                 'sort_order' => 3,
-                'is_active' => true,
+                'published' => true,
             ],
             [
                 'slug' => ElectronicService::CONSULTATION,
@@ -96,7 +96,7 @@ class ElectronicServiceSeeder extends Seeder
                 'cover_path' => null,
                 'accepts_requests' => true,
                 'sort_order' => 4,
-                'is_active' => true,
+                'published' => true,
             ],
         ] as $service) {
             ElectronicService::query()->firstOrCreate(['slug' => $service['slug']], $service);

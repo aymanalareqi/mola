@@ -23,7 +23,7 @@ it('renders active quick links in both languages and only makes safe destination
     $services->update(['target_url' => '/en?source=quick-access']);
     HomeQuickLink::query()->whereKey(2)->update(['target_url' => 'javascript:alert(1)']);
     HomeQuickLink::query()->whereKey(3)->delete();
-    HomeQuickLink::query()->whereKey(4)->update(['is_active' => false]);
+    HomeQuickLink::query()->whereKey(4)->update(['published' => false]);
 
     $this->seed(HomeQuickLinkSeeder::class);
     expect(HomeQuickLink::query()->orderBy('id')->pluck('id')->all())->toBe([1, 2, 3, 4]);

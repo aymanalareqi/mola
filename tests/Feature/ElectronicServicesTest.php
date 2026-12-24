@@ -26,7 +26,7 @@ beforeEach(function (): void {
 it('restores missing default services without overwriting existing services or artwork', function (): void {
     $service = ElectronicService::where('slug', 'notarization')->sole();
     $originalCount = ElectronicService::count();
-    $service->update(['title' => ['ar' => 'توثيق مخصص', 'en' => 'Custom notarization'], 'is_active' => false]);
+    $service->update(['title' => ['ar' => 'توثيق مخصص', 'en' => 'Custom notarization'], 'published' => false]);
     Storage::disk('uploads')->put($service->cover_path, 'custom artwork');
     ElectronicService::where('slug', 'draft-law-review')->delete();
 
@@ -34,7 +34,7 @@ it('restores missing default services without overwriting existing services or a
 
     expect(ElectronicService::count())->toBe($originalCount)
         ->and($service->fresh()->getTranslation('title', 'en'))->toBe('Custom notarization')
-        ->and($service->fresh()->is_active)->toBeFalse()
+        ->and($service->fresh()->published)->toBeFalse()
         ->and(Storage::disk('uploads')->get($service->cover_path))->toBe('custom artwork');
     $this->assertDatabaseHas('electronic_services', ['slug' => 'draft-law-review']);
 });

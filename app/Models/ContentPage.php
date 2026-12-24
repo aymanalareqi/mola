@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['slug', 'title', 'summary', 'icon_path', 'sort_order', 'is_active', 'content'])]
+#[Fillable(['slug', 'title', 'summary', 'icon_path', 'sort_order', 'published', 'content'])]
 class ContentPage extends Model
 {
     use HasTranslations;
@@ -38,6 +38,6 @@ class ContentPage extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'content' => 'array', 'sort_order' => 'integer'];
+        return ['published' => 'boolean', 'content' => 'array', 'sort_order' => 'integer'];
     }
 }

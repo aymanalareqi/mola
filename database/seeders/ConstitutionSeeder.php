@@ -14,7 +14,7 @@ class ConstitutionSeeder extends Seeder
             $document = LegalDocument::query()->firstOrCreate(['slug' => LegalDocument::CONSTITUTION], [
                 'title' => ['ar' => 'دستور الجمهورية اليمنية', 'en' => 'Constitution of the Republic of Yemen'],
                 'summary' => ['ar' => 'وثيقة دستورية | مرجع تشريعي', 'en' => 'Constitutional document | Legislative reference'],
-                'is_active' => true,
+                'published' => true,
             ]);
 
             if (! $document->wasRecentlyCreated) {

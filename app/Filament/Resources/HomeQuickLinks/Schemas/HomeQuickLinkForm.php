@@ -49,7 +49,7 @@ class HomeQuickLinkForm
                         ->maxValue(2147483647)
                         ->default(0)
                         ->required(),
-                    Toggle::make('is_active')->label(__('Active'))->default(false),
+                    Toggle::make('published')->label(__('Published'))->default(false),
                 ]),
         ]);
     }

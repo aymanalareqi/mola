@@ -23,7 +23,7 @@ class ElectronicServiceInfolist
             ]),
             Section::make(__('Publication'))->columnSpanFull()->columns(2)->schema([
                 TextEntry::make('sort_order')->label(__('Sort order')),
-                IconEntry::make('is_active')->label(__('Published'))->boolean(),
+                IconEntry::make('published')->label(__('Published'))->boolean(),
             ]),
         ]);
     }

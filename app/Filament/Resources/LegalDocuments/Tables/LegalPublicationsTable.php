@@ -30,7 +30,7 @@ class LegalPublicationsTable
                 TextColumn::make($catalog->categoryRelationship().'.name')->label($categoryLabel)->badge(),
                 TextColumn::make('issuingOrganization.name')->label(__('Issuing authority')),
                 TextColumn::make('issued_year')->label(__('Issue year'))->sortable(),
-                IconColumn::make('is_active')->label(__('Published'))->boolean(),
+                IconColumn::make('published')->label(__('Published'))->boolean(),
             ])
             ->defaultSort('issued_year', 'desc')
             ->filters([
@@ -42,7 +42,7 @@ class LegalPublicationsTable
                     ->getOptionLabelFromRecordUsing(fn (Organization $record): string => $record->name),
                 SelectFilter::make('issued_year')->label(__('Issue year'))->options(fn (): array => LegalDocument::query()
                     ->inCatalog($catalog)->whereNotNull('issued_year')->distinct()->orderByDesc('issued_year')->pluck('issued_year', 'issued_year')->all()),
-                TernaryFilter::make('is_active')->label(__('Published')),
+                TernaryFilter::make('published')->label(__('Published')),
             ])
             ->recordActions([ViewAction::make(), EditAction::make()]);
     }

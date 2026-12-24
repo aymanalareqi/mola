@@ -23,7 +23,7 @@ class LegalDocumentForm
                     FileUpload::make('pdf_path')->label(__('PDF file'))->disk('local')->directory('legal-documents')
                         ->visibility('private')->acceptedFileTypes(['application/pdf'])->maxSize(20480)
                         ->preventFilePathTampering(),
-                    Toggle::make('is_active')->label(__('Published'))->default(false),
+                    Toggle::make('published')->label(__('Published'))->default(false),
                 ]),
         ]);
     }

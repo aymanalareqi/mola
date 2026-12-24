@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['issue_number', 'slug', 'title', 'description', 'published_on', 'cover_path', 'pdf_path', 'is_active', 'price', 'currency_code'])]
+#[Fillable(['issue_number', 'slug', 'title', 'description', 'published_on', 'cover_path', 'pdf_path', 'published', 'price', 'currency_code'])]
 class GazetteIssue extends Model
 {
     use HasTranslations;
@@ -26,7 +26,7 @@ class GazetteIssue extends Model
     /** @param Builder<GazetteIssue> $query */
     public function scopePublished(Builder $query): void
     {
-        $query->where('is_active', true)->where('published_on', '<', today()->addDay()->toDateString());
+        $query->where('published', true)->where('published_on', '<', today()->addDay()->toDateString());
     }
 
     /** @param Builder<GazetteIssue> $query */
@@ -66,7 +66,7 @@ class GazetteIssue extends Model
     {
         return [
             'published_on' => 'immutable_date',
-            'is_active' => 'boolean',
+            'published' => 'boolean',
             'price' => 'decimal:2',
         ];
     }

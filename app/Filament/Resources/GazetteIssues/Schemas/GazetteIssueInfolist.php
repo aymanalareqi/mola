@@ -30,7 +30,7 @@ class GazetteIssueInfolist
                 ->columns(2)
                 ->schema([
                     TextEntry::make('published_on')->label(__('Publication date'))->date()->placeholder('—'),
-                    IconEntry::make('is_active')->label(__('Active'))->boolean(),
+                    IconEntry::make('published')->label(__('Published'))->boolean(),
                 ]),
             Section::make(__('Issue pricing'))->columnSpanFull()->columns(2)->schema([
                 TextEntry::make('price')->label(__('Price'))->placeholder('—'),

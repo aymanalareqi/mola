@@ -28,7 +28,7 @@ class InternationalInstrumentInfolist
                 TextEntry::make('ratification_status')->label(__('Ratification status'))->badge(),
                 TextEntry::make('summary')->label(__('Summary'))->translatable()->columnSpanFull(),
                 TextEntry::make('pdf_path')->label(__('PDF file'))->formatStateUsing(basename(...)),
-                IconEntry::make('is_active')->label(__('Published'))->boolean(),
+                IconEntry::make('published')->label(__('Published'))->boolean(),
             ]),
         ]);
     }

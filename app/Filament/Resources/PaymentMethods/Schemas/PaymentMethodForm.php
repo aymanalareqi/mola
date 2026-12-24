@@ -20,12 +20,12 @@ class PaymentMethodForm
                     ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
                 TextInput::make('code')->label(__('Code'))->required()->maxLength(60)
                     ->regex('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/')->unique(ignoreRecord: true),
-                Toggle::make('is_active')->label(__('Active'))->default(false)->live(),
+                Toggle::make('published')->label(__('Published'))->default(false)->live(),
                 TextInput::make('sort_order')->label(__('Sort order'))->integer()->minValue(0)->maxValue(2147483647)->default(0)->required(),
                 Textarea::make('instructions')->label(__('Transfer instructions'))->rows(4)->maxLength(2000)->columnSpanFull()
                     ->helperText(__('These instructions are displayed to buyers at checkout.'))
                     ->translatable(configure: fn (Field $field, string $locale) => $field
-                        ->required(fn (Get $get): bool => $locale === 'ar' && (bool) $get('is_active'))),
+                        ->required(fn (Get $get): bool => $locale === 'ar' && (bool) $get('published'))),
             ]),
         ]);
     }

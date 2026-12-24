@@ -73,7 +73,7 @@ class PublicSearchController extends Controller
     /** @return list<Query> */
     private function queries(string $scope, string $search, string $locale): array
     {
-        $activeDocuments = LegalDocument::query()->where('is_active', true);
+        $activeDocuments = LegalDocument::query()->where('published', true);
 
         return match ($scope) {
             'legislation' => [

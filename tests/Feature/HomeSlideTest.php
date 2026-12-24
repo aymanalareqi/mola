@@ -47,20 +47,20 @@ it('creates and edits a bilingual home slide without replacing its existing imag
     expect($slide->getTranslations('title'))->toBe(['ar' => 'خدمات الوزارة', 'en' => 'Ministry services'])
         ->and($slide->getTranslation('summary', 'en'))->toBe('Explore our services')
         ->and($slide->getTranslation('action_label', 'ar'))->toBe('استكشف')
-        ->and($slide->is_active)->toBeFalse();
+        ->and($slide->published)->toBeFalse();
     expect($imagePath)->toStartWith('home-slides/');
     Storage::assertExists($imagePath);
 
     Livewire::test(EditHomeSlide::class, ['record' => $slide->getRouteKey()])
         ->assertFormSet(['title.ar' => 'خدمات الوزارة', 'title.en' => 'Ministry services'])
-        ->fillForm(['title.en' => 'Ministry resources', 'is_active' => true])
+        ->fillForm(['title.en' => 'Ministry resources', 'published' => true])
         ->call('save')
         ->assertHasNoFormErrors();
 
     $slide->refresh();
     expect($slide->getTranslations('title'))->toBe(['ar' => 'خدمات الوزارة', 'en' => 'Ministry resources'])
         ->and($slide->image_path)->toBe($imagePath)
-        ->and($slide->is_active)->toBeTrue();
+        ->and($slide->published)->toBeTrue();
     $this->get('/admin/home-slides/'.$slide->getRouteKey())->assertOk()->assertSee('Ministry resources');
 
     app()->setLocale('ar');

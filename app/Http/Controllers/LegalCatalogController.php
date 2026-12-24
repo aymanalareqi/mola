@@ -98,7 +98,7 @@ class LegalCatalogController extends Controller
             'document' => $document,
             'hasPdf' => $this->pdfPath($document, $catalog) !== null,
             'implementedLaw' => $catalog === LegalCatalog::Regulations
-                ? $document->implementedLaw()->laws()->where('is_active', true)->first()
+                ? $document->implementedLaw()->laws()->where('published', true)->first()
                 : null,
         ]);
     }
@@ -116,7 +116,7 @@ class LegalCatalogController extends Controller
     /** @return Builder<LegalDocument> */
     private function publishedDocuments(LegalCatalog $catalog): Builder
     {
-        return LegalDocument::query()->inCatalog($catalog)->where('is_active', true);
+        return LegalDocument::query()->inCatalog($catalog)->where('published', true);
     }
 
     private function queryString(Request $request, string $key): string

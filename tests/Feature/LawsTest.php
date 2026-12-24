@@ -23,8 +23,8 @@ it('lists published laws with combined filters and serves localized articles and
     $serviceLaw = LegalDocument::where('slug', 'government-services-example')->sole();
     $serviceLaw->update(['pdf_path' => 'laws/government-services.pdf']);
     Storage::disk('local')->put('laws/government-services.pdf', '%PDF-1.4');
-    LegalDocument::create(['slug' => LegalDocument::CONSTITUTION, 'title' => ['ar' => 'الدستور الاختباري'], 'is_active' => true]);
-    $draft = $serviceLaw->replicate()->fill(['slug' => 'draft', 'title' => ['ar' => 'مسودة محفوظة'], 'is_active' => false]);
+    LegalDocument::create(['slug' => LegalDocument::CONSTITUTION, 'title' => ['ar' => 'الدستور الاختباري'], 'published' => true]);
+    $draft = $serviceLaw->replicate()->fill(['slug' => 'draft', 'title' => ['ar' => 'مسودة محفوظة'], 'published' => false]);
     $draft->save();
 
     $this->get('/legislation/laws')->assertOk()->assertSeeText('قانون تنظيم الخدمات الحكومية')

@@ -39,7 +39,7 @@ class ElectronicServiceForm
             ]),
             Section::make(__('Publication'))->columnSpanFull()->columns(2)->schema([
                 TextInput::make('sort_order')->label(__('Sort order'))->integer()->minValue(0)->maxValue(2147483647)->default(0)->required(),
-                Toggle::make('is_active')->label(__('Published'))->default(false),
+                Toggle::make('published')->label(__('Published'))->default(false),
             ]),
             Section::make(__('Service request form'))->columnSpanFull()->schema([
                 Toggle::make('accepts_requests')->label(__('Accept requests'))->live()->default(false),

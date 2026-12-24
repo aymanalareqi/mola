@@ -79,6 +79,6 @@ class ConstitutionController extends Controller
 
     private function publishedConstitution(): LegalDocument
     {
-        return LegalDocument::query()->where('slug', LegalDocument::CONSTITUTION)->where('is_active', true)->firstOrFail();
+        return LegalDocument::query()->where('slug', LegalDocument::CONSTITUTION)->where('published', true)->firstOrFail();
     }
 }

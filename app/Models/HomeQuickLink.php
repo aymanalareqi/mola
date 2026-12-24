@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['title', 'description', 'icon_path', 'target_url', 'sort_order', 'is_active'])]
+#[Fillable(['title', 'description', 'icon_path', 'target_url', 'sort_order', 'published'])]
 class HomeQuickLink extends Model
 {
     use HasTranslations;
@@ -21,6 +21,6 @@ class HomeQuickLink extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['published' => 'boolean'];
     }
 }

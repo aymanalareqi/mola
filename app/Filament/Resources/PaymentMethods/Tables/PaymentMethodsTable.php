@@ -16,10 +16,10 @@ class PaymentMethodsTable
         return $table->columns([
             TextColumn::make('name')->label(__('Name'))->translatable()->searchable(),
             TextColumn::make('code')->label(__('Code'))->searchable(),
-            IconColumn::make('is_active')->label(__('Active'))->boolean(),
+            IconColumn::make('published')->label(__('Published'))->boolean(),
             TextColumn::make('sort_order')->label(__('Sort order'))->sortable(),
         ])->defaultSort('sort_order')->filters([
-            TernaryFilter::make('is_active')->label(__('Active')),
+            TernaryFilter::make('published')->label(__('Published')),
         ])->recordActions([EditAction::make(), DeleteAction::make()]);
     }
 }

@@ -35,7 +35,7 @@ class RegulationExampleSeeder extends Seeder
                 'catalog' => LegalCatalog::Regulations,
                 'document_type_id' => $executive->id,
                 'implemented_law_id' => LegalDocument::query()->laws()->where('slug', 'government-services-example')->value('id'),
-                'is_active' => true,
+                'published' => true,
             ]);
 
             LegalDocument::firstOrCreate(['slug' => 'government-departments-example'], [
@@ -49,7 +49,7 @@ class RegulationExampleSeeder extends Seeder
                 'issuing_organization_id' => $agency->id,
                 'catalog' => LegalCatalog::Regulations,
                 'document_type_id' => $administrative->id,
-                'is_active' => true,
+                'published' => true,
             ]);
 
             if ($procedure->wasRecentlyCreated) {

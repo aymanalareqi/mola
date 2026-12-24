@@ -78,7 +78,7 @@ class HomeQuickLinkSeeder extends Seeder
                     'description' => $description,
                     'icon_path' => $iconPath,
                     'target_url' => route($route, absolute: false),
-                    'is_active' => true,
+                    'published' => true,
                     'sort_order' => $id - 1,
                 ],
             );

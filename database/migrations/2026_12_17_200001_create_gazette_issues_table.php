@@ -17,10 +17,10 @@ return new class extends Migration
             $table->date('published_on')->nullable();
             $table->string('cover_path')->nullable();
             $table->string('pdf_path')->nullable();
-            $table->boolean('is_active')->default(false);
+            $table->boolean('published')->default(false);
             $table->timestamps();
 
-            $table->index(['is_active', 'published_on']);
+            $table->index(['published', 'published_on']);
         });
     }
 

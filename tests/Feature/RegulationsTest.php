@@ -37,11 +37,11 @@ it('filters regulations, protects downloads and links published implemented laws
     $this->get('/legislation/laws/government-services-procedures-example')->assertNotFound();
     $this->get('/legislation/regulations/government-services-example')->assertNotFound();
 
-    $law->update(['is_active' => false]);
+    $law->update(['published' => false]);
     $this->get('/en/legislation/regulations/government-services-procedures-example')->assertOk()
         ->assertDontSeeText('Government Services Regulation Law');
 
-    $regulation->update(['is_active' => false]);
+    $regulation->update(['published' => false]);
     $this->get('/legislation/regulations/government-services-procedures-example')->assertNotFound();
     $this->get('/legislation/regulations/government-services-procedures-example/pdf')->assertNotFound();
 });

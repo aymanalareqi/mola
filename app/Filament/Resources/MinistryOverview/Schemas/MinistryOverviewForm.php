@@ -31,7 +31,7 @@ class MinistryOverviewForm
                     Textarea::make('summary')->label(__('Summary'))->maxLength(1000)->translatable(),
                     SvgUpload::make('icon_path')->label(__('Page icon'))
                         ->directory(ContentPage::ICON_DIRECTORY)->preventFilePathTampering(),
-                    Toggle::make('is_active')->label(__('Active'))->default(false),
+                    Toggle::make('published')->label(__('Published'))->default(false),
                 ]),
             Section::make(__('Page content'))->columnSpanFull()->schema([
                 Mason::make('content')->hiddenLabel()->bricks(MinistrySection::bricks())

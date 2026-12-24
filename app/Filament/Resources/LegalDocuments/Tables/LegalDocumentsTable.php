@@ -16,10 +16,10 @@ class LegalDocumentsTable
         return $table->columns([
             TextColumn::make('title')->label(__('Title'))->searchable()->translatable(),
             TextColumn::make('sections_count')->label(__('Chapters'))->counts('sections'),
-            IconColumn::make('is_active')->label(__('Published'))->boolean(),
+            IconColumn::make('published')->label(__('Published'))->boolean(),
             TextColumn::make('updated_at')->label(__('Last updated'))->dateTime()->sortable(),
         ])->filters([
-            TernaryFilter::make('is_active')->label(__('Published')),
+            TernaryFilter::make('published')->label(__('Published')),
         ])->recordActions([ViewAction::make(), EditAction::make()]);
     }
 }

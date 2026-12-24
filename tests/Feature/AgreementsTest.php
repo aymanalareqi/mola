@@ -42,7 +42,7 @@ it('publishes an independent localized agreement catalog with its categories, pa
     $this->get('/legislation/laws/'.$slug)->assertNotFound();
     $this->get('/legislation/agreements/government-services-example')->assertNotFound();
 
-    $agreement->update(['is_active' => false]);
+    $agreement->update(['published' => false]);
     $this->get('/legislation/agreements/'.$slug)->assertNotFound();
     $this->get('/legislation/agreements/'.$slug.'/pdf')->assertNotFound();
 });

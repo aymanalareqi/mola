@@ -31,7 +31,7 @@ class InternationalInstrumentsTable
                 TextColumn::make($catalog->typeRelationship().'.name')->label(__($isTreaty ? 'Treaty type' : 'Agreement type'))->badge(),
                 TextColumn::make('signed_year')->label(__('Signing year'))->sortable(),
                 TextColumn::make('ratification_status')->label(__('Ratification status'))->badge(),
-                IconColumn::make('is_active')->label(__('Published'))->boolean(),
+                IconColumn::make('published')->label(__('Published'))->boolean(),
             ])
             ->defaultSort('signed_year', 'desc')
             ->filters([
@@ -48,7 +48,7 @@ class InternationalInstrumentsTable
                     ->inCatalog($catalog)->whereNotNull('signed_year')->distinct()
                     ->orderByDesc('signed_year')->pluck('signed_year', 'signed_year')->all()),
                 SelectFilter::make('ratification_status')->label(__('Ratification status'))->options(RatificationStatus::class),
-                TernaryFilter::make('is_active')->label(__('Published')),
+                TernaryFilter::make('published')->label(__('Published')),
             ])
             ->recordActions([ViewAction::make(), EditAction::make()]);
     }

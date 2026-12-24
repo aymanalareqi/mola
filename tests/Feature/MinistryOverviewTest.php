@@ -36,7 +36,7 @@ it('searches, filters, and reorders Ministry pages from the table', function ():
     $overview = ContentPage::create([
         'slug' => MinistryPage::Overview->value,
         'title' => ['ar' => 'نبذة عن الوزارة', 'en' => 'Ministry overview'],
-        'is_active' => true,
+        'published' => true,
         'sort_order' => 1,
     ]);
     $overview->forceFill(['created_at' => '2026-12-15 23:59:59'])->save();
@@ -44,7 +44,7 @@ it('searches, filters, and reorders Ministry pages from the table', function ():
     $message = ContentPage::create([
         'slug' => MinistryPage::Message->value,
         'title' => ['ar' => 'كلمة الوزير', 'en' => 'Minister’s message'],
-        'is_active' => false,
+        'published' => false,
         'sort_order' => 2,
     ]);
     $message->forceFill(['created_at' => '2026-12-16 00:00:00'])->save();
@@ -62,7 +62,7 @@ it('searches, filters, and reorders Ministry pages from the table', function ():
         ->assertCanSeeTableRecords([$overview])
         ->assertCanNotSeeTableRecords([$message])
         ->resetTableFilters()
-        ->filterTable('is_active', false)
+        ->filterTable('published', false)
         ->assertCanSeeTableRecords([$message])
         ->assertCanNotSeeTableRecords([$overview])
         ->resetTableFilters()
@@ -114,10 +114,10 @@ it('publishes the ordered bilingual overview and hides an unpublished page', fun
     $this->get('/ar/ministry')->assertRedirect('/ministry');
     $this->get('/en')->assertOk()->assertSee('href="'.url('/en/ministry').'"', false);
 
-    $page->update(['is_active' => false]);
+    $page->update(['published' => false]);
     $this->seed(MinistryOverviewSeeder::class);
     $this->get('/ministry')->assertNotFound();
-    expect($page->refresh()->is_active)->toBeFalse();
+    expect($page->refresh()->published)->toBeFalse();
 });
 
 it('edits overview content and uploads a translated section through Filament', function (): void {
@@ -142,7 +142,7 @@ it('edits overview content and uploads a translated section through Filament', f
         ->fillForm([
             'title' => ['ar' => 'الوزارة', 'en' => 'Ministry'],
             'summary' => ['ar' => 'وصف', 'en' => 'Description'],
-            'is_active' => true,
+            'published' => true,
         ])
         ->call('create')->assertHasNoFormErrors();
     $page = ContentPage::sole();
@@ -304,7 +304,7 @@ it('requires the selected video source and switches an existing upload to a YouT
     $page = ContentPage::create([
         'slug' => ContentPage::MINISTRY_OVERVIEW,
         'title' => ['ar' => 'الوزارة', 'en' => 'The Ministry'],
-        'is_active' => true,
+        'published' => true,
         'content' => [[
             'type' => 'masonBrick',
             'attrs' => [

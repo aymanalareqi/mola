@@ -29,12 +29,12 @@ it('links the archive from the homepage and filters published issues without exp
         ['slug' => 'today', 'issue_number' => '216', 'published_on' => today()],
         ['slug' => 'past-year', 'issue_number' => '100-A', 'published_on' => '2025-11-01'],
         ['slug' => 'future', 'issue_number' => '217', 'published_on' => today()->addDay()],
-        ['slug' => 'inactive', 'issue_number' => '218', 'published_on' => today(), 'is_active' => false],
+        ['slug' => 'inactive', 'issue_number' => '218', 'published_on' => today(), 'published' => false],
         ['slug' => 'undated', 'issue_number' => '219', 'published_on' => null],
     ] as $attributes) {
         GazetteIssue::query()->create([
             'title' => ['ar' => 'بيانات العدد', 'en' => 'Extra issue'],
-            'is_active' => true,
+            'published' => true,
             ...$attributes,
         ]);
     }
@@ -102,7 +102,7 @@ it('manages bilingual issues through Shield and stores PDFs only on the private 
         'slug' => 'sample-issue-a',
         'title' => ['ar' => 'العدد الأول', 'en' => 'First issue'],
         'description' => ['ar' => 'وصف العدد', 'en' => 'Issue description'],
-        'is_active' => true,
+        'published' => true,
     ];
 
     Livewire::test(CreateGazetteIssue::class)->fillForm($form)->call('create')

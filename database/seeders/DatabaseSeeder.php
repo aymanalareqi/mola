@@ -14,14 +14,44 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(AdminRoleSeeder::class);
+
+        $includeDemoContent = app()->environment(['local', 'testing']);
+        if ($includeDemoContent) {
+            $this->call(AdminUserSeeder::class);
+        }
+
         $this->call([
-            AdminRoleSeeder::class,
-            AgreementCategorySeeder::class,
-            TreatyCategorySeeder::class,
             ElectronicServiceSeeder::class,
             HomeIndicatorSeeder::class,
             AwarenessMessageSeeder::class,
-            app()->environment('local') ? GazetteIssueSeeder::class : PaymentMethodSeeder::class,
+        ]);
+
+        if (! $includeDemoContent) {
+            $this->call([
+                AgreementCategorySeeder::class,
+                TreatyCategorySeeder::class,
+                PaymentMethodSeeder::class,
+            ]);
+
+            return;
+        }
+
+        $this->call([
+            MinistryPagesSeeder::class,
+            ConstitutionSeeder::class,
+            LawExampleSeeder::class,
+            RegulationExampleSeeder::class,
+            AgreementExampleSeeder::class,
+            TreatyExampleSeeder::class,
+            HomeSlideSeeder::class,
+            HomeQuickLinkSeeder::class,
+            GazetteIssueSeeder::class,
+            PublicationExampleSeeder::class,
+            LegalLibraryExampleSeeder::class,
+            NewsSeeder::class,
+            EventExampleSeeder::class,
+            MediaCenterExampleSeeder::class,
         ]);
     }
 }

@@ -16,10 +16,10 @@ return new class extends Migration
             $table->json('action_label')->nullable();
             $table->string('action_url', 2048)->nullable();
             $table->unsignedInteger('sort_order')->default(0);
-            $table->boolean('is_active')->default(false);
+            $table->boolean('published')->default(false);
             $table->timestamps();
 
-            $table->index(['is_active', 'sort_order']);
+            $table->index(['published', 'sort_order']);
         });
     }
 

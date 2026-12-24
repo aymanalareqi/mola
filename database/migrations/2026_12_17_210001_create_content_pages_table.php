@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('icon_path')->nullable();
             $table->unsignedInteger('sort_order')->default(0);
             $table->json('content')->nullable();
-            $table->boolean('is_active')->default(false);
+            $table->boolean('published')->default(false);
             $table->timestamps();
         });
     }

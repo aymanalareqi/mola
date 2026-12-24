@@ -20,7 +20,7 @@ class Home extends Component
     public function render(): View
     {
         $slides = HomeSlide::query()
-            ->where('is_active', true)
+            ->where('published', true)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
@@ -34,7 +34,7 @@ class Home extends Component
             ->all();
 
         $quickLinks = HomeQuickLink::query()
-            ->where('is_active', true)
+            ->where('published', true)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()

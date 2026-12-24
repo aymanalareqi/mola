@@ -47,7 +47,7 @@ it('lets authorized editors add and update a bilingual service, upload its artwo
         'summary' => ['ar' => 'ملخص الخدمة', 'en' => 'Service summary'],
         'description' => ['ar' => 'تفاصيل الخدمة من لوحة التحكم'],
         'sort_order' => 0,
-        'is_active' => false,
+        'published' => false,
         'icon_path' => UploadedFile::fake()->createWithContent('icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><script>example</script></svg>'),
         'cover_path' => UploadedFile::fake()->image('cover.jpg'),
     ])->call('create')->assertHasNoFormErrors();
@@ -61,7 +61,7 @@ it('lets authorized editors add and update a bilingual service, upload its artwo
     $this->get(ElectronicServiceResource::getUrl('edit', ['record' => $service]))->assertOk();
 
     Livewire::test(EditElectronicService::class, ['record' => $service->id])
-        ->fillForm(['title.en' => 'Updated legal service', 'is_active' => true])
+        ->fillForm(['title.en' => 'Updated legal service', 'published' => true])
         ->call('save')->assertHasNoFormErrors();
 
     expect($service->fresh()->getTranslation('title', 'ar'))->toBe('خدمة قانونية مضافة');
@@ -81,7 +81,7 @@ it('hides unpublished consultation intake while keeping follow-up available to e
         'message' => 'Private consultation contents',
     ]);
 
-    ElectronicService::where('slug', ElectronicService::CONSULTATION)->firstOrFail()->update(['is_active' => false]);
+    ElectronicService::where('slug', ElectronicService::CONSULTATION)->firstOrFail()->update(['published' => false]);
     $this->get('/en/services')->assertOk()->assertDontSeeText('Request a legal consultation');
     $this->get('/en/services/legal-consultation')->assertNotFound();
     $this->get('/en/services/legal-consultation/follow-up')->assertOk();

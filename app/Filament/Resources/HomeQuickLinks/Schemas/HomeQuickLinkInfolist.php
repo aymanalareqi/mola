@@ -27,7 +27,7 @@ class HomeQuickLinkInfolist
                 ->columns(2)
                 ->schema([
                     TextEntry::make('sort_order')->label(__('Sort order')),
-                    IconEntry::make('is_active')->label(__('Active'))->boolean(),
+                    IconEntry::make('published')->label(__('Published'))->boolean(),
                 ]),
         ]);
     }

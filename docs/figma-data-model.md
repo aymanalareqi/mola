@@ -16,12 +16,12 @@ This is a proposed Laravel data model based on the ministry website's Figma scre
 
 | Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
 | --- | --- | --- | --- |
-| `HomeSlide` | Hero headline, introduction, image, call-to-action label, and slide navigation. | `title`, `summary`, `action_label` | `image_path`, `action_url` or an internal page reference, `sort_order`, `is_active`. |
-| `HomeQuickLink` | Quick-link title, description, uploaded SVG icon, order, and a dark card style on hover. [Quick access](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=380-4817) | `title`, `description` | `icon_path` on the uploads disk, nullable `target_url`, `sort_order`, `is_active`. Sample cards use fixed IDs 1–4. |
+| `HomeSlide` | Hero headline, introduction, image, call-to-action label, and slide navigation. | `title`, `summary`, `action_label` | `image_path`, `action_url` or an internal page reference, `sort_order`, `published`. |
+| `HomeQuickLink` | Quick-link title, description, uploaded SVG icon, order, and a dark card style on hover. [Quick access](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=380-4817) | `title`, `description` | `icon_path` on the uploads disk, nullable `target_url`, `sort_order`, `published`. Sample cards use fixed IDs 1–4. |
 | `HomeIndicator` | Indicator value and label beneath a shared heading and introduction. | `label` | `value`, `sort_order`. Derive figures from their source where appropriate or store approved editorial values. Store the shared heading and introduction in `SiteSettings`. |
-| `AwarenessMessage` | Awareness message title, summary, and details link. | `title`, `summary` | `target_url` or `content_page_id`, `sort_order`, `is_active`. |
+| `AwarenessMessage` | Awareness message title, summary, and details link. | `title`, `summary` | `target_url` or `content_page_id`, `sort_order`, `published`. |
 | `Setting` | Ministry name, footer introduction, and public contact information. | The `value` JSON column holds translations for `site_name`, `footer_description`, `address`, and `working_hours`. | One row per unique `key`, with a JSON `value` and a `group` matching the General, Contact Information, or Social Media Links tab. Other keys include `email`, `phones`, `map_url`, and `social_links`. The installed brand logos are shared assets. |
-| `MenuItem` | Link label, destination, and header or footer grouping. | `label` | For links managed in the admin panel, use `location`, `parent_id`, `target_url`, `sort_order`, `is_active`. Keep fixed navigation in configuration. |
+| `MenuItem` | Link label, destination, and header or footer grouping. | `label` | For links managed in the admin panel, use `location`, `parent_id`, `target_url`, `sort_order`, `published`. Keep fixed navigation in configuration. |
 
 Homepage news and publication cards reuse their respective models. Use `is_featured` or editorial ordering to choose displayed records. Search and slide navigation operate on the existing content. [Full homepage](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=380-4475) · [Alternate hero frame](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=846-8969)
 
@@ -29,10 +29,10 @@ Homepage news and publication cards reuse their respective models. Use `is_featu
 
 | Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
 | --- | --- | --- | --- |
-| `ContentPage` | Ministry overview, vision, mission, values, Minister's message, biography, responsibilities, organization, and departments. | `title`, `summary`; localized text within each Mason brick | `slug`, `is_active`, and Mason's ordered `content` JSON document. Editors manage all six Ministry routes in the same Filament resource. |
+| `ContentPage` | Ministry overview, vision, mission, values, Minister's message, biography, responsibilities, organization, and departments. | `title`, `summary`; localized text within each Mason brick | `slug`, `published`, and Mason's ordered `content` JSON document. Editors manage all six Ministry routes in the same Filament resource. |
 | `MinisterProfile` | Name, position, portrait, and summary. | `full_name`, `title`, `summary` | `portrait_path`, `is_current`. |
 | `MinisterBiographySection` | Biographical details, qualifications, experience, consultations, contributions, and training. | `heading`, `body` | `minister_profile_id`, `sort_order`. Use the approved biography text. Separate birth date or place only if editorial requirements call for dedicated fields. |
-| `MinistryMandate` | Ordered, numbered statements of the ministry's responsibilities. | `body` | `number`, `sort_order`, optional `is_active`. |
+| `MinistryMandate` | Ordered, numbered statements of the ministry's responsibilities. | `body` | `number`, `sort_order`, optional `published`. |
 | `OrganizationUnit` | The Minister, council, office, sectors, departments, and branches shown as a hierarchy. | `name`, `description` when a unit has a detail page | `parent_id`, `unit_type`, `sort_order`. The self-referencing relationship builds the hierarchy. The design shows a navigation link for sectors and departments, with most of the available detail in the organizational chart. |
 
 [Ministry overview](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=152-352) · [Minister's message](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=161-553) · [Minister's biography](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=397-5560) · [Ministry mandates](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=167-900) · [Organizational chart](https://www.figma.com/design/CeS20KNkQgjvpRZsWFyEZe?node-id=174-1381)
@@ -59,7 +59,7 @@ Authority, type, and year filters use the document fields. The reader searches b
 
 | Model | Figma evidence | Translatable JSON columns | Other columns and relationships |
 | --- | --- | --- | --- |
-| `GazetteIssue` | Issue number, title, publication date, description, cover, and download. | `title`, `description` | `issue_number`, `slug`, `published_on`, `cover_path`, private `pdf_path`, and `is_active`. The homepage and archive show active issues dated today or earlier. Add `issue_type`, pricing, and currency if required for paid downloads. |
+| `GazetteIssue` | Issue number, title, publication date, description, cover, and download. | `title`, `description` | `issue_number`, `slug`, `published_on`, `cover_path`, private `pdf_path`, and `published`. The homepage and archive show active issues dated today or earlier. Add `issue_type`, pricing, and currency if required for paid downloads. |
 | `GazettePurchase` | The purchase dialog requires full name, email, and payment method and displays the issue title and price. The success screen shows an invoice sent by email with access to the download. | — | `gazette_issue_id`, `buyer_name`, `buyer_email`, `payment_method`, `amount_minor`, `currency_code`, `status`, `paid_at`, `invoice_reference`, `invoice_sent_at`. Snapshot the price at purchase and verify payment before issuing the invoice or download link. |
 | `GazettePaymentAttempt` | Payment method selection and a prototype success state. | — | If the gateway supports retries, use `gazette_purchase_id`, `provider`, `provider_reference`, and `status` for separate attempts. Confirm gateway-specific methods, failure and refund states, and download link duration. |
 

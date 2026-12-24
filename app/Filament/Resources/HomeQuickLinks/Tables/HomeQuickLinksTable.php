@@ -18,7 +18,7 @@ class HomeQuickLinksTable
                 TextColumn::make('title')->label(__('Title'))->searchable()->translatable(),
                 ImageColumn::make('icon_path')->label(__('Icon'))->visibility('public')->imageSize(32),
                 TextColumn::make('sort_order')->label(__('Sort order'))->sortable(),
-                IconColumn::make('is_active')->label(__('Active'))->boolean(),
+                IconColumn::make('published')->label(__('Published'))->boolean(),
             ])
             ->defaultSort('sort_order')
             ->recordActions([

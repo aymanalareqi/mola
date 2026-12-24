@@ -71,7 +71,7 @@ class AgreementExampleSeeder extends Seeder
                     'category_id' => $category->id,
                     'document_type_id' => $type->id,
                     'issuing_organization_id' => $council->id,
-                    'is_active' => true,
+                    'published' => true,
                 ]);
                 $agreement->agreementParties()->attach([$education->id, $economy->id]);
 

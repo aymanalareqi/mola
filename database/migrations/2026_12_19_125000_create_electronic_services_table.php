@@ -17,11 +17,11 @@ return new class extends Migration
             $table->string('icon_path')->nullable();
             $table->string('cover_path')->nullable();
             $table->unsignedInteger('sort_order')->default(0);
-            $table->boolean('is_active')->default(false);
+            $table->boolean('published')->default(false);
             $table->boolean('accepts_requests')->default(false);
             $table->json('request_fields')->nullable();
             $table->timestamps();
-            $table->index(['is_active', 'sort_order']);
+            $table->index(['published', 'sort_order']);
         });
     }
 

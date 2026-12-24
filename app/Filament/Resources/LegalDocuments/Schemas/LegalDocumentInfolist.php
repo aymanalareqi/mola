@@ -15,7 +15,7 @@ class LegalDocumentInfolist
             Section::make(__('Document information'))->columnSpanFull()->columns(2)->schema([
                 TextEntry::make('title')->label(__('Title'))->translatable(),
                 TextEntry::make('summary')->label(__('Summary'))->translatable(),
-                IconEntry::make('is_active')->label(__('Published'))->boolean(),
+                IconEntry::make('published')->label(__('Published'))->boolean(),
             ]),
         ]);
     }

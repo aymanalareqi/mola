@@ -52,7 +52,7 @@ class GazetteIssueSeeder extends Seeder
                 ],
                 'published_on' => $date,
                 'cover_path' => $coverPath,
-                'is_active' => true,
+                'published' => true,
             ]);
 
             if ($includeDemoPurchases && $issue->slug === $slug) {

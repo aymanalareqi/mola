@@ -14,7 +14,7 @@ return new class extends Migration
             $table->json('title');
             $table->json('summary')->nullable();
             $table->string('pdf_path')->nullable();
-            $table->boolean('is_active')->default(false);
+            $table->boolean('published')->default(false);
             $table->timestamps();
         });
 

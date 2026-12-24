@@ -27,7 +27,7 @@ class MinistryOverviewTable
                 ImageColumn::make('icon_path')->label(__('Page icon'))->visibility('public')->imageSize(32),
                 TextColumn::make('title')->label(__('Title'))->searchable()->translatable(),
                 TextColumn::make('sort_order')->label(__('Sort order'))->sortable(),
-                IconColumn::make('is_active')->label(__('Active'))->boolean(),
+                IconColumn::make('published')->label(__('Published'))->boolean(),
                 TextColumn::make('created_at')->label(__('Creation date'))->dateTime()->sortable(),
                 TextColumn::make('updated_at')->label(__('Last updated'))->dateTime()->sortable(),
             ])
@@ -42,7 +42,7 @@ class MinistryOverviewTable
                 ])->validate();
             })
             ->filters([
-                TernaryFilter::make('is_active')
+                TernaryFilter::make('published')
                     ->label(__('Status'))
                     ->trueLabel(__('Published'))
                     ->falseLabel(__('Unpublished')),

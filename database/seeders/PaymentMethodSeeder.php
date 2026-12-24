@@ -27,7 +27,7 @@ class PaymentMethodSeeder extends Seeder
 
     private function seedDemoInstructions(PaymentMethod $method, string $reference): void
     {
-        if ($method->is_active || $method->getTranslations('instructions') !== []) {
+        if ($method->published || $method->getTranslations('instructions') !== []) {
             return;
         }
 
@@ -36,7 +36,7 @@ class PaymentMethodSeeder extends Seeder
                 'ar' => "هذه وسيلة دفع تجريبية. لا ترسل أي مبلغ. أدخل مرجعًا تجريبيًا فريدًا مثل {$reference}.",
                 'en' => "This is a demo payment method. Do not send money. Enter a unique test reference such as {$reference}.",
             ],
-            'is_active' => true,
+            'published' => true,
         ]);
     }
 }
