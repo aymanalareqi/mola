@@ -17,7 +17,7 @@ class InternationalInstrumentInfolist
 
         return $schema->columns(['lg' => 3])->components([
             Section::make(__($isTreaty ? 'Treaty information' : 'Agreement information'))->columnSpan(['lg' => 2])->columns(2)->schema([
-                TextEntry::make('title')->label(__('Title'))->columnSpanFull()->translatable(),
+                TextEntry::make('title')->label(__('Title'))->translatable()->columnSpanFull(),
                 TextEntry::make('document_number')->label(__($isTreaty ? 'Treaty number' : 'Agreement number')),
                 TextEntry::make('signed_year')->label(__('Signing year')),
                 TextEntry::make('subject')->label(__($isTreaty ? 'Treaty subject' : 'Agreement subject'))->translatable(),

@@ -21,8 +21,8 @@ class LegalArticleForm
                     ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, CreateLegalArticle|EditLegalArticle $livewire): Unique => $rule
                         ->where('legal_section_id', $livewire->getArticleChapter()->getKey())),
                 TextInput::make('title')->label(__('Title'))->maxLength(255)->translatable(),
-                Textarea::make('body')->label(__('Article body'))->rows(14)->columnSpanFull()
-                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
+                Textarea::make('body')->label(__('Article body'))->rows(14)
+                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'))->columnSpanFull(),
             ]),
         ]);
     }

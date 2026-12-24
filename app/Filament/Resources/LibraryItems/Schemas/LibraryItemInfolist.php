@@ -14,7 +14,7 @@ class LibraryItemInfolist
     {
         return $schema->columns(['lg' => 3])->components([
             Section::make(__('Reference information'))->columnSpan(['lg' => 2])->columns(2)->schema([
-                TextEntry::make('title')->label(__('Title'))->columnSpanFull()->translatable(),
+                TextEntry::make('title')->label(__('Title'))->translatable()->columnSpanFull(),
                 TextEntry::make('slug')->label(__('Slug'))->columnSpanFull(),
                 TextEntry::make('category.name')->label(__('Library category'))->badge(),
                 TextEntry::make('organization.name')->label(__('Organization'))->placeholder('—'),
@@ -22,7 +22,7 @@ class LibraryItemInfolist
                 TextEntry::make('subject')->label(__('Subject'))->placeholder('—')->translatable(),
                 TextEntry::make('publication_year')->label(__('Publication year'))->placeholder('—'),
                 TextEntry::make('published_at')->label(__('Publication date'))->dateTime('j M Y · H:i')->placeholder(__('Draft')),
-                TextEntry::make('summary')->label(__('Summary'))->columnSpanFull()->placeholder('—')->translatable(),
+                TextEntry::make('summary')->label(__('Summary'))->placeholder('—')->translatable()->columnSpanFull(),
             ]),
             Section::make(__('Reference files'))->compact()->schema([
                 ImageEntry::make('cover_path')->label(__('Cover image'))->disk('uploads')->visibility('public')->imageHeight(160)->placeholder('—'),

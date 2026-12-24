@@ -19,15 +19,15 @@ class PublicationForm
     {
         return $schema->columns(['lg' => 3])->components([
             Section::make(__('Publication information'))->columnSpan(['lg' => 2])->columns(2)->schema([
-                TextInput::make('title')->label(__('Title'))->maxLength(255)->columnSpanFull()
-                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
+                TextInput::make('title')->label(__('Title'))->maxLength(255)
+                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'))->columnSpanFull(),
                 Select::make('type')->label(__('Publication type'))->options(PublicationType::class)
                     ->enum(PublicationType::class)->required(),
                 DateTimePicker::make('published_at')->label(__('Publication date'))->seconds(false)
                     ->helperText(__('Leave the publication date blank to save as a draft.')),
                 TextInput::make('slug')->label(__('Slug'))->maxLength(150)->columnSpanFull()
                     ->regex('/\A[\pL\pN]+(?:-[\pL\pN]+)*\z/u')->required()->unique(ignoreRecord: true),
-                Textarea::make('summary')->label(__('Summary'))->rows(4)->maxLength(2000)->columnSpanFull()->translatable(),
+                Textarea::make('summary')->label(__('Summary'))->rows(4)->maxLength(2000)->translatable()->columnSpanFull(),
             ]),
             Section::make(__('Publication files'))->compact()->schema([
                 FileUpload::make('cover_path')->label(__('Cover image'))->disk('uploads')->directory('publications/covers')

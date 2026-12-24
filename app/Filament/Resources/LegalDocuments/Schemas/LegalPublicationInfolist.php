@@ -17,7 +17,7 @@ class LegalPublicationInfolist
 
         return $schema->columns(['lg' => 3])->components([
             Section::make($isRegulation ? __('Regulation information') : __('Law information'))->columnSpan(['lg' => 2])->columns(2)->schema([
-                TextEntry::make('title')->label(__('Title'))->columnSpanFull()->translatable(),
+                TextEntry::make('title')->label(__('Title'))->translatable()->columnSpanFull(),
                 TextEntry::make('document_number')->label($isRegulation ? __('Regulation number') : __('Law number')),
                 TextEntry::make('issued_year')->label(__('Issue year')),
                 ...($isRegulation ? [

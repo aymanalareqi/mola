@@ -21,8 +21,8 @@ class GazetteIssueInfolist
                     ->schema([
                         TextEntry::make('issue_number')->label(__('Issue number')),
                         TextEntry::make('slug')->label(__('Slug')),
-                        TextEntry::make('title')->label(__('Title'))->columnSpanFull()->translatable(),
-                        TextEntry::make('description')->label(__('Description'))->columnSpanFull()->placeholder('—')->translatable(),
+                        TextEntry::make('title')->label(__('Title'))->translatable()->columnSpanFull(),
+                        TextEntry::make('description')->label(__('Description'))->placeholder('—')->translatable()->columnSpanFull(),
                     ]),
                 Section::make(__('Publication'))
                     ->columns(2)

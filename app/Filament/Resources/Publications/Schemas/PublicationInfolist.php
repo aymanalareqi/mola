@@ -14,11 +14,11 @@ class PublicationInfolist
     {
         return $schema->columns(['lg' => 3])->components([
             Section::make(__('Publication information'))->columnSpan(['lg' => 2])->columns(2)->schema([
-                TextEntry::make('title')->label(__('Title'))->columnSpanFull()->translatable(),
+                TextEntry::make('title')->label(__('Title'))->translatable()->columnSpanFull(),
                 TextEntry::make('type')->label(__('Publication type'))->badge(),
                 TextEntry::make('published_at')->label(__('Publication date'))->dateTime('j M Y · H:i')->placeholder(__('Draft')),
                 TextEntry::make('slug')->label(__('Slug'))->columnSpanFull(),
-                TextEntry::make('summary')->label(__('Summary'))->columnSpanFull()->placeholder('—')->translatable(),
+                TextEntry::make('summary')->label(__('Summary'))->placeholder('—')->translatable()->columnSpanFull(),
             ]),
             Section::make(__('Publication files'))->compact()->schema([
                 ImageEntry::make('cover_path')->label(__('Cover image'))->disk('uploads')->visibility('public')->imageHeight(160)->placeholder('—'),

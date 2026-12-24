@@ -26,8 +26,8 @@ class InternationalInstrumentForm
 
         return $schema->columns(['lg' => 3])->components([
             Section::make(__($isTreaty ? 'Treaty information' : 'Agreement information'))->columnSpan(['lg' => 2])->columns(2)->schema([
-                TextInput::make('title')->label(__('Title'))->maxLength(255)->columnSpanFull()
-                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
+                TextInput::make('title')->label(__('Title'))->maxLength(255)
+                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'))->columnSpanFull(),
                 TextInput::make('document_number')->label(__($isTreaty ? 'Treaty number' : 'Agreement number'))->maxLength(32),
                 TextInput::make('signed_year')->label(__('Signing year'))->required()->integer()->minValue(1)->maxValue(9999),
                 TextInput::make('subject')->label(__($isTreaty ? 'Treaty subject' : 'Agreement subject'))->maxLength(255)->translatable(),

@@ -27,8 +27,8 @@ class ElectronicServiceForm
             Section::make(__('Service information'))->columnSpan(['lg' => 2])->schema([
                 TextInput::make('title')->label(__('Title'))->maxLength(255)
                     ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
-                Textarea::make('summary')->label(__('Summary'))->rows(2)->maxLength(500)->columnSpanFull()->translatable(),
-                Textarea::make('description')->label(__('Description'))->rows(5)->maxLength(8000)->columnSpanFull()->translatable(),
+                Textarea::make('summary')->label(__('Summary'))->rows(2)->maxLength(500)->translatable()->columnSpanFull(),
+                Textarea::make('description')->label(__('Description'))->rows(5)->maxLength(8000)->translatable()->columnSpanFull(),
             ]),
             Group::make()->schema([
                 Section::make(__('Publication'))->compact()->schema([

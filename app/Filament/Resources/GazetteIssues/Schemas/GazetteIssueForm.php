@@ -26,9 +26,9 @@ class GazetteIssueForm
                         TextInput::make('slug')->label(__('Slug'))->maxLength(150)
                             ->regex('/\A[\pL\pN]+(?:-[\pL\pN]+)*\z/u')
                             ->required()->unique(ignoreRecord: true),
-                        TextInput::make('title')->label(__('Title'))->columnSpanFull()->maxLength(255)
-                            ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
-                        Textarea::make('description')->label(__('Description'))->columnSpanFull()->maxLength(5000)->rows(4)->translatable(),
+                        TextInput::make('title')->label(__('Title'))->maxLength(255)
+                            ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'))->columnSpanFull(),
+                        Textarea::make('description')->label(__('Description'))->maxLength(5000)->rows(4)->translatable()->columnSpanFull(),
                     ]),
                 Section::make(__('Publication'))
                     ->columns(2)

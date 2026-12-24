@@ -27,8 +27,8 @@ class LegalPublicationForm
 
         return $schema->columns(['lg' => 3])->components([
             Section::make($isRegulation ? __('Regulation information') : __('Law information'))->columnSpan(['lg' => 2])->columns(2)->schema([
-                TextInput::make('title')->label(__('Title'))->maxLength(255)->columnSpanFull()
-                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
+                TextInput::make('title')->label(__('Title'))->maxLength(255)
+                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'))->columnSpanFull(),
                 TextInput::make('document_number')->label($isRegulation ? __('Regulation number') : __('Law number'))->required()->maxLength(32),
                 TextInput::make('issued_year')->label(__('Issue year'))->required()->integer()->minValue(1)->maxValue(9999),
                 ...($isRegulation ? [
