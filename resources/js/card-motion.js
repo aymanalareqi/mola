@@ -26,7 +26,6 @@ function observeCards(items) {
 
     function connect() {
         observer?.disconnect();
-        // Percentage root margins resolve against width, so use viewport pixels.
         observer = new IntersectionObserver(entries => {
             const delays = new Map();
             for (const { target, isIntersecting, boundingClientRect } of entries) {
@@ -50,7 +49,7 @@ function observeCards(items) {
                 if (number) countUp(number, delay);
             }
             if (!pending.size) stop();
-        }, { rootMargin: '0px 0px -' + Math.round(innerHeight * 0.35) + 'px 0px' });
+        }, { rootMargin: '0px 0px -' + Math.round(innerHeight * 0.08) + 'px 0px' });
 
         pending.forEach(item => observer.observe(item));
     }
