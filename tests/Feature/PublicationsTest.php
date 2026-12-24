@@ -1,12 +1,13 @@
 <?php
 
 use App\Enums\PublicationType;
-use App\Filament\Resources\Publications\Pages\ManagePublications;
+use App\Filament\Resources\Publications\Pages\CreatePublication;
+use App\Filament\Resources\Publications\Pages\EditPublication;
+use App\Filament\Resources\Publications\Pages\ListPublications;
 use App\Filament\Resources\Publications\PublicationResource;
 use App\Models\Admin;
 use App\Models\Publication;
 use Database\Seeders\PublicationExampleSeeder;
-use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -117,25 +118,47 @@ it('uses separate admin tabs and applies Shield permissions to editing publicati
     ]);
 
     $this->get(PublicationResource::getUrl())->assertOk();
-    Livewire::test(ManagePublications::class)->assertCanSeeTableRecords([$research])->assertActionHidden('create');
+    Livewire::test(ListPublications::class)->assertCanSeeTableRecords([$research])->assertActionHidden('create');
+    $createUrl = PublicationResource::getUrl('create', ['type' => PublicationType::Guides->value]);
+    $this->get($createUrl)->assertForbidden();
+    $this->get(PublicationResource::getUrl('view', ['record' => $research]))->assertForbidden();
+    $this->get(PublicationResource::getUrl('edit', ['record' => $research]))->assertForbidden();
     $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
 
-    $table = Livewire::withQueryParams(['tab' => PublicationType::Guides->value])->test(ManagePublications::class)
+    Livewire::withQueryParams(['tab' => PublicationType::Guides->value])->test(ListPublications::class)
         ->assertCanNotSeeTableRecords([$research])
-        ->mountAction('create')
-        ->assertActionDataSet(['type' => PublicationType::Guides])
-        ->setActionData(['slug' => 'guide', 'title' => ['ar' => 'دليل تجريبي', 'en' => 'Example guide']])
-        ->callMountedAction()
-        ->assertHasNoActionErrors();
+        ->assertSee($createUrl);
+    $this->get($createUrl)->assertOk()->assertSeeText(__('Publication files'));
+    Livewire::withQueryParams(['type' => PublicationType::Guides->value])->test(CreatePublication::class)
+        ->assertSchemaStateSet(['type' => PublicationType::Guides])
+        ->fillForm(['slug' => 'guide', 'title' => ['ar' => 'دليل تجريبي', 'en' => 'Example guide']])
+        ->call('create')
+        ->assertHasNoErrors();
 
     $guide = Publication::where('slug', 'guide')->sole();
     expect($guide->type)->toBe(PublicationType::Guides)->and($guide->published_at)->toBeNull();
+    $viewUrl = PublicationResource::getUrl('view', ['record' => $guide]);
+    $editUrl = PublicationResource::getUrl('edit', ['record' => $guide]);
+    $this->get(PublicationResource::getUrl('index', ['tab' => PublicationType::Guides->value]))->assertOk()
+        ->assertSee($viewUrl)->assertSee($editUrl);
+    $this->get($viewUrl)->assertOk()->assertSee('دليل تجريبي')->assertSeeText(__('No PDF attached'));
+    $this->get($editUrl)->assertOk()->assertSeeText(__('Publication files'));
 
-    $table->assertCanSeeTableRecords([$guide])
-        ->mountAction(TestAction::make('view')->table($guide))->assertSee('دليل تجريبي')
-        ->unmountAction()
-        ->callAction(TestAction::make('edit')->table($guide), ['title.en' => 'Revised guide'])
-        ->assertHasNoActionErrors();
+    Livewire::test(EditPublication::class, ['record' => $guide->getRouteKey()])
+        ->fillForm(['title.en' => 'Revised guide'])
+        ->call('save')
+        ->assertHasNoErrors();
 
     expect($guide->refresh()->getTranslations('title'))->toEqual(['ar' => 'دليل تجريبي', 'en' => 'Revised guide']);
+
+    $path = Publication::FILE_DIRECTORY.'/guide.pdf';
+    Storage::fake('local')->put($path, '%PDF-1.7');
+    $guide->update(['file_path' => $path]);
+    foreach (['ar' => 'rtl', 'en' => 'ltr'] as $locale => $direction) {
+        app()->setLocale($locale);
+        $this->get($viewUrl)->assertOk()->assertSee('dir="'.$direction.'"', false)
+            ->assertSeeText(__('Publication information'))
+            ->assertSeeText(__('Publication files'))
+            ->assertSeeText(__('PDF attached'));
+    }
 });

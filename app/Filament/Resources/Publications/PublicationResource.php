@@ -3,7 +3,10 @@
 namespace App\Filament\Resources\Publications;
 
 use App\Enums\AdminNavigationGroup;
-use App\Filament\Resources\Publications\Pages\ManagePublications;
+use App\Filament\Resources\Publications\Pages\CreatePublication;
+use App\Filament\Resources\Publications\Pages\EditPublication;
+use App\Filament\Resources\Publications\Pages\ListPublications;
+use App\Filament\Resources\Publications\Pages\ViewPublication;
 use App\Filament\Resources\Publications\Schemas\PublicationForm;
 use App\Filament\Resources\Publications\Schemas\PublicationInfolist;
 use App\Filament\Resources\Publications\Tables\PublicationsTable;
@@ -52,6 +55,11 @@ class PublicationResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManagePublications::route('/')];
+        return [
+            'index' => ListPublications::route('/'),
+            'create' => CreatePublication::route('/create'),
+            'view' => ViewPublication::route('/{record}'),
+            'edit' => EditPublication::route('/{record}/edit'),
+        ];
     }
 }

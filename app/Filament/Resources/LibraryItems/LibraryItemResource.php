@@ -3,7 +3,10 @@
 namespace App\Filament\Resources\LibraryItems;
 
 use App\Enums\AdminNavigationGroup;
-use App\Filament\Resources\LibraryItems\Pages\ManageLibraryItems;
+use App\Filament\Resources\LibraryItems\Pages\CreateLibraryItem;
+use App\Filament\Resources\LibraryItems\Pages\EditLibraryItem;
+use App\Filament\Resources\LibraryItems\Pages\ListLibraryItems;
+use App\Filament\Resources\LibraryItems\Pages\ViewLibraryItem;
 use App\Filament\Resources\LibraryItems\Schemas\LibraryItemForm;
 use App\Filament\Resources\LibraryItems\Schemas\LibraryItemInfolist;
 use App\Filament\Resources\LibraryItems\Tables\LibraryItemsTable;
@@ -54,6 +57,11 @@ class LibraryItemResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManageLibraryItems::route('/')];
+        return [
+            'index' => ListLibraryItems::route('/'),
+            'create' => CreateLibraryItem::route('/create'),
+            'view' => ViewLibraryItem::route('/{record}'),
+            'edit' => EditLibraryItem::route('/{record}/edit'),
+        ];
     }
 }

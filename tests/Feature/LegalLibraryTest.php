@@ -3,7 +3,8 @@
 use App\Filament\Resources\LibraryCategories\LibraryCategoryResource;
 use App\Filament\Resources\LibraryCategories\Pages\ManageLibraryCategories;
 use App\Filament\Resources\LibraryItems\LibraryItemResource;
-use App\Filament\Resources\LibraryItems\Pages\ManageLibraryItems;
+use App\Filament\Resources\LibraryItems\Pages\CreateLibraryItem;
+use App\Filament\Resources\LibraryItems\Pages\EditLibraryItem;
 use App\Models\Admin;
 use App\Models\LibraryCategory;
 use App\Models\LibraryItem;
@@ -82,22 +83,27 @@ it('manages both library resources and protects classifications in use', functio
         ->assertHasNoActionErrors();
 
     $category = LibraryCategory::sole();
-    $items = Livewire::test(ManageLibraryItems::class)->callAction('create', [
+    $this->get(LibraryItemResource::getUrl('create'))->assertOk()->assertSeeText(__('Reference files'));
+    Livewire::test(CreateLibraryItem::class)->fillForm([
         'slug' => 'sample-reference',
         'library_category_id' => $category->id,
         'title' => ['ar' => 'مرجع تجريبي', 'en' => 'Sample reference'],
         'subject' => ['ar' => 'القانون'],
         'publication_year' => 2025,
-    ])->assertHasNoActionErrors();
+    ])->call('create')->assertHasNoErrors();
 
     $item = LibraryItem::sole();
     expect($item->published_at)->toBeNull();
 
-    $items->mountAction(TestAction::make('view')->table($item))
-        ->assertSee('مرجع تجريبي')
-        ->unmountAction()
-        ->callAction(TestAction::make('edit')->table($item), ['title.en' => 'Updated reference'])
-        ->assertHasNoActionErrors();
+    $viewUrl = LibraryItemResource::getUrl('view', ['record' => $item]);
+    $editUrl = LibraryItemResource::getUrl('edit', ['record' => $item]);
+    $this->get(LibraryItemResource::getUrl())->assertOk()->assertSee($viewUrl)->assertSee($editUrl);
+    $this->get($viewUrl)->assertOk()->assertSee('مرجع تجريبي')->assertSeeText(__('No PDF attached'));
+    $this->get($editUrl)->assertOk()->assertSeeText(__('Reference files'));
+    Livewire::test(EditLibraryItem::class, ['record' => $item->getRouteKey()])
+        ->fillForm(['title.en' => 'Updated reference'])
+        ->call('save')
+        ->assertHasNoErrors();
 
     expect($item->refresh()->getTranslations('title'))->toEqual(['ar' => 'مرجع تجريبي', 'en' => 'Updated reference']);
     $categories->assertActionHidden(TestAction::make('delete')->table($category));

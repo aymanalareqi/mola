@@ -5,9 +5,9 @@ namespace App\Filament\Resources\LibraryItems\Pages;
 use Alareqi\FilamentTranslatableFields\Concerns\InteractsWithTranslatableColumns;
 use App\Filament\Resources\LibraryItems\LibraryItemResource;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Resources\Pages\ListRecords;
 
-class ManageLibraryItems extends ManageRecords
+class ListLibraryItems extends ListRecords
 {
     use InteractsWithTranslatableColumns;
 

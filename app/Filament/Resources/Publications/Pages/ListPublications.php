@@ -6,11 +6,11 @@ use Alareqi\FilamentTranslatableFields\Concerns\InteractsWithTranslatableColumns
 use App\Enums\PublicationType;
 use App\Filament\Resources\Publications\PublicationResource;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
 
-class ManagePublications extends ManageRecords
+class ListPublications extends ListRecords
 {
     use InteractsWithTranslatableColumns;
 
@@ -31,9 +31,9 @@ class ManagePublications extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->fillForm(fn (): array => [
-                'type' => PublicationType::tryFrom($this->activeTab ?? '') ?? PublicationType::Research,
-            ]),
+            CreateAction::make()->url(fn (): string => PublicationResource::getUrl('create', [
+                'type' => PublicationType::tryFrom($this->activeTab ?? '')?->value,
+            ])),
         ];
     }
 }
