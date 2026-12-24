@@ -30,6 +30,7 @@ class AdminUserSeeder extends Seeder
         DB::transaction(function () use ($email, $password): void {
             $role = Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD);
             $admin = Admin::create([
+                'user_name' => 'admin',
                 'name' => 'Admin',
                 'email' => $email,
                 'password' => $password,
