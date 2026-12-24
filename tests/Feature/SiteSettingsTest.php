@@ -16,6 +16,7 @@ use Spatie\Permission\Models\Role;
 it('protects the website settings page and applies each tab independently', function (): void {
     Storage::fake('uploads');
     $facebookUrl = 'https://www.facebook.com/p/وزارة-الشؤون-القانونية-123/';
+    $whatsAppUrl = 'https://whatsapp.example.test/ministry';
     $facebookAnchor = 'href="'.$facebookUrl.'" target="_blank" rel="noopener noreferrer"';
     $this->withoutVite();
     Filament::setCurrentPanel('admin');
@@ -51,6 +52,7 @@ it('protects the website settings page and applies each tab independently', func
             ->assertHasErrors(['data.social.social_links.facebook']);
 
         $page->set('data.social.social_links.facebook', $facebookUrl)
+            ->set('data.social.social_links.whatsapp', $whatsAppUrl)
             ->call('save', 'social')
             ->assertHasNoErrors();
 
@@ -114,6 +116,8 @@ it('protects the website settings page and applies each tab independently', func
         ->assertSee('https://maps.example.test/office')
         ->assertSee($facebookAnchor, escape: false)
         ->assertSee('images/mola/site/contact/facebook.svg')
+        ->assertSee($whatsAppUrl)
+        ->assertSee('images/mola/site/contact/whatsapp.svg')
         ->assertDontSee('https://x.com/mola_yemen');
     $this->get('/contact')->assertOk()->assertSeeText('عنوان جديد')->assertSeeText('موقع الوزارة')
         ->assertSee('src="'.$uploads->url($headerLogo).'"', false)
@@ -156,6 +160,8 @@ it('protects the website settings page and applies each tab independently', func
         ->assertSeeText('Mandates')
         ->assertSee($facebookAnchor, escape: false)
         ->assertSee('images/mola/site/contact/facebook.svg')
+        ->assertSee($whatsAppUrl)
+        ->assertSee('images/mola/site/contact/whatsapp.svg')
         ->assertSee('mailto:help@example.test')
         ->assertDontSee('images/mola/site/contact/x.svg');
 });

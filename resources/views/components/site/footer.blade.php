@@ -5,7 +5,7 @@
 @php
     $wideFooter = request()->routeIs('home', 'search.index', 'search.localized.index');
     $socialLinks = $settings->socialLinks();
-    $footerPlatforms = array_intersect(['youtube', 'instagram', 'facebook', 'telegram', 'linkedin', 'x'], array_keys($socialLinks));
+    $footerPlatforms = array_intersect(['youtube', 'instagram', 'facebook', 'telegram', 'linkedin', 'x', 'whatsapp'], array_keys($socialLinks));
     $groups = SiteNavigation::items($settings->values['footer_menu'], groups: true);
 @endphp
 
