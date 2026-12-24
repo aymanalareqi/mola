@@ -14,8 +14,10 @@ return new class extends Migration
             $table->json('title');
             $table->json('description')->nullable();
             $table->string('cover_path');
+            $table->string('status')->default('draft');
             $table->dateTime('published_at')->nullable()->index();
             $table->timestamps();
+            $table->index(['status', 'published_at']);
         });
 
         Schema::create('gallery_photos', function (Blueprint $table): void {
@@ -36,8 +38,10 @@ return new class extends Migration
             $table->string('thumbnail_path');
             $table->string('video_path')->nullable();
             $table->string('youtube_id', 11)->nullable();
+            $table->string('status')->default('draft');
             $table->dateTime('published_at')->nullable()->index();
             $table->timestamps();
+            $table->index(['status', 'published_at']);
         });
     }
 

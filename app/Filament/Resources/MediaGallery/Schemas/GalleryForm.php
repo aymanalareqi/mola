@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MediaGallery\Schemas;
 
+use App\Enums\MediaPostStatus;
 use App\Filament\Schemas\VideoSourceFields;
 use App\Models\GalleryVideo;
 use Filament\Forms\Components\DateTimePicker;
@@ -9,11 +10,14 @@ use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\Rule;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class GalleryForm
@@ -30,8 +34,10 @@ class GalleryForm
                 ...($video ? [self::videoSource()] : []),
             ]),
             Section::make(__('Publication'))->compact()->schema([
+                Select::make('status')->label(__('Status'))->options(MediaPostStatus::class)
+                    ->rule(Rule::enum(MediaPostStatus::class))->default(MediaPostStatus::Draft->value)->required()->live(),
                 DateTimePicker::make('published_at')->label(__('Publication date'))->seconds(false)
-                    ->helperText(__('Leave the publication date blank to save as a draft.')),
+                    ->required(fn (Get $get): bool => in_array($get('status'), [MediaPostStatus::Published, MediaPostStatus::Published->value], true)),
                 TextInput::make('slug')->label(__('Slug'))->required()->maxLength(150)
                     ->regex('/\A[\pL\pN]+(?:-[\pL\pN]+)*\z/u')->unique(ignoreRecord: true),
                 self::image($video ? 'thumbnail_path' : 'cover_path', $video ? __('Thumbnail') : __('Cover image'),

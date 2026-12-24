@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MediaPostStatus;
 use App\Support\YouTube;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
 
 /** @property-read CarbonImmutable|null $published_at */
-#[Fillable(['slug', 'title', 'description', 'thumbnail_path', 'video_path', 'youtube_id', 'published_at'])]
+#[Fillable(['slug', 'title', 'description', 'thumbnail_path', 'video_path', 'youtube_id', 'status', 'published_at'])]
 class GalleryVideo extends Model
 {
     use HasTranslations;
@@ -29,7 +30,7 @@ class GalleryVideo extends Model
     /** @param Builder<self> $query */
     public function scopePublished(Builder $query): void
     {
-        $query->where('published_at', '<=', now());
+        $query->where('status', MediaPostStatus::Published)->where('published_at', '<=', now());
     }
 
     public function youtubeEmbedUrl(): ?string
@@ -48,6 +49,6 @@ class GalleryVideo extends Model
 
     protected function casts(): array
     {
-        return ['published_at' => 'immutable_datetime'];
+        return ['status' => MediaPostStatus::class, 'published_at' => 'immutable_datetime'];
     }
 }

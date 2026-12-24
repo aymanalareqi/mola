@@ -41,7 +41,10 @@ it('links each media section and restricts details and uploaded playback to publ
     $album = GalleryAlbum::firstOrFail();
     $this->get('/photos')->assertOk()->assertSee('/photos/'.$album->slug);
     $this->get('/photos/'.$album->slug)->assertOk()->assertSee('role="group"', false);
-    $album->update(['published_at' => now()->addDay()]);
+    $album->update(['status' => MediaPostStatus::Draft]);
+    $this->get('/photos')->assertOk()->assertDontSee('/photos/'.$album->slug);
+    $this->get('/photos/'.$album->slug)->assertNotFound();
+    $album->update(['status' => MediaPostStatus::Published, 'published_at' => now()->addDay()]);
     $this->get('/photos/'.$album->slug)->assertNotFound();
 
     $video = GalleryVideo::firstOrFail();
@@ -49,7 +52,8 @@ it('links each media section and restricts details and uploaded playback to publ
     $this->get('/en/videos/'.$video->slug)->assertOk()->assertSee('/en/videos/'.$video->slug.'/stream');
     $this->get('/en/videos/'.$video->slug.'/stream', ['Range' => 'bytes=0-63'])->assertStatus(206)
         ->assertHeader('content-type', 'video/mp4');
-    $video->update(['published_at' => null]);
+    $video->update(['status' => MediaPostStatus::Draft]);
+    $this->get('/en/videos')->assertOk()->assertDontSee('/en/videos/'.$video->slug);
     $this->get('/videos/'.$video->slug)->assertNotFound();
     $this->get('/videos/'.$video->slug.'/stream')->assertNotFound();
 });
@@ -109,6 +113,13 @@ it('manages press releases, ordered album photos and interchangeable video sourc
         ->call('create')->assertHasNoErrors();
     $uploadedAlbum = GalleryAlbum::where('slug', 'uploaded-album')->sole();
     Storage::disk('uploads')->assertExists($uploadedAlbum->photos()->sole()->image_path);
+    expect($uploadedAlbum->status)->toBe(MediaPostStatus::Draft);
+    $albumPage = Livewire::test(EditGalleryAlbum::class, ['record' => $uploadedAlbum->getRouteKey()])
+        ->fillForm(['status' => MediaPostStatus::Published->value])
+        ->call('save')->assertHasErrors(['data.published_at' => 'required']);
+    $albumPage->fillForm(['published_at' => now()->subMinute()->toDateTimeString()])
+        ->call('save')->assertHasNoErrors();
+    expect($uploadedAlbum->fresh()->status)->toBe(MediaPostStatus::Published);
 
     $this->get(GalleryVideoResource::getUrl('create'))->assertOk()->assertSeeText(__('Video source'));
     Livewire::test(CreateGalleryVideo::class)->fillForm([
@@ -117,7 +128,8 @@ it('manages press releases, ordered album photos and interchangeable video sourc
         'video_source' => 'youtube', 'youtube_id' => 'https://youtu.be/M7lc1UVf-VE',
     ])->call('create')->assertHasNoErrors();
     $video = GalleryVideo::sole();
-    expect($video->youtube_id)->toBe('M7lc1UVf-VE')->and($video->video_path)->toBeNull();
+    expect($video->youtube_id)->toBe('M7lc1UVf-VE')->and($video->video_path)->toBeNull()
+        ->and($video->status)->toBe(MediaPostStatus::Draft);
 
     Livewire::test(EditGalleryVideo::class, ['record' => $video->getRouteKey()])->fillForm([
         'video_source' => 'upload',
@@ -144,7 +156,9 @@ it('manages press releases, ordered album photos and interchangeable video sourc
             ->assertSeeText(__('Publication'))->assertSee('M7lc1UVf-VE');
     }
 
-    $video->update(['published_at' => now()]);
+    Livewire::test(EditGalleryVideo::class, ['record' => $video->getRouteKey()])
+        ->fillForm(['status' => MediaPostStatus::Published->value, 'published_at' => now()->subMinute()->toDateTimeString()])
+        ->call('save')->assertHasNoErrors();
     $this->withoutVite();
     foreach (['', '/en'] as $prefix) {
         $url = $prefix.'/videos/'.$video->slug;

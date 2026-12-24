@@ -67,6 +67,7 @@ class MediaCenterExampleSeeder extends Seeder
                     'title' => $title,
                     'description' => $description,
                     'cover_path' => $photos[$cover],
+                    'status' => MediaPostStatus::Published,
                     'published_at' => '2026-11-26 10:00:00',
                 ]);
 
@@ -85,6 +86,7 @@ class MediaCenterExampleSeeder extends Seeder
                 'description' => $description,
                 'thumbnail_path' => $photos[$cover],
                 'video_path' => $clips[$clip],
+                'status' => MediaPostStatus::Published,
                 'published_at' => '2026-11-26 10:00:00',
             ]);
         }

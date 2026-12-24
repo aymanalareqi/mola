@@ -32,7 +32,8 @@ class GalleryInfolist
                 ] : []),
             ]),
             Section::make(__('Publication'))->compact()->schema([
-                TextEntry::make('published_at')->label(__('Publication date'))->dateTime('j M Y · H:i')->placeholder(__('Draft')),
+                TextEntry::make('status')->label(__('Status'))->badge(),
+                TextEntry::make('published_at')->label(__('Publication date'))->dateTime('j M Y · H:i')->placeholder('—'),
                 TextEntry::make('slug')->label(__('Slug')),
                 ImageEntry::make($video ? 'thumbnail_path' : 'cover_path')->label($video ? __('Thumbnail') : __('Cover image'))
                     ->disk('uploads')->visibility('public')->height(160),
