@@ -157,9 +157,12 @@ it('records the quoted price, requires authorized transfer approval and restrict
         $admin->givePermissionTo(Permission::findOrCreate($action.':GazettePurchase', Admin::GUARD));
     }
     $this->actingAs($admin, Admin::GUARD);
+    $receiptAction = TestAction::make('downloadTransferReceipt')->schemaComponent('transferDetails', 'infolist');
     Livewire::test(ViewGazettePurchase::class, ['record' => $purchase->id])
+        ->assertSeeText(__('Transfer details'))
+        ->assertSeeText(__('Receipt attached'))
         ->assertActionHidden('approve')
-        ->callAction('downloadTransferReceipt')
+        ->callAction($receiptAction)
         ->assertFileDownloaded('transfer-receipt-'.basename($purchase->transfer_receipt_path));
     $admin->givePermissionTo(Permission::findOrCreate('Update:GazettePurchase', Admin::GUARD));
     Livewire::test(ViewGazettePurchase::class, ['record' => $purchase->id])->callAction('approve')->assertHasNoActionErrors();
@@ -177,7 +180,8 @@ it('records the quoted price, requires authorized transfer approval and restrict
     $duplicate->transfer_reference = 'tr-001';
     $duplicate->save();
     Livewire::test(ViewGazettePurchase::class, ['record' => $duplicate->id])
-        ->assertActionHidden('downloadTransferReceipt')
+        ->assertSeeText(__('No transfer receipt attached'))
+        ->assertDontSeeText(__('Download transfer receipt'))
         ->callAction('approve')->assertHasNoActionErrors();
     expect($duplicate->fresh()->status)->toBe(GazettePurchaseStatus::Pending);
     Mail::assertSentCount(1);

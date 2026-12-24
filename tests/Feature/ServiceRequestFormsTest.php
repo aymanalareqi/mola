@@ -3,6 +3,7 @@
 use App\Filament\Resources\ElectronicServiceRequests\ElectronicServiceRequestResource;
 use App\Filament\Resources\ElectronicServiceRequests\Pages\ListElectronicServiceRequests;
 use App\Filament\Resources\ElectronicServiceRequests\Pages\ViewElectronicServiceRequest;
+use App\Filament\Resources\ElectronicServices\ElectronicServiceResource;
 use App\Filament\Resources\ElectronicServices\Pages\EditElectronicService;
 use App\Mail\ServiceRequestAccessMail;
 use App\Models\Admin;
@@ -90,7 +91,7 @@ it('lets authorized staff configure fields and filter, read, reply and download 
     $url = route('filament.admin.service-requests.attachment', ['serviceRequest' => $record->id, 'field' => 0]);
     $this->get($url)->assertForbidden();
 
-    foreach (['ViewAny:ElectronicServiceRequest', 'View:ElectronicServiceRequest', 'Update:ElectronicServiceRequest', 'ViewAny:ElectronicService', 'Update:ElectronicService'] as $permission) {
+    foreach (['ViewAny:ElectronicServiceRequest', 'View:ElectronicServiceRequest', 'Update:ElectronicServiceRequest', 'ViewAny:ElectronicService', 'View:ElectronicService', 'Update:ElectronicService'] as $permission) {
         $admin->givePermissionTo(Permission::findOrCreate($permission, Admin::GUARD));
     }
 
@@ -105,6 +106,13 @@ it('lets authorized staff configure fields and filter, read, reply and download 
     expect($fields)->toHaveCount(3)
         ->and($fields[0]['label'])->toBe(['ar' => 'الجهة', 'en' => 'Responsible entity'])
         ->and($fields[0])->not->toHaveKey('label_ar');
+    $serviceViewUrl = ElectronicServiceResource::getUrl('view', ['record' => $this->service]);
+    foreach (['ar' => 'الجهة', 'en' => 'Responsible entity'] as $locale => $fieldLabel) {
+        app()->setLocale($locale);
+        $this->get($serviceViewUrl)->assertOk()->assertSeeText(__('Service request form'))->assertSeeText($fieldLabel);
+    }
+    app()->setLocale('ar');
+
     $other = ElectronicServiceRequest::create([
         'full_name' => 'Other applicant', 'email' => 'other@example.test', 'subject' => 'Consultation', 'message' => 'Another request',
         'electronic_service_id' => ElectronicService::where('slug', ElectronicService::CONSULTATION)->value('id'),
@@ -119,7 +127,9 @@ it('lets authorized staff configure fields and filter, read, reply and download 
         ->assertCanSeeTableRecords([$record])->assertCanNotSeeTableRecords([$other, $legacy])
         ->set('activeTab', 'service-'.$other->electronic_service_id)
         ->assertCanSeeTableRecords([$other, $legacy])->assertCanNotSeeTableRecords([$record]);
-    $this->get(ElectronicServiceRequestResource::getUrl('view', ['record' => $record]))->assertOk()->assertSeeText('المسودة')->assertSee($url);
+    $this->get(ElectronicServiceRequestResource::getUrl('view', ['record' => $record]))->assertOk()
+        ->assertSeeTextInOrder([__('Status'), __('Request conversation'), __('Submitted fields'), __('Applicant information')])
+        ->assertSeeText('المسودة')->assertSee($url);
     $this->get($url)->assertDownload("request-{$record->id}-attachment-1.pdf");
     Livewire::test(ViewElectronicServiceRequest::class, ['record' => $record->id])
         ->callAction('reply', data: ['message' => 'We received the draft.'])->assertHasNoActionErrors();
