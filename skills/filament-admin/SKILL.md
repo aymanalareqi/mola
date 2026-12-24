@@ -24,6 +24,7 @@ description: Build and maintain Mola's Filament 5 admin panel on Laravel 13 and 
 ## Translated records
 
 - Store localized content in per-attribute JSON columns with Spatie `HasTranslations`. Use `alareqi/filament-translatable-fields` for the corresponding Filament fields, following the column inventory and locale conventions in the [Figma data model](../../docs/figma-data-model.md).
+- On forms and infolists, apply layout methods such as `columnSpanFull()` after `translatable()` so the layout applies to the wrapper returned by the plugin. Give long titles, summaries, and body text the full width of their section. Keep related short fields in a responsive grid that stacks on narrow screens.
 - Choose the record's editing locale independently of the panel language. Define required languages and display fallback explicitly. Preserve other translations on partial edits and never save fallback text into a missing translation implicitly.
 - If a feature searches, sorts, filters, or exports translated values, define the locale and fallback for those operations explicitly. Use a database query against the chosen representation for search, sorting, and filtering so pagination matches the displayed results.
 
@@ -37,4 +38,5 @@ description: Build and maintain Mola's Filament 5 admin panel on Laravel 13 and 
 
 - When changing a resource form or infolist, open the relevant create, edit, and view pages. Check section headings, operation-specific fields, and saved selections through the normal resource actions.
 - Exercise the changed page or resource in each configured language, including an RTL language when available. For locale switching, verify the document direction, a subsequent Livewire request, and language persistence through navigation and validation errors.
+- Check translated field widths and the locale switcher in the browser at both desktop and narrow widths. Verify that links and paths read left-to-right in RTL forms and infolists.
 - For translated records, verify that editing one language preserves the others and that missing translations follow the intended fallback. Check resource permissions with users who should have and should lack access when authorization changes.
