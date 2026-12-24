@@ -2,23 +2,22 @@
 @props(['issue', 'methods', 'open' => false])
 @php($oldValue = fn (string $key): string => is_scalar(old($key)) ? (string) old($key) : '')
 
-<div x-data x-init="if (@js($open)) $nextTick(() => $refs.purchase.showModal())">
-    <button id="gazette-purchase-opener" type="button" x-ref="opener" x-on:click="$refs.purchase.showModal()"
-        aria-haspopup="dialog" aria-controls="gazette-purchase-dialog"
-        class="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border border-site-gold bg-[#fdf2df] px-5 font-bold text-site-ink hover:bg-[#ede2cd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-gold md:w-[279px]">
+<div class="w-full sm:w-[300px]" x-data x-init="if (@js($open)) $nextTick(() => $refs.purchase.showModal())">
+    <button id="gazette-purchase-opener-{{ $issue->getKey() }}" type="button" x-ref="opener" x-on:click="$refs.purchase.showModal()"
+        aria-haspopup="dialog" aria-controls="gazette-purchase-dialog-{{ $issue->getKey() }}"
+        class="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border border-site-red px-6 font-medium text-site-red hover:bg-site-red hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">
         {{ __('website.gazette.purchase.title') }}
-        <x-site.icon name="icons/download" class="size-6 text-site-gold" />
     </button>
 
-    <dialog id="gazette-purchase-dialog" x-ref="purchase" x-on:close="$refs.opener.focus({ preventScroll: true })"
-        aria-labelledby="gazette-purchase-title" aria-describedby="gazette-purchase-intro"
+    <dialog id="gazette-purchase-dialog-{{ $issue->getKey() }}" x-ref="purchase" x-on:close="$refs.opener.focus({ preventScroll: true })"
+        aria-labelledby="gazette-purchase-title-{{ $issue->getKey() }}" aria-describedby="gazette-purchase-intro-{{ $issue->getKey() }}"
         class="site-gazette-dialog fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[600px] overflow-y-auto overscroll-contain rounded-[14px] border border-site-border bg-white p-5 text-site-ink shadow-sm backdrop:bg-black/40 sm:p-6">
         <div class="flex items-start justify-between gap-4">
             <div class="flex items-start gap-2.5">
                 <img src="{{ asset('images/mola/site/gazette/purchase/download.svg') }}" alt="" width="38" height="42" class="shrink-0">
                 <div>
-                    <h2 id="gazette-purchase-title" class="text-xl font-semibold text-site-ink">{{ __('website.gazette.purchase.title') }}</h2>
-                    <p id="gazette-purchase-intro" class="mt-1 text-site-muted">{{ __('website.gazette.purchase.intro') }}</p>
+                    <h2 id="gazette-purchase-title-{{ $issue->getKey() }}" class="text-xl font-semibold text-site-ink">{{ __('website.gazette.purchase.title') }}</h2>
+                    <p id="gazette-purchase-intro-{{ $issue->getKey() }}" class="mt-1 text-site-muted">{{ __('website.gazette.purchase.intro') }}</p>
                 </div>
             </div>
             <button type="button" x-on:click="$refs.purchase.close()" autofocus aria-label="{{ __('website.gazette.purchase.cancel') }}" class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-site-red">
@@ -32,14 +31,14 @@
             <input type="hidden" name="quote" value="{{ $issue->price }} {{ $issue->currency_code }}">
             @error('quote', 'gazettePurchase') <p role="alert" class="rounded-lg bg-site-paper p-3 text-site-red">{{ $message }}</p> @enderror
             <div class="grid gap-2">
-                <label for="buyer-name" class="font-semibold">{{ __('website.gazette.purchase.name') }} <span class="text-site-red" aria-hidden="true">*</span></label>
-                <input id="buyer-name" name="buyer_name" autocomplete="name" required maxlength="150" value="{{ $oldValue('buyer_name') }}"
+                <label for="buyer-name-{{ $issue->getKey() }}" class="font-semibold">{{ __('website.gazette.purchase.name') }} <span class="text-site-red" aria-hidden="true">*</span></label>
+                <input id="buyer-name-{{ $issue->getKey() }}" name="buyer_name" autocomplete="name" required maxlength="150" value="{{ $oldValue('buyer_name') }}"
                     class="min-h-12 rounded-[9px] border border-site-border px-4 focus-visible:outline-2 focus-visible:outline-site-red">
                 @error('buyer_name', 'gazettePurchase') <p role="alert" class="text-sm text-site-red">{{ $message }}</p> @enderror
             </div>
             <div class="grid gap-2">
-                <label for="buyer-email" class="font-semibold">{{ __('website.contact.email') }} <span class="text-site-red" aria-hidden="true">*</span></label>
-                <input id="buyer-email" name="buyer_email" type="email" dir="ltr" autocomplete="email" required maxlength="255" value="{{ $oldValue('buyer_email') }}"
+                <label for="buyer-email-{{ $issue->getKey() }}" class="font-semibold">{{ __('website.contact.email') }} <span class="text-site-red" aria-hidden="true">*</span></label>
+                <input id="buyer-email-{{ $issue->getKey() }}" name="buyer_email" type="email" dir="ltr" autocomplete="email" required maxlength="255" value="{{ $oldValue('buyer_email') }}"
                     class="min-h-12 rounded-[9px] border border-site-border px-4 focus-visible:outline-2 focus-visible:outline-site-red">
                 @error('buyer_email', 'gazettePurchase') <p role="alert" class="text-sm text-site-red">{{ $message }}</p> @enderror
             </div>
@@ -60,9 +59,9 @@
                 </div>
             </dl>
             <div class="grid gap-2">
-                <label for="payment-method" class="font-semibold">{{ __('website.gazette.purchase.method') }} <span class="text-site-red" aria-hidden="true">*</span></label>
+                <label for="payment-method-{{ $issue->getKey() }}" class="font-semibold">{{ __('website.gazette.purchase.method') }} <span class="text-site-red" aria-hidden="true">*</span></label>
                 <div class="relative">
-                    <select id="payment-method" name="payment_method_id" x-model="method" required class="min-h-12 w-full appearance-none rounded-[9px] border border-site-border bg-white ps-4 pe-11 focus-visible:outline-2 focus-visible:outline-site-red">
+                    <select id="payment-method-{{ $issue->getKey() }}" name="payment_method_id" x-model="method" required class="min-h-12 w-full appearance-none rounded-[9px] border border-site-border bg-white ps-4 pe-11 focus-visible:outline-2 focus-visible:outline-site-red">
                         <option value="">{{ __('website.gazette.purchase.choose_method') }}</option>
                         @foreach ($methods as $method)
                             <option value="{{ $method->id }}" @selected($oldValue('payment_method_id') === (string) $method->id)>{{ $method->name }}</option>
@@ -79,8 +78,8 @@
                 </div>
             @endforeach
             <div class="grid gap-2">
-                <label for="transfer-reference" class="font-semibold">{{ __('website.gazette.purchase.transfer_reference') }} <span class="text-site-red" aria-hidden="true">*</span></label>
-                <input id="transfer-reference" name="transfer_reference" dir="auto" required maxlength="100" value="{{ $oldValue('transfer_reference') }}"
+                <label for="transfer-reference-{{ $issue->getKey() }}" class="font-semibold">{{ __('website.gazette.purchase.transfer_reference') }} <span class="text-site-red" aria-hidden="true">*</span></label>
+                <input id="transfer-reference-{{ $issue->getKey() }}" name="transfer_reference" dir="auto" required maxlength="100" value="{{ $oldValue('transfer_reference') }}"
                     class="min-h-12 rounded-[9px] border border-site-border px-4 focus-visible:outline-2 focus-visible:outline-site-red">
                 @error('transfer_reference', 'gazettePurchase') <p role="alert" class="text-sm text-site-red">{{ $message }}</p> @enderror
             </div>

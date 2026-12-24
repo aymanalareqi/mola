@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\GazetteIssue;
 use App\Models\PaymentMethod;
+use App\Support\PublicUrl;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 
 class GazetteController extends Controller
@@ -15,6 +17,7 @@ class GazetteController extends Controller
     {
         $term = $request->query('q');
         $search = is_string($term) ? Str::limit(trim($term), 100, '') : '';
+        $selectedIssue = $request->query('issue');
         $locale = app()->getLocale();
         $year = $request->integer('year');
         $month = $request->integer('month');
@@ -27,6 +30,7 @@ class GazetteController extends Controller
         $month = $month >= 1 && $month <= 12 ? $month : null;
 
         $issues = $published->latestPublished()
+            ->when(is_string($selectedIssue), fn (Builder $query) => $query->where('slug', $selectedIssue))
             ->when($year, fn (Builder $query) => $query->whereYear('published_on', $year))
             ->when($month, fn (Builder $query) => $query->whereMonth('published_on', $month))
             ->when($search !== '', function (Builder $query) use ($locale, $search): void {
@@ -43,26 +47,19 @@ class GazetteController extends Controller
             ->paginate(6, ['id', 'issue_number', 'slug', 'title', 'published_on', 'price', 'currency_code', 'pdf_path'])
             ->appends(['q' => $search, 'year' => $year, 'month' => $month]);
 
-        $purchasableIssueIds = PaymentMethod::query()->available()->exists()
-            ? $issues->getCollection()->filter(fn (GazetteIssue $issue): bool => $issue->canBePurchased())->modelKeys()
-            : [];
+        $methods = PaymentMethod::query()->available()->orderBy('sort_order')->orderBy('id')->get();
+        $openPurchase = $request->boolean('purchase') && is_string($selectedIssue) ? $selectedIssue : null;
 
-        return view('gazette.index', compact('issues', 'years', 'year', 'month', 'search', 'purchasableIssueIds'));
+        return view('gazette.index', compact('issues', 'years', 'year', 'month', 'search', 'methods', 'openPurchase'));
     }
 
-    public function show(Request $request): View
+    public function show(Request $request): RedirectResponse
     {
-        $issue = GazetteIssue::query()->published()->where('slug', $request->route('slug'))
-            ->firstOrFail();
+        $issue = GazetteIssue::query()->published()->where('slug', $request->route('slug'))->firstOrFail();
 
-        $methods = $issue->canBePurchased()
-            ? PaymentMethod::query()->available()->orderBy('sort_order')->orderBy('id')->get()
-            : collect();
-
-        return view('gazette.show', [
-            'issue' => $issue,
-            'methods' => $methods,
-            'openPurchase' => $request->boolean('purchase'),
-        ]);
+        return redirect(PublicUrl::route('gazette.index', array_filter([
+            'issue' => $issue->slug,
+            'purchase' => $request->boolean('purchase') ? 1 : null,
+        ])));
     }
 }

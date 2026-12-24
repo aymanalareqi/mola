@@ -21,7 +21,7 @@ class GazettePurchaseController extends Controller
         $issue = $this->purchasableIssue($request);
         abort_unless(PaymentMethod::query()->available()->exists(), 404);
 
-        return redirect($issue->publicUrl().'?purchase=1');
+        return redirect(PublicUrl::route('gazette.index', ['issue' => $issue->slug, 'purchase' => 1]));
     }
 
     public function store(Request $request): RedirectResponse
@@ -49,7 +49,7 @@ class GazettePurchaseController extends Controller
                 throw ValidationException::withMessages(['quote' => __('website.gazette.purchase.price_changed')]);
             }
         } catch (ValidationException $exception) {
-            throw $exception->errorBag('gazettePurchase')->redirectTo($issue->publicUrl());
+            throw $exception->errorBag('gazettePurchase')->redirectTo(PublicUrl::route('gazette.index', ['issue' => $issue->slug, 'purchase' => 1]));
         }
 
         $purchase = GazettePurchase::create([
@@ -66,7 +66,7 @@ class GazettePurchaseController extends Controller
             'transfer_reference' => $data['transfer_reference'],
         ]);
 
-        return redirect(PublicUrl::route('gazette.show', ['slug' => $issue->slug]), 303)
+        return redirect(PublicUrl::route('gazette.index', ['issue' => $issue->slug]), 303)
             ->with('gazette_purchase_receipt', [
                 'issue_id' => $issue->getKey(),
                 'reference' => $purchase->reference,

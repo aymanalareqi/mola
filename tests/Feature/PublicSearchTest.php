@@ -59,7 +59,7 @@ it('searches the four public legal sections and opens results in the selected la
         ->assertDontSeeText('العدالة مسودة')
         ->assertDontSeeText('العدالة عدد مستقبلي')
         ->assertSee(url('/en/legislation/constitution'))
-        ->assertSee(url('/en/gazette/justice-issue'))
+        ->assertSee(url('/en/gazette?issue=justice-issue'))
         ->assertSee(url('/en/publications/guides?item=justice-guide'))
         ->assertSee(url('/en/legal-library?item=justice-library'));
 

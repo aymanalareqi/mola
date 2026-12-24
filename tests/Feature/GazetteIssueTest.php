@@ -57,7 +57,8 @@ it('links the archive from the homepage and filters published issues without exp
 
     $this->get('/en/gazette?q=212&year=2026&month=11')->assertOk()
         ->assertSeeText($sample->getTranslation('title', 'en'))
-        ->assertSee('href="'.url('/en/gazette/'.$sample->slug.'?purchase=1').'"', false)
+        ->assertSee('action="'.url('/en/gazette/'.$sample->slug.'/purchase').'"', false)
+        ->assertDontSee('href="'.url('/en/gazette/'.$sample->slug).'"', false)
         ->assertDontSee(Storage::url($sample->cover_path), false)
         ->assertDontSeeText('Issue number: 213')
         ->assertDontSeeText('Issue number: 100-A');
@@ -65,12 +66,9 @@ it('links the archive from the homepage and filters published issues without exp
         ->assertSeeText('Issue number: 100-A')
         ->assertDontSeeText('Issue number: 212');
 
-    $this->get('/gazette/'.$sample->slug)->assertOk()
-        ->assertSee('lang="ar" dir="rtl"', false)
-        ->assertSeeText($sample->title)
-        ->assertSee(Storage::url($sample->cover_path), false)
-        ->assertSee('href="'.url('/en/gazette/'.$sample->slug).'"', false)
-        ->assertDontSee('private-sample.pdf');
+    $this->get('/gazette/'.$sample->slug)->assertRedirect('/gazette?issue='.$sample->slug);
+    $this->get('/gazette?issue='.$sample->slug)->assertOk()
+        ->assertSeeText($sample->title)->assertDontSee('private-sample.pdf');
 
     foreach (['future', 'inactive', 'undated'] as $hidden) {
         $this->get('/en/gazette/'.$hidden)->assertNotFound();

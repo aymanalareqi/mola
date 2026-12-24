@@ -47,7 +47,7 @@
                 @if ($issues->isNotEmpty())
                     <ul class="mt-4 grid gap-4">
                         @foreach ($issues as $issue)
-                            <li data-card-reveal class="min-w-0"><x-site.gazette-issue-card :issue="$issue" :purchasable="in_array($issue->getKey(), $purchasableIssueIds, true)" /></li>
+                            <li data-card-reveal class="min-w-0"><x-site.gazette-issue-card :issue="$issue" :$methods :open="$openPurchase === $issue->slug" /></li>
                         @endforeach
                     </ul>
                 @else
@@ -60,4 +60,7 @@
             </section>
         </div>
     </div>
+    @if ($receipt = session('gazette_purchase_receipt'))
+        <x-site.gazette.purchase-receipt :$receipt />
+    @endif
 </x-site.layout>

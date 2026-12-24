@@ -42,10 +42,10 @@ it('makes seeded sample issues purchasable in development and preserves edited d
         ->and(PaymentMethod::available()->count())->toBe(2);
 
     $url = '/en/gazette/sample-gazette-212';
-    $this->get($url)->assertOk()->assertSee('aria-controls="gazette-purchase-dialog"', false)
+    $this->get('/en/gazette?issue=sample-gazette-212')->assertOk()->assertSee('aria-controls="gazette-purchase-dialog-', false)
         ->assertSee('action="'.url($url.'/purchase').'"', false)->assertSeeText('1000.00 YER')
         ->assertSeeText('DEMO-MONEY-001')->assertSeeText('DEMO-BANK-001');
-    $this->get($url.'/purchase')->assertRedirect($url.'?purchase=1');
+    $this->get($url.'/purchase')->assertRedirect('/en/gazette?issue=sample-gazette-212&purchase=1');
     $this->get('/uploads/gazette/issues/sample-gazette-212.pdf')->assertNotFound();
 
     $issue = GazetteIssue::where('slug', 'sample-gazette-212')->sole();
@@ -101,12 +101,12 @@ it('records the quoted price, requires authorized transfer approval and restrict
     ]);
     $method = PaymentMethod::where('code', 'bank-transfer')->sole();
     $method->update(['is_active' => true, 'instructions' => ['ar' => 'تعليمات تجريبية', 'en' => 'Test transfer instructions']]);
-    $detail = '/en/gazette/purchase-example';
-    $url = $detail.'/purchase';
+    $detail = '/en/gazette?issue=purchase-example';
+    $url = '/en/gazette/purchase-example/purchase';
     $this->get($url)->assertNotFound();
     $issue->update(['price' => '1500.00', 'currency_code' => 'YER']);
 
-    $this->get($url)->assertRedirect($detail.'?purchase=1');
+    $this->get($url)->assertRedirect($detail.'&purchase=1');
     $this->get($detail)->assertOk()->assertSee('action="'.url($url).'"', false)
         ->assertSeeText('Bank transfer')->assertSeeText('Test transfer instructions')
         ->assertDontSeeText('Money transfer')->assertSeeText('1500.00 YER');
@@ -118,10 +118,10 @@ it('records the quoted price, requires authorized transfer approval and restrict
         'quote' => '1500.00 YER',
     ];
     $invalidPurchase = $this->from($detail)->post($url, [...$input, 'quote' => '100.00 YER'])
-        ->assertRedirect($detail)->assertSessionHasErrorsIn('gazettePurchase', 'quote')
+        ->assertRedirect($detail.'&purchase=1')->assertSessionHasErrorsIn('gazettePurchase', 'quote')
         ->assertSessionHasInput('buyer_name', $input['buyer_name']);
     $this->withCookie(config('session.cookie'), $invalidPurchase->getCookie(config('session.cookie'))->getValue())
-        ->get($detail)->assertOk()->assertSeeText(__('website.gazette.purchase.price_changed'))
+        ->get($detail.'&purchase=1')->assertOk()->assertSeeText(__('website.gazette.purchase.price_changed'))
         ->assertSee('value="Test buyer"', false)
         ->assertSee('x-init="if (true)', false);
     $submittedPurchase = $this->post($url, $input)->assertRedirect($detail)

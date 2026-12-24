@@ -58,7 +58,7 @@ class PublicSearchController extends Controller
                         'legislation' => $row->slug === LegalDocument::CONSTITUTION
                             ? PublicUrl::route('legislation.index')
                             : PublicUrl::route('legislation.'.$row->kind.'.show', ['slug' => $row->slug]),
-                        'gazette' => PublicUrl::route('gazette.show', ['slug' => $row->slug]),
+                        'gazette' => PublicUrl::route('gazette.index', ['issue' => $row->slug]),
                         'publications' => PublicUrl::route(PublicationType::from($row->kind)->routeName(), ['item' => $row->slug]),
                         'library' => PublicUrl::route('legal-library.index', ['item' => $row->slug]),
                         default => throw new \UnexpectedValueException('Unknown search result scope.'),
