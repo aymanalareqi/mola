@@ -6,6 +6,7 @@ use App\Enums\AdminNavigationGroup;
 use App\Filament\Forms\Components\SvgUpload;
 use App\Models\Admin;
 use App\Models\Publication;
+use App\Models\Setting;
 use App\Support\SiteNavigation;
 use App\Support\SiteSettings as WebsiteSettings;
 use BackedEnum;
@@ -124,7 +125,21 @@ class SiteSettings extends Page
                 Textarea::make('footer_description')->label(__('Footer description'))->rows(3)->maxLength(1200)
                     ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
             ]),
+            Section::make(__('Website logos'))->columnSpanFull()->columns(2)
+                ->description(__('Upload SVG, PNG, WebP, or JPEG logos up to 2 MB. Leave a field empty to use the default logo.'))
+                ->schema([
+                    $this->logoUpload('header_logo', __('Header logo'), 'site-logos/header'),
+                    $this->logoUpload('footer_logo', __('Footer logo'), 'site-logos/footer'),
+                ]),
         ]);
+    }
+
+    private function logoUpload(string $key, string $label, string $directory): SvgUpload
+    {
+        return SvgUpload::make($key)->label($label)->allowRasterImages()
+            ->disk('uploads')->directory($directory)
+            ->preventFilePathTampering(allowFilePathUsing: fn (string $file): bool => Setting::query()
+                ->where('group', 'general')->where('key', $key)->first()?->value === $file);
     }
 
     public function contactForm(Schema $schema): Schema

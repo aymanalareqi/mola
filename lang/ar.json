@@ -1,4 +1,9 @@
 {
+    "Website logos": "شعارات الموقع",
+    "Header logo": "شعار الهيدر",
+    "Footer logo": "شعار الفوتر",
+    "Upload SVG, PNG, WebP, or JPEG logos up to 2 MB. Leave a field empty to use the default logo.": "ارفع الشعارات بصيغة SVG أو PNG أو WebP أو JPEG، بحد أقصى 2 ميغابايت. اترك الحقل فارغًا لاستخدام الشعار الافتراضي.",
+    "Upload a valid PNG, WebP, or JPEG image.": "ارفع صورة صالحة بصيغة PNG أو WebP أو JPEG.",
     "Payment method": "وسيلة الدفع",
     "Payment methods": "وسائل الدفع",
     "Code": "الرمز",

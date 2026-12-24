@@ -6,12 +6,13 @@ use App\Models\Setting;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 final class SiteSettings
 {
     private const array GROUPS = [
-        'general' => ['site_name', 'footer_description'],
+        'general' => ['site_name', 'footer_description', 'header_logo', 'footer_logo'],
         'contact' => ['address', 'working_hours', 'email', 'phones', 'map_url'],
         'social' => ['social_links'],
         'navigation' => ['header_menu', 'footer_menu'],
@@ -46,6 +47,13 @@ final class SiteSettings
         return self::translation($this->values[$key]);
     }
 
+    public function logoUrl(string $key): ?string
+    {
+        $path = $this->values[$key] ?? null;
+
+        return is_string($path) && $path !== '' ? Storage::disk('uploads')->url($path) : null;
+    }
+
     /** @param array<string, string|null> $translations */
     public static function translation(array $translations): string
     {
@@ -76,6 +84,8 @@ final class SiteSettings
         return [
             'site_name' => ['ar' => Lang::get('website.brand.name', [], 'ar'), 'en' => Lang::get('website.brand.name', [], 'en')],
             'footer_description' => ['ar' => Lang::get('website.footer.description', [], 'ar'), 'en' => Lang::get('website.footer.description', [], 'en')],
+            'header_logo' => null,
+            'footer_logo' => null,
             'address' => ['ar' => Lang::get('website.contact.address_value', [], 'ar'), 'en' => Lang::get('website.contact.address_value', [], 'en')],
             'working_hours' => [],
             'email' => Config::string('contact.email'),

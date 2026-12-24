@@ -28,6 +28,9 @@ it('protects the website settings page and applies each tab independently', func
     $permission = array_key_first(FilamentShield::getPages()[SiteSettings::class]['permissions']);
     $admin->givePermissionTo(Permission::findOrCreate($permission, Admin::GUARD));
     $this->get(SiteSettings::getUrl())->assertOk();
+    $this->get('/contact')->assertOk()
+        ->assertSee('images/mola/logo-light.svg')
+        ->assertSee('images/mola/logo-dark.svg');
 
     $restoreRepeater = Repeater::fake();
     try {
@@ -54,6 +57,8 @@ it('protects the website settings page and applies each tab independently', func
         $page->set('data.general.site_name.ar', 'موقع الوزارة')
             ->set('data.general.site_name.en', 'Ministry website')
             ->set('data.general.footer_description.en', 'Updated ministry information')
+            ->set('data.general.header_logo', [UploadedFile::fake()->createWithContent('header.svg', '<svg xmlns="http://www.w3.org/2000/svg"><circle r="5"/></svg>')])
+            ->set('data.general.footer_logo', [UploadedFile::fake()->createWithContent('footer.svg', '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="5"/></svg>')])
             ->call('save', 'general')
             ->assertHasNoErrors();
 
@@ -85,14 +90,21 @@ it('protects the website settings page and applies each tab independently', func
     expect($icon)->toStartWith('home-indicators/')->toEndWith('.svg');
 
     expect(Setting::query()->where('group', 'general')->pluck('key')->all())
-        ->toEqualCanonicalizing(['site_name', 'footer_description'])
+        ->toEqualCanonicalizing(['site_name', 'footer_description', 'header_logo', 'footer_logo'])
         ->and(Setting::query()->where('group', 'contact')->pluck('key')->all())
         ->toEqualCanonicalizing(['address', 'working_hours', 'email', 'phones', 'map_url'])
         ->and(Setting::query()->where('key', 'social_links')->sole()->group)->toBe('social')
         ->and(Setting::query()->where('key', 'site_name')->sole()->value['en'])->toBe('Ministry website')
         ->and(Setting::query()->where('key', 'homepage_indicators')->sole()->value[0]['label']['en'])->toBe('Mandates')
         ->and(Setting::query()->where('key', 'social_links')->sole()->value['x'])->toBeNull();
+    $headerLogo = Setting::where('key', 'header_logo')->sole()->value;
+    $footerLogo = Setting::where('key', 'footer_logo')->sole()->value;
+    $uploads = Storage::disk('uploads');
+    $uploads->assertExists([$headerLogo, $footerLogo]);
+    expect($headerLogo)->toStartWith('site-logos/header/')->and($footerLogo)->toStartWith('site-logos/footer/');
     $this->get('/en/contact')->assertOk()
+        ->assertSee('src="'.$uploads->url($headerLogo).'"', false)
+        ->assertSee('src="'.$uploads->url($footerLogo).'"', false)
         ->assertSeeText('Ministry website')
         ->assertSeeText('New office address')
         ->assertSeeText('Sunday to Thursday, 9 AM–2 PM')
@@ -103,7 +115,37 @@ it('protects the website settings page and applies each tab independently', func
         ->assertSee($facebookAnchor, escape: false)
         ->assertSee('images/mola/site/contact/facebook.svg')
         ->assertDontSee('https://x.com/mola_yemen');
-    $this->get('/contact')->assertOk()->assertSeeText('عنوان جديد')->assertSeeText('موقع الوزارة');
+    $this->get('/contact')->assertOk()->assertSeeText('عنوان جديد')->assertSeeText('موقع الوزارة')
+        ->assertSee('src="'.$uploads->url($headerLogo).'"', false)
+        ->assertSee('src="'.$uploads->url($footerLogo).'"', false);
+    $page = Livewire::test(SiteSettings::class)
+        ->set('data.general.header_logo', [$footerLogo])
+        ->call('save', 'general')
+        ->assertHasErrors(['data.general.header_logo']);
+    $page->set('data.general.header_logo', [$headerLogo])
+        ->set('data.general.footer_logo', [])
+        ->call('save', 'general')
+        ->assertHasNoErrors();
+    $this->get('/contact')->assertOk()
+        ->assertSee('src="'.$uploads->url($headerLogo).'"', false)
+        ->assertSee('images/mola/logo-dark.svg')
+        ->assertDontSee($uploads->url($footerLogo));
+    $page->set('data.general.header_logo', [UploadedFile::fake()->create('invalid.pdf', 10, 'application/pdf')])
+        ->call('save', 'general')
+        ->assertHasErrors(['data.general.header_logo']);
+
+    foreach (['png', 'webp', 'jpg'] as $extension) {
+        Livewire::test(SiteSettings::class)
+            ->set('data.general.header_logo', [])
+            ->set('data.general.header_logo', [UploadedFile::fake()->image('header.'.$extension)])
+            ->call('save', 'general')
+            ->assertHasNoErrors();
+
+        $path = Setting::where('key', 'header_logo')->sole()->value;
+        expect($path)->toEndWith('.'.$extension);
+        $uploads->assertExists($path);
+        $this->get('/contact')->assertOk()->assertSee('src="'.$uploads->url($path).'"', false);
+    }
     $this->get('/en')->assertOk()
         ->assertSeeText('Sector directory')
         ->assertSee('href="'.url('/en/ministry/departments').'"', false)

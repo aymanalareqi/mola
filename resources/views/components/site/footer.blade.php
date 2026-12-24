@@ -18,7 +18,7 @@
         ])>
             <div class="{{ $wideFooter ? 'max-w-[436px] lg:min-h-[236px]' : 'max-w-90' }}">
                 <a href="{{ route('home', ['locale' => app()->getLocale() === 'ar' ? null : app()->getLocale()]) }}" class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold {{ $wideFooter ? 'block w-fit' : 'inline-block' }}">
-                    <img src="{{ asset('images/mola/logo-dark.svg') }}" alt="{{ $siteName }}" class="{{ $wideFooter ? 'h-auto w-[205px]' : 'h-11 w-auto' }}">
+                    <img src="{{ $settings->logoUrl('footer_logo') ?? asset('images/mola/logo-dark.svg') }}" alt="{{ $siteName }}" class="{{ $wideFooter ? 'h-auto w-[205px]' : 'h-11 w-auto' }}">
                 </a>
                 <p class="text-sm text-site-on-dark {{ $wideFooter ? 'mt-2.5 leading-[21px]' : 'mt-4 leading-7' }}">
                     {{ $settings->localized('footer_description') }}

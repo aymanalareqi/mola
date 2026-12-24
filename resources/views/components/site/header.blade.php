@@ -27,7 +27,7 @@
 >
     <div class="site-container flex min-h-[var(--header-row-height,var(--site-header-height))] motion-safe:transition-[min-height] motion-safe:duration-300 items-center justify-between gap-2 sm:gap-3 xl:w-[min(100%-5rem,85rem)] xl:pb-1">
         <a href="{{ $homeUrl }}" aria-label="{{ $siteName }}" class="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-gold xl:shrink-0">
-            <img src="{{ asset('images/mola/logo-light.svg') }}" alt="" width="390" height="87" class="h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 xl:h-[51px] xl:w-[220px] ltr:xl:max-[1360px]:w-[180px] rtl:object-right">
+            <img src="{{ $settings->logoUrl('header_logo') ?? asset('images/mola/logo-light.svg') }}" alt="" width="390" height="87" class="h-9 w-auto object-contain object-left min-[380px]:h-11 sm:h-13 xl:h-[51px] xl:w-[220px] ltr:xl:max-[1360px]:w-[180px] rtl:object-right">
         </a>
 
         <nav aria-label="{{ __('website.navigation.main') }}" class="hidden xl:block"
