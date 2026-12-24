@@ -5,8 +5,10 @@ namespace App\Filament\Resources\HomeSlides\Schemas;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 
 class HomeSlideInfolist
 {
@@ -15,12 +17,14 @@ class HomeSlideInfolist
         return $schema->columns(['lg' => 3])->components([
             Section::make(__('Slide content'))
                 ->columnSpan(['lg' => 2])
-                ->columns(2)
                 ->schema([
-                    TextEntry::make('title')->label(__('Title'))->columnSpanFull()->translatable(),
-                    TextEntry::make('summary')->label(__('Summary'))->columnSpanFull()->placeholder('—')->translatable(),
-                    TextEntry::make('action_label')->label(__('Button label'))->translatable(),
-                    TextEntry::make('action_url')->label(__('Button URL'))->placeholder('—'),
+                    TextEntry::make('title')->label(__('Title'))->translatable(),
+                    TextEntry::make('summary')->label(__('Summary'))->placeholder('—')->translatable(),
+                    Grid::make(['md' => 2])->schema([
+                        TextEntry::make('action_label')->label(__('Button label'))->translatable(),
+                        TextEntry::make('action_url')->label(__('Button URL'))->placeholder('—')
+                            ->formatStateUsing(fn (string $state): HtmlString => new HtmlString('<bdi dir="ltr">'.e($state).'</bdi>')),
+                    ]),
                 ]),
             Section::make(__('Slide settings'))
                 ->compact()
