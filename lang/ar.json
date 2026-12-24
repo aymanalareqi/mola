@@ -14,6 +14,7 @@
     "Awaiting transfer review": "بانتظار مراجعة الحوالة",
     "Transfer confirmed": "تم تأكيد الحوالة",
     "Transfer rejected": "تم رفض الحوالة",
+    "Download transfer receipt": "تنزيل إيصال الإيداع أو الحوالة",
     "Confirm transfer": "تأكيد الحوالة",
     "Reject transfer": "رفض الحوالة",
     "Confirm only after checking the received amount and transfer reference.": "أكّد الحوالة بعد مطابقة المبلغ المستلم ورقم الحوالة المرجعي.",

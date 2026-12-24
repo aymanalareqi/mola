@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property GazettePurchaseStatus $status
  */
-#[Fillable(['reference', 'gazette_issue_id', 'payment_method_id', 'buyer_name', 'buyer_email', 'locale', 'issue_title', 'payment_method_name', 'amount', 'currency_code', 'transfer_reference'])]
+#[Fillable(['reference', 'gazette_issue_id', 'payment_method_id', 'buyer_name', 'buyer_email', 'locale', 'issue_title', 'payment_method_name', 'amount', 'currency_code', 'transfer_reference', 'transfer_receipt_path'])]
 class GazettePurchase extends Model
 {
     /** @return BelongsTo<GazetteIssue, $this> */

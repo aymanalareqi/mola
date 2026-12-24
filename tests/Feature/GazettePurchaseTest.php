@@ -12,6 +12,7 @@ use Database\Seeders\GazetteIssueSeeder;
 use Database\Seeders\PaymentMethodSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -108,6 +109,7 @@ it('records the quoted price, requires authorized transfer approval and restrict
 
     $this->get($url)->assertRedirect($detail.'&purchase=1');
     $this->get($detail)->assertOk()->assertSee('action="'.url($url).'"', false)
+        ->assertSee('enctype="multipart/form-data"', false)->assertSeeText('Bank deposit or money transfer receipt')
         ->assertSeeText('Bank transfer')->assertSeeText('Test transfer instructions')
         ->assertDontSeeText('Money transfer')->assertSeeText('1500.00 YER');
     $input = [
@@ -124,9 +126,16 @@ it('records the quoted price, requires authorized transfer approval and restrict
         ->get($detail.'&purchase=1')->assertOk()->assertSeeText(__('website.gazette.purchase.price_changed'))
         ->assertSee('value="Test buyer"', false)
         ->assertSee('x-init="if (true)', false);
-    $submittedPurchase = $this->post($url, $input)->assertRedirect($detail)
+    $this->post($url, [...$input, 'transfer_receipt' => UploadedFile::fake()->create('receipt.txt', 10, 'text/plain')])
+        ->assertRedirect($detail.'&purchase=1')->assertSessionHasErrorsIn('gazettePurchase', 'transfer_receipt');
+    expect(GazettePurchase::count())->toBe(0);
+
+    $submittedPurchase = $this->post($url, [...$input, 'transfer_receipt' => UploadedFile::fake()->create('receipt.pdf', 10, 'application/pdf')])
+        ->assertRedirect($detail)
         ->assertSessionHas('gazette_purchase_receipt.email', $input['buyer_email']);
     $purchase = GazettePurchase::sole();
+    Storage::disk('local')->assertExists($purchase->transfer_receipt_path);
+    $this->get('/uploads/'.$purchase->transfer_receipt_path)->assertNotFound();
     expect($purchase->amount)->toBe('1500.00')->and($purchase->status)->toBe(GazettePurchaseStatus::Pending);
     $this->withCookie(config('session.cookie'), $submittedPurchase->getCookie(config('session.cookie'))->getValue())
         ->get($detail)->assertOk()->assertSee('<dialog id="gazette-purchase-receipt"', false)
@@ -148,7 +157,10 @@ it('records the quoted price, requires authorized transfer approval and restrict
         $admin->givePermissionTo(Permission::findOrCreate($action.':GazettePurchase', Admin::GUARD));
     }
     $this->actingAs($admin, Admin::GUARD);
-    Livewire::test(ViewGazettePurchase::class, ['record' => $purchase->id])->assertActionHidden('approve');
+    Livewire::test(ViewGazettePurchase::class, ['record' => $purchase->id])
+        ->assertActionHidden('approve')
+        ->callAction('downloadTransferReceipt')
+        ->assertFileDownloaded('transfer-receipt-'.basename($purchase->transfer_receipt_path));
     $admin->givePermissionTo(Permission::findOrCreate('Update:GazettePurchase', Admin::GUARD));
     Livewire::test(ViewGazettePurchase::class, ['record' => $purchase->id])->callAction('approve')->assertHasNoActionErrors();
 
@@ -160,11 +172,13 @@ it('records the quoted price, requires authorized transfer approval and restrict
     $this->get($mail->downloadUrl)->assertDownload('gazette-'.$issue->id.'.pdf');
     $this->get('/uploads/gazette/issues/fixture.pdf')->assertNotFound();
 
-    $duplicate = $purchase->replicate(['reference', 'status', 'confirmed_transfer_reference', 'reviewed_by', 'reviewed_at', 'invoice_sent_at']);
+    $duplicate = $purchase->replicate(['reference', 'status', 'confirmed_transfer_reference', 'reviewed_by', 'reviewed_at', 'invoice_sent_at', 'transfer_receipt_path']);
     $duplicate->reference = (string) Str::uuid();
     $duplicate->transfer_reference = 'tr-001';
     $duplicate->save();
-    Livewire::test(ViewGazettePurchase::class, ['record' => $duplicate->id])->callAction('approve')->assertHasNoActionErrors();
+    Livewire::test(ViewGazettePurchase::class, ['record' => $duplicate->id])
+        ->assertActionHidden('downloadTransferReceipt')
+        ->callAction('approve')->assertHasNoActionErrors();
     expect($duplicate->fresh()->status)->toBe(GazettePurchaseStatus::Pending);
     Mail::assertSentCount(1);
 

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class GazettePurchaseController extends Controller
 {
@@ -33,12 +34,14 @@ class GazettePurchaseController extends Controller
                 'buyer_email' => ['required', 'email:rfc', 'max:255'],
                 'payment_method_id' => ['required', 'integer'],
                 'transfer_reference' => ['required', 'string', 'max:100'],
+                'transfer_receipt' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
                 'quote' => ['required', 'string', 'max:40'],
             ], attributes: [
                 'buyer_name' => __('website.gazette.purchase.name'),
                 'buyer_email' => __('website.contact.email'),
                 'payment_method_id' => __('website.gazette.purchase.method'),
                 'transfer_reference' => __('website.gazette.purchase.transfer_reference'),
+                'transfer_receipt' => __('website.gazette.purchase.transfer_receipt'),
             ]);
 
             $method = PaymentMethod::query()->available()->whereKey($data['payment_method_id'])->first();
@@ -48,23 +51,37 @@ class GazettePurchaseController extends Controller
             if ($data['quote'] !== $issue->price.' '.$issue->currency_code) {
                 throw ValidationException::withMessages(['quote' => __('website.gazette.purchase.price_changed')]);
             }
+            $receipt = $request->file('transfer_receipt');
+            $receiptPath = $receipt?->store('gazette/transfer-receipts', 'local');
+            if ($receiptPath === false) {
+                throw ValidationException::withMessages(['transfer_receipt' => __('website.gazette.purchase.transfer_receipt_failed')]);
+            }
         } catch (ValidationException $exception) {
             throw $exception->errorBag('gazettePurchase')->redirectTo(PublicUrl::route('gazette.index', ['issue' => $issue->slug, 'purchase' => 1]));
         }
 
-        $purchase = GazettePurchase::create([
-            'reference' => (string) Str::uuid(),
-            'gazette_issue_id' => $issue->id,
-            'payment_method_id' => $method->id,
-            'buyer_name' => $data['buyer_name'],
-            'buyer_email' => $data['buyer_email'],
-            'locale' => app()->getLocale(),
-            'issue_title' => $issue->title,
-            'payment_method_name' => $method->name,
-            'amount' => $issue->price,
-            'currency_code' => $issue->currency_code,
-            'transfer_reference' => $data['transfer_reference'],
-        ]);
+        try {
+            $purchase = GazettePurchase::create([
+                'reference' => (string) Str::uuid(),
+                'gazette_issue_id' => $issue->id,
+                'payment_method_id' => $method->id,
+                'buyer_name' => $data['buyer_name'],
+                'buyer_email' => $data['buyer_email'],
+                'locale' => app()->getLocale(),
+                'issue_title' => $issue->title,
+                'payment_method_name' => $method->name,
+                'amount' => $issue->price,
+                'currency_code' => $issue->currency_code,
+                'transfer_reference' => $data['transfer_reference'],
+                'transfer_receipt_path' => $receiptPath,
+            ]);
+        } catch (Throwable $exception) {
+            if ($receiptPath !== null) {
+                Storage::disk('local')->delete($receiptPath);
+            }
+
+            throw $exception;
+        }
 
         return redirect(PublicUrl::route('gazette.index', ['issue' => $issue->slug]), 303)
             ->with('gazette_purchase_receipt', [

@@ -12,6 +12,9 @@ use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ViewGazettePurchase extends ViewRecord
 {
@@ -20,6 +23,20 @@ class ViewGazettePurchase extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('downloadTransferReceipt')->label(__('Download transfer receipt'))->authorize('view')
+                ->visible(fn (GazettePurchase $record): bool => filled($record->transfer_receipt_path))
+                ->action(function (GazettePurchase $record): StreamedResponse {
+                    Gate::forUser(Filament::auth()->user())->authorize('view', $record);
+
+                    $disk = Storage::disk('local');
+                    $path = $record->transfer_receipt_path;
+                    abort_if($path === null || ! $disk->exists($path), 404);
+
+                    return $disk->download($path, 'transfer-receipt-'.basename($path), [
+                        'Cache-Control' => 'no-store, private',
+                        'X-Content-Type-Options' => 'nosniff',
+                    ]);
+                }),
             Action::make('approve')->label(__('Confirm transfer'))->authorize('update')
                 ->visible(fn (GazettePurchase $record): bool => $record->status === GazettePurchaseStatus::Pending)
                 ->requiresConfirmation()

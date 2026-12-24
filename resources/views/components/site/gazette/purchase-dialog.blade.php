@@ -25,7 +25,7 @@
             </button>
         </div>
 
-        <form method="post" action="{{ PublicUrl::route('gazette.purchase.store', ['slug' => $issue->slug]) }}"
+        <form method="post" enctype="multipart/form-data" action="{{ PublicUrl::route('gazette.purchase.store', ['slug' => $issue->slug]) }}"
             class="mt-5 grid gap-4" x-data="{ method: @js($oldValue('payment_method_id')) }">
             @csrf
             <input type="hidden" name="quote" value="{{ $issue->price }} {{ $issue->currency_code }}">
@@ -82,6 +82,14 @@
                 <input id="transfer-reference-{{ $issue->getKey() }}" name="transfer_reference" dir="auto" required maxlength="100" value="{{ $oldValue('transfer_reference') }}"
                     class="min-h-12 rounded-[9px] border border-site-border px-4 focus-visible:outline-2 focus-visible:outline-site-red">
                 @error('transfer_reference', 'gazettePurchase') <p role="alert" class="text-sm text-site-red">{{ $message }}</p> @enderror
+            </div>
+            <div class="grid gap-2">
+                <label for="transfer-receipt-{{ $issue->getKey() }}" class="font-semibold">{{ __('website.gazette.purchase.transfer_receipt') }}</label>
+                <input id="transfer-receipt-{{ $issue->getKey() }}" name="transfer_receipt" type="file" accept=".pdf,.jpg,.jpeg,.png"
+                    aria-describedby="transfer-receipt-help-{{ $issue->getKey() }}"
+                    class="min-h-12 w-full min-w-0 rounded-[9px] border border-site-border p-2 text-sm file:me-3 file:rounded-md file:bg-site-paper file:px-3 file:py-2 file:font-medium focus-visible:outline-2 focus-visible:outline-site-red">
+                <p id="transfer-receipt-help-{{ $issue->getKey() }}" class="text-sm text-site-muted">{{ __('website.gazette.purchase.transfer_receipt_help') }}</p>
+                @error('transfer_receipt', 'gazettePurchase') <p role="alert" class="text-sm text-site-red">{{ $message }}</p> @enderror
             </div>
             <div class="grid gap-3 sm:grid-cols-2">
                 <button type="submit" class="min-h-12 cursor-pointer rounded-[10px] bg-site-red px-4 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">{{ __('website.gazette.purchase.submit') }}</button>
