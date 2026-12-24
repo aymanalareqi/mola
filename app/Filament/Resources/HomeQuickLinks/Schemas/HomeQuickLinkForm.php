@@ -15,10 +15,9 @@ class HomeQuickLinkForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->columns(['lg' => 3])->components([
             Section::make(__('Quick link content'))
-                ->columnSpanFull()
-                ->columns(2)
+                ->columnSpan(['lg' => 2])
                 ->schema([
                     TextInput::make('title')
                         ->label(__('Title'))
@@ -28,20 +27,19 @@ class HomeQuickLinkForm
                         ->label(__('Description'))
                         ->maxLength(500)
                         ->translatable(),
-                    SvgUpload::make('icon_path')
-                        ->label(__('Icon'))
-                        ->directory('home-quick-links')
-                        ->preventFilePathTampering()
-                        ->required(),
                     TextInput::make('target_url')
                         ->label(__('Destination URL'))
                         ->maxLength(2048)
                         ->rule(Rule::anyOf(['url:http,https', 'regex:~\A/(?!/)[^\s\x5c]*\z~u'])),
                 ]),
             Section::make(__('Quick link settings'))
-                ->columnSpanFull()
-                ->columns(2)
+                ->compact()
                 ->schema([
+                    SvgUpload::make('icon_path')
+                        ->label(__('Icon'))
+                        ->directory('home-quick-links')
+                        ->preventFilePathTampering()
+                        ->required(),
                     TextInput::make('sort_order')
                         ->label(__('Sort order'))
                         ->integer()

@@ -14,17 +14,19 @@ class LegalDocumentForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->columns(['lg' => 3])->components([
             Section::make(__('Document information'))
-                ->columnSpanFull()->columns(2)->schema([
+                ->columnSpan(['lg' => 2])->schema([
                     TextInput::make('title')->label(__('Title'))->maxLength(255)
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
-                    Textarea::make('summary')->label(__('Summary'))->maxLength(1000)->translatable(),
-                    FileUpload::make('pdf_path')->label(__('PDF file'))->disk('local')->directory('legal-documents')
-                        ->visibility('private')->acceptedFileTypes(['application/pdf'])->maxSize(20480)
-                        ->preventFilePathTampering(),
-                    Toggle::make('published')->label(__('Published'))->default(false),
+                    Textarea::make('summary')->label(__('Summary'))->rows(4)->maxLength(1000)->translatable(),
                 ]),
+            Section::make(__('Publication'))->compact()->schema([
+                Toggle::make('published')->label(__('Published'))->default(false),
+                FileUpload::make('pdf_path')->label(__('PDF file'))->disk('local')->directory('legal-documents')
+                    ->visibility('private')->acceptedFileTypes(['application/pdf'])->maxSize(20480)
+                    ->preventFilePathTampering(),
+            ]),
         ]);
     }
 }

@@ -91,12 +91,15 @@ it('keeps messages private and allows authorized admins to mark them as reviewed
 
     $this->get(ContactMessageResource::getUrl())->assertOk()->assertSee('Private Sender');
     $this->get(ContactMessageResource::getUrl('view', ['record' => $record]))->assertOk()
-        ->assertSee('&lt;strong&gt;Literal message&lt;/strong&gt;', false);
+        ->assertSee('&lt;strong&gt;Literal message&lt;/strong&gt;', false)
+        ->assertSeeText(__('Awaiting review'))
+        ->assertSeeText(__('Sender'));
     Livewire::test(ViewContactMessage::class, ['record' => $record->getKey()])->assertActionHidden('markReviewed');
     expect($record->fresh()->handled_at)->toBeNull();
 
     $admin->givePermissionTo(Permission::findOrCreate('Update:ContactMessage', Admin::GUARD));
     Livewire::test(ViewContactMessage::class, ['record' => $record->getKey()])->callAction('markReviewed')
-        ->assertHasNoActionErrors()->assertActionHidden('markReviewed');
+        ->assertHasNoActionErrors()->assertActionHidden('markReviewed')
+        ->assertSeeText(__('Reviewed'))->assertDontSeeText(__('Awaiting review'));
     expect($record->fresh()->handled_at)->not->toBeNull();
 });

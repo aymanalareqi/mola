@@ -12,20 +12,18 @@ class HomeQuickLinkInfolist
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->columns(['lg' => 3])->components([
             Section::make(__('Quick link content'))
-                ->columnSpanFull()
-                ->columns(2)
+                ->columnSpan(['lg' => 2])
                 ->schema([
                     TextEntry::make('title')->label(__('Title'))->translatable(),
                     TextEntry::make('description')->label(__('Description'))->translatable(),
-                    ImageEntry::make('icon_path')->label(__('Icon'))->visibility('public')->imageSize(48),
                     TextEntry::make('target_url')->label(__('Destination URL'))->placeholder('—'),
                 ]),
             Section::make(__('Quick link settings'))
-                ->columnSpanFull()
-                ->columns(2)
+                ->compact()
                 ->schema([
+                    ImageEntry::make('icon_path')->label(__('Icon'))->visibility('public')->imageSize(48),
                     TextEntry::make('sort_order')->label(__('Sort order')),
                     IconEntry::make('published')->label(__('Published'))->boolean(),
                 ]),

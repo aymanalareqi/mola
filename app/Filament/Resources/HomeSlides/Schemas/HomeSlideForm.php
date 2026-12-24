@@ -15,27 +15,22 @@ class HomeSlideForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->columns(['lg' => 3])->components([
             Section::make(__('Slide content'))
-                ->columnSpanFull()
+                ->columnSpan(['lg' => 2])
+                ->columns(2)
                 ->schema([
                     TextInput::make('title')
                         ->label(__('Title'))
+                        ->columnSpanFull()
                         ->maxLength(255)
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
                     Textarea::make('summary')
                         ->label(__('Summary'))
+                        ->rows(4)
+                        ->columnSpanFull()
                         ->maxLength(2000)
                         ->translatable(),
-                    FileUpload::make('image_path')
-                        ->label(__('Image'))
-                        ->directory('home-slides')
-                        ->visibility('public')
-                        ->image()
-                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                        ->maxSize(5120)
-                        ->preventFilePathTampering()
-                        ->required(),
                     TextInput::make('action_label')
                         ->label(__('Button label'))
                         ->maxLength(120)
@@ -46,9 +41,18 @@ class HomeSlideForm
                         ->rule(Rule::anyOf(['url:http,https', 'regex:~\A/(?!/)[^\s\x5c]*\z~u'])),
                 ]),
             Section::make(__('Slide settings'))
-                ->columnSpanFull()
-                ->columns(2)
+                ->compact()
                 ->schema([
+                    FileUpload::make('image_path')
+                        ->label(__('Image'))
+                        ->directory('home-slides')
+                        ->visibility('public')
+                        ->image()
+                        ->imagePreviewHeight('160')
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        ->maxSize(5120)
+                        ->preventFilePathTampering()
+                        ->required(),
                     TextInput::make('sort_order')
                         ->label(__('Sort order'))
                         ->integer()

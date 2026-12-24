@@ -12,20 +12,20 @@ class HomeSlideInfolist
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->columns(['lg' => 3])->components([
             Section::make(__('Slide content'))
-                ->columnSpanFull()
+                ->columnSpan(['lg' => 2])
+                ->columns(2)
                 ->schema([
-                    TextEntry::make('title')->label(__('Title'))->translatable(),
-                    TextEntry::make('summary')->label(__('Summary'))->translatable(),
-                    ImageEntry::make('image_path')->label(__('Image'))->visibility('public'),
+                    TextEntry::make('title')->label(__('Title'))->columnSpanFull()->translatable(),
+                    TextEntry::make('summary')->label(__('Summary'))->columnSpanFull()->placeholder('—')->translatable(),
                     TextEntry::make('action_label')->label(__('Button label'))->translatable(),
                     TextEntry::make('action_url')->label(__('Button URL'))->placeholder('—'),
                 ]),
             Section::make(__('Slide settings'))
-                ->columnSpanFull()
-                ->columns(2)
+                ->compact()
                 ->schema([
+                    ImageEntry::make('image_path')->label(__('Image'))->visibility('public')->imageHeight(160),
                     TextEntry::make('sort_order')->label(__('Sort order')),
                     IconEntry::make('published')->label(__('Published'))->boolean(),
                 ]),

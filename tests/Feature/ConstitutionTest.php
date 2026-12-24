@@ -70,6 +70,13 @@ it('manages chapters and saves articles through standalone pages scoped to their
     ])->call('create')->assertHasNoFormErrors();
 
     $document = LegalDocument::sole();
+    $settingsView = LegalDocumentResource::getUrl('view', ['record' => $document]);
+    $settingsEdit = LegalDocumentResource::getUrl('edit', ['record' => $document]);
+    $this->get($settingsView)->assertOk()->assertSeeText(__('No PDF attached'));
+    $this->get($settingsEdit)->assertOk()->assertSeeText(__('Publication'))->assertSeeText(__('PDF file'));
+    $document->update(['pdf_path' => 'legal-documents/constitution-sample.pdf']);
+    $this->get($settingsView)->assertOk()->assertSeeText('constitution-sample.pdf');
+
     $otherSection = $document->sections()->create([
         'number' => 2, 'title' => ['ar' => 'المجتمع', 'en' => 'Society'], 'sort_order' => 1,
     ]);
