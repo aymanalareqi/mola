@@ -3,7 +3,10 @@
 namespace App\Filament\Resources\AwarenessMessages;
 
 use App\Enums\AdminNavigationGroup;
-use App\Filament\Resources\AwarenessMessages\Pages\ManageAwarenessMessages;
+use App\Filament\Resources\AwarenessMessages\Pages\CreateAwarenessMessage;
+use App\Filament\Resources\AwarenessMessages\Pages\EditAwarenessMessage;
+use App\Filament\Resources\AwarenessMessages\Pages\ListAwarenessMessages;
+use App\Filament\Resources\AwarenessMessages\Pages\ViewAwarenessMessage;
 use App\Filament\Resources\MediaPosts\Schemas\MediaPostForm;
 use App\Filament\Resources\MediaPosts\Schemas\MediaPostInfolist;
 use App\Filament\Resources\MediaPosts\Tables\MediaPostTable;
@@ -55,6 +58,11 @@ class AwarenessMessageResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManageAwarenessMessages::route('/')];
+        return [
+            'index' => ListAwarenessMessages::route('/'),
+            'create' => CreateAwarenessMessage::route('/create'),
+            'view' => ViewAwarenessMessage::route('/{record}'),
+            'edit' => EditAwarenessMessage::route('/{record}/edit'),
+        ];
     }
 }

@@ -5,9 +5,9 @@ namespace App\Filament\Resources\AwarenessMessages\Pages;
 use Alareqi\FilamentTranslatableFields\Concerns\InteractsWithTranslatableColumns;
 use App\Filament\Resources\AwarenessMessages\AwarenessMessageResource;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Resources\Pages\ListRecords;
 
-class ManageAwarenessMessages extends ManageRecords
+class ListAwarenessMessages extends ListRecords
 {
     use InteractsWithTranslatableColumns;
 

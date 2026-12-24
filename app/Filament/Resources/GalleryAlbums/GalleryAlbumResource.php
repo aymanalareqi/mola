@@ -3,7 +3,10 @@
 namespace App\Filament\Resources\GalleryAlbums;
 
 use App\Enums\AdminNavigationGroup;
-use App\Filament\Resources\GalleryAlbums\Pages\ManageGalleryAlbums;
+use App\Filament\Resources\GalleryAlbums\Pages\CreateGalleryAlbum;
+use App\Filament\Resources\GalleryAlbums\Pages\EditGalleryAlbum;
+use App\Filament\Resources\GalleryAlbums\Pages\ListGalleryAlbums;
+use App\Filament\Resources\GalleryAlbums\Pages\ViewGalleryAlbum;
 use App\Filament\Resources\MediaGallery\Schemas\GalleryForm;
 use App\Filament\Resources\MediaGallery\Schemas\GalleryInfolist;
 use App\Filament\Resources\MediaGallery\Tables\GalleryTable;
@@ -54,6 +57,11 @@ class GalleryAlbumResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManageGalleryAlbums::route('/')];
+        return [
+            'index' => ListGalleryAlbums::route('/'),
+            'create' => CreateGalleryAlbum::route('/create'),
+            'view' => ViewGalleryAlbum::route('/{record}'),
+            'edit' => EditGalleryAlbum::route('/{record}/edit'),
+        ];
     }
 }

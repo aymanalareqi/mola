@@ -2,13 +2,14 @@
 
 use App\Enums\MediaPostStatus;
 use App\Filament\Resources\Events\EventResource;
-use App\Filament\Resources\Events\Pages\ManageEvents;
+use App\Filament\Resources\Events\Pages\CreateEvent;
+use App\Filament\Resources\Events\Pages\EditEvent;
+use App\Filament\Resources\Events\Pages\ListEvents;
 use App\Models\Admin;
 use App\Models\Event;
 use App\Models\MediaPost;
 use Database\Seeders\EventExampleSeeder;
 use Database\Seeders\NewsSeeder;
-use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -70,10 +71,11 @@ it('manages events under their own permissions and keeps news records outside th
     $admin->givePermissionTo(Permission::findOrCreate('ViewAny:Event', Admin::GUARD));
 
     $this->get(EventResource::getUrl())->assertOk();
-    Livewire::test(ManageEvents::class)->assertActionHidden('create');
+    Livewire::test(ListEvents::class)->assertActionHidden('create');
     $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
 
-    $page = Livewire::test(ManageEvents::class)->callAction('create', [
+    $this->get(EventResource::getUrl('create'))->assertOk()->assertSeeText(__('Event content'));
+    Livewire::test(CreateEvent::class)->fillForm([
         'slug' => 'created-event',
         'title' => ['ar' => 'فعالية تجريبية', 'en' => 'Example event'],
         'body' => ['ar' => 'النص التجريبي'],
@@ -81,17 +83,22 @@ it('manages events under their own permissions and keeps news records outside th
         'published_at' => now()->subMinute()->toDateTimeString(),
         'event_on' => '2026-11-26',
         'cover_path' => UploadedFile::fake()->image('event.jpg'),
-    ])->assertHasNoActionErrors();
+    ])->call('create')->assertHasNoErrors();
 
     $event = Event::sole();
     Storage::assertExists($event->cover_path);
     expect($event->type)->toBe(MediaPost::TYPE_EVENT)
         ->and($event->event_on->toDateString())->toBe('2026-11-26');
 
-    $page->assertCanSeeTableRecords([$event])->assertCanNotSeeTableRecords([$news])
-        ->mountAction(TestAction::make('view')->table($event))->assertSee('فعالية تجريبية')
-        ->unmountAction()->callAction(TestAction::make('edit')->table($event), ['title.en' => 'Revised event'])
-        ->assertHasNoActionErrors();
+    $viewUrl = EventResource::getUrl('view', ['record' => $event]);
+    $editUrl = EventResource::getUrl('edit', ['record' => $event]);
+    Livewire::test(ListEvents::class)->assertCanSeeTableRecords([$event])->assertCanNotSeeTableRecords([$news])
+        ->assertSee($viewUrl)->assertSee($editUrl);
+    $this->get($viewUrl)->assertOk()->assertSee('فعالية تجريبية');
+    $this->get($editUrl)->assertOk()->assertSeeText(__('Publication'));
+    $this->get(EventResource::getUrl('view', ['record' => $news]))->assertNotFound();
+    Livewire::test(EditEvent::class, ['record' => $event->getRouteKey()])
+        ->fillForm(['title.en' => 'Revised event'])->call('save')->assertHasNoErrors();
 
     expect($event->refresh()->getTranslations('title'))->toEqual(['ar' => 'فعالية تجريبية', 'en' => 'Revised event']);
 });

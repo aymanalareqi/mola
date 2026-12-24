@@ -5,9 +5,9 @@ namespace App\Filament\Resources\GalleryAlbums\Pages;
 use Alareqi\FilamentTranslatableFields\Concerns\InteractsWithTranslatableColumns;
 use App\Filament\Resources\GalleryAlbums\GalleryAlbumResource;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Resources\Pages\ListRecords;
 
-class ManageGalleryAlbums extends ManageRecords
+class ListGalleryAlbums extends ListRecords
 {
     use InteractsWithTranslatableColumns;
 
@@ -15,6 +15,6 @@ class ManageGalleryAlbums extends ManageRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->databaseTransaction()];
+        return [CreateAction::make()];
     }
 }

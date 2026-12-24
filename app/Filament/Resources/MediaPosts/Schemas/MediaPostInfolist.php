@@ -27,9 +27,9 @@ class MediaPostInfolist
             default => 'Article body',
         };
 
-        return $schema->components([
+        return $schema->columns(['lg' => 3])->components([
             Section::make(__($contentLabel))
-                ->columnSpanFull()
+                ->columnSpan(['lg' => 2])
                 ->schema([
                     TextEntry::make('title')->label(__('Title'))->translatable(),
                     ...($type === MediaPost::TYPE_EVENT ? [TextEntry::make('event_on')->label(__('Event date'))->date()->placeholder('—')] : []),
@@ -39,29 +39,26 @@ class MediaPostInfolist
                         ->formatStateUsing(fn (string $state): HtmlString => new HtmlString('<div dir="auto">'.nl2br(e($state), false).'</div>'))
                         ->translatable(),
                 ]),
-            ...($type === MediaPost::TYPE_PRESS_RELEASE ? [] : [
-                Section::make($imageLabel)->columnSpanFull()->schema([
-                    ImageEntry::make('cover_path')->label($imageLabel)->hiddenLabel()->visibility('public')->height(160),
+            Section::make(__('Publication'))->compact()->schema([
+                TextEntry::make('status')->label(__('Status'))->badge(),
+                TextEntry::make('published_at')->label(__('Publication date'))->dateTime('j M Y · H:i')->placeholder('—'),
+                TextEntry::make('slug')->label(__('Slug')),
+                ...($type === MediaPost::TYPE_PRESS_RELEASE ? [] : [
+                    ImageEntry::make('cover_path')->label($imageLabel)->visibility('public')->height(160),
                 ]),
             ]),
             ...($type === MediaPost::TYPE_NEWS ? [
-                Section::make(__('Attachments'))->columnSpanFull()->schema([
-                    ImageEntry::make('news_images')->label(__('Attached images'))->disk('uploads')->visibility('public')->height(88)->placeholder('—'),
-                    RepeatableEntry::make('news_videos')->label(__('Video clips'))->placeholder('—')->schema([
-                        TextEntry::make('video_source')->label(__('Video source'))
-                            ->formatStateUsing(fn (string $state): string => $state === 'youtube' ? 'YouTube' : __('Video file')),
-                        TextEntry::make('youtube_id')->label(__('YouTube link or video ID'))->placeholder('—'),
+                Section::make(__('Attachments'))->columnSpanFull()
+                    ->visible(fn (MediaPost $record): bool => filled($record->news_images) || filled($record->news_videos))
+                    ->schema([
+                        ImageEntry::make('news_images')->label(__('Attached images'))->disk('uploads')->visibility('public')->height(88)->placeholder('—'),
+                        RepeatableEntry::make('news_videos')->label(__('Video clips'))->placeholder('—')->schema([
+                            TextEntry::make('video_source')->label(__('Video source'))
+                                ->formatStateUsing(fn (string $state): string => $state === 'youtube' ? 'YouTube' : __('Video file')),
+                            TextEntry::make('youtube_id')->label(__('YouTube link or video ID'))->placeholder('—'),
+                        ]),
                     ]),
-                ]),
             ] : []),
-            Section::make(__('Publication'))
-                ->columnSpanFull()
-                ->columns(2)
-                ->schema([
-                    TextEntry::make('slug')->label(__('Slug'))->columnSpanFull(),
-                    TextEntry::make('status')->label(__('Status'))->badge(),
-                    TextEntry::make('published_at')->label(__('Publication date'))->dateTime()->placeholder('—'),
-                ]),
         ]);
     }
 }

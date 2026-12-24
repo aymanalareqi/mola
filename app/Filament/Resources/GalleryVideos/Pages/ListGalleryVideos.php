@@ -5,9 +5,9 @@ namespace App\Filament\Resources\GalleryVideos\Pages;
 use Alareqi\FilamentTranslatableFields\Concerns\InteractsWithTranslatableColumns;
 use App\Filament\Resources\GalleryVideos\GalleryVideoResource;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Resources\Pages\ListRecords;
 
-class ManageGalleryVideos extends ManageRecords
+class ListGalleryVideos extends ListRecords
 {
     use InteractsWithTranslatableColumns;
 
@@ -15,6 +15,6 @@ class ManageGalleryVideos extends ManageRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->mutateDataUsing(fn (array $data): array => ['video_path' => null, 'youtube_id' => null, ...$data])];
+        return [CreateAction::make()];
     }
 }

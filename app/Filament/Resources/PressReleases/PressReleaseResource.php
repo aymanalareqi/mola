@@ -6,7 +6,10 @@ use App\Enums\AdminNavigationGroup;
 use App\Filament\Resources\MediaPosts\Schemas\MediaPostForm;
 use App\Filament\Resources\MediaPosts\Schemas\MediaPostInfolist;
 use App\Filament\Resources\MediaPosts\Tables\MediaPostTable;
-use App\Filament\Resources\PressReleases\Pages\ManagePressReleases;
+use App\Filament\Resources\PressReleases\Pages\CreatePressRelease;
+use App\Filament\Resources\PressReleases\Pages\EditPressRelease;
+use App\Filament\Resources\PressReleases\Pages\ListPressReleases;
+use App\Filament\Resources\PressReleases\Pages\ViewPressRelease;
 use App\Models\PressRelease;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -56,6 +59,11 @@ class PressReleaseResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManagePressReleases::route('/')];
+        return [
+            'index' => ListPressReleases::route('/'),
+            'create' => CreatePressRelease::route('/create'),
+            'view' => ViewPressRelease::route('/{record}'),
+            'edit' => EditPressRelease::route('/{record}/edit'),
+        ];
     }
 }

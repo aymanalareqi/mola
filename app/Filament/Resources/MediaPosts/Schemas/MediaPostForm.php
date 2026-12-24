@@ -40,9 +40,9 @@ class MediaPostForm
             default => 'news',
         };
 
-        return $schema->components([
+        return $schema->columns(['lg' => 3])->components([
             Section::make(__($contentLabel))
-                ->columnSpanFull()
+                ->columnSpan(['lg' => 2])
                 ->schema([
                     TextInput::make('title')->label(__('Title'))->maxLength(255)
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
@@ -51,27 +51,20 @@ class MediaPostForm
                     Textarea::make('body')->label(__($bodyLabel))->rows(6)
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
                 ]),
-            ...($type === MediaPost::TYPE_PRESS_RELEASE ? [] : [
-                Section::make($imageLabel)->columnSpanFull()->schema([
-                    FileUpload::make('cover_path')->label($imageLabel)->hiddenLabel()->directory($imageDirectory)
+            Section::make(__('Publication'))->compact()->schema([
+                Select::make('status')->label(__('Status'))->options(MediaPostStatus::class)
+                    ->rule(Rule::enum(MediaPostStatus::class))->default(MediaPostStatus::Draft->value)->required()->live(),
+                DateTimePicker::make('published_at')->label(__('Publication date'))->seconds(false)
+                    ->required(fn (Get $get): bool => in_array($get('status'), [MediaPostStatus::Published, MediaPostStatus::Published->value], true)),
+                TextInput::make('slug')->label(__('Slug'))->maxLength(150)
+                    ->regex('/\A[\pL\pN]+(?:-[\pL\pN]+)*\z/u')->required()->unique(ignoreRecord: true),
+                ...($type === MediaPost::TYPE_PRESS_RELEASE ? [] : [
+                    FileUpload::make('cover_path')->label($imageLabel)->directory($imageDirectory)
                         ->visibility('public')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                        ->imagePreviewHeight('160')
-                        ->maxSize(5120)->preventFilePathTampering()->required(),
+                        ->imagePreviewHeight('160')->maxSize(5120)->preventFilePathTampering()->required(),
                 ]),
             ]),
             ...($type === MediaPost::TYPE_NEWS ? [self::attachments()] : []),
-            Section::make(__('Publication'))
-                ->columnSpanFull()
-                ->columns(2)
-                ->schema([
-                    TextInput::make('slug')->label(__('Slug'))->maxLength(150)
-                        ->regex('/\A[\pL\pN]+(?:-[\pL\pN]+)*\z/u')
-                        ->required()->unique(ignoreRecord: true)->columnSpanFull(),
-                    Select::make('status')->label(__('Status'))->options(MediaPostStatus::class)
-                        ->rule(Rule::enum(MediaPostStatus::class))->default(MediaPostStatus::Draft->value)->required()->live(),
-                    DateTimePicker::make('published_at')->label(__('Publication date'))->seconds(false)
-                        ->required(fn (Get $get): bool => in_array($get('status'), [MediaPostStatus::Published, MediaPostStatus::Published->value], true)),
-                ]),
         ]);
     }
 

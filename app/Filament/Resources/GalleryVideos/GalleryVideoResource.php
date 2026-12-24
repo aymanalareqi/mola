@@ -3,7 +3,10 @@
 namespace App\Filament\Resources\GalleryVideos;
 
 use App\Enums\AdminNavigationGroup;
-use App\Filament\Resources\GalleryVideos\Pages\ManageGalleryVideos;
+use App\Filament\Resources\GalleryVideos\Pages\CreateGalleryVideo;
+use App\Filament\Resources\GalleryVideos\Pages\EditGalleryVideo;
+use App\Filament\Resources\GalleryVideos\Pages\ListGalleryVideos;
+use App\Filament\Resources\GalleryVideos\Pages\ViewGalleryVideo;
 use App\Filament\Resources\MediaGallery\Schemas\GalleryForm;
 use App\Filament\Resources\MediaGallery\Schemas\GalleryInfolist;
 use App\Filament\Resources\MediaGallery\Tables\GalleryTable;
@@ -54,6 +57,11 @@ class GalleryVideoResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManageGalleryVideos::route('/')];
+        return [
+            'index' => ListGalleryVideos::route('/'),
+            'create' => CreateGalleryVideo::route('/create'),
+            'view' => ViewGalleryVideo::route('/{record}'),
+            'edit' => EditGalleryVideo::route('/{record}/edit'),
+        ];
     }
 }

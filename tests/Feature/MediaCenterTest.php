@@ -1,15 +1,20 @@
 <?php
 
 use App\Enums\MediaPostStatus;
-use App\Filament\Resources\GalleryAlbums\Pages\ManageGalleryAlbums;
-use App\Filament\Resources\GalleryVideos\Pages\ManageGalleryVideos;
-use App\Filament\Resources\PressReleases\Pages\ManagePressReleases;
+use App\Filament\Resources\GalleryAlbums\GalleryAlbumResource;
+use App\Filament\Resources\GalleryAlbums\Pages\CreateGalleryAlbum;
+use App\Filament\Resources\GalleryAlbums\Pages\EditGalleryAlbum;
+use App\Filament\Resources\GalleryVideos\GalleryVideoResource;
+use App\Filament\Resources\GalleryVideos\Pages\CreateGalleryVideo;
+use App\Filament\Resources\GalleryVideos\Pages\EditGalleryVideo;
+use App\Filament\Resources\PressReleases\Pages\CreatePressRelease;
+use App\Filament\Resources\PressReleases\Pages\EditPressRelease;
+use App\Filament\Resources\PressReleases\PressReleaseResource;
 use App\Models\Admin;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryVideo;
 use App\Models\PressRelease;
 use Database\Seeders\MediaCenterExampleSeeder;
-use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -65,11 +70,18 @@ it('manages press releases, ordered album photos and interchangeable video sourc
     }
 
     $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
-    Livewire::test(ManagePressReleases::class)->callAction('create', [
+    $this->get(PressReleaseResource::getUrl('create'))->assertOk()->assertSeeText(__('Press release content'));
+    Livewire::test(CreatePressRelease::class)->fillForm([
         'slug' => 'sample-release', 'title' => ['ar' => 'بيان'], 'body' => ['ar' => 'نص البيان'],
         'status' => MediaPostStatus::Draft->value,
-    ])->assertHasNoActionErrors();
-    expect(PressRelease::sole()->cover_path)->toBe('');
+    ])->call('create')->assertHasNoErrors();
+    $release = PressRelease::sole();
+    expect($release->cover_path)->toBe('');
+    $this->get(PressReleaseResource::getUrl('view', ['record' => $release]))->assertOk()->assertSeeText('نص البيان');
+    $this->get(PressReleaseResource::getUrl('edit', ['record' => $release]))->assertOk()->assertSeeText(__('Publication'));
+    Livewire::test(EditPressRelease::class, ['record' => $release->getRouteKey()])
+        ->fillForm(['title.en' => 'Press release'])->call('save')->assertHasNoErrors();
+    expect($release->fresh()->getTranslation('title', 'ar'))->toBe('بيان');
 
     foreach (['covers/cover.webp', 'photos/one.webp', 'photos/two.webp'] as $asset) {
         Storage::disk('uploads')->put("media/albums/{$asset}", 'test-image');
@@ -78,47 +90,59 @@ it('manages press releases, ordered album photos and interchangeable video sourc
     $album = GalleryAlbum::create(['slug' => 'sample-album', 'title' => ['ar' => 'ألبوم'], 'cover_path' => 'media/albums/covers/cover.webp']);
     $album->photos()->create(['image_path' => 'media/albums/photos/two.webp', 'alt_text' => ['ar' => 'الثانية'], 'sort_order' => 2]);
     $album->photos()->create(['image_path' => 'media/albums/photos/one.webp', 'alt_text' => ['ar' => 'الأولى'], 'sort_order' => 1]);
-    Livewire::test(ManageGalleryAlbums::class)->callAction(TestAction::make('edit')->table($album), [
-        'title.en' => 'Edited album',
-    ])->assertHasNoActionErrors();
+    $this->get(GalleryAlbumResource::getUrl('view', ['record' => $album]))->assertOk()->assertSeeText(__('Album photos'));
+    $this->get(GalleryAlbumResource::getUrl('edit', ['record' => $album]))->assertOk()->assertSeeText(__('Publication'));
+    Livewire::test(EditGalleryAlbum::class, ['record' => $album->getRouteKey()])
+        ->fillForm(['title.en' => 'Edited album'])->call('save')->assertHasNoErrors();
 
     expect($album->refresh()->getTranslation('title', 'en'))->toBe('Edited album')
         ->and($album->photos->pluck('alt_text')->all())->toBe(['الأولى', 'الثانية']);
 
-    $createAlbum = Livewire::test(ManageGalleryAlbums::class)->mountAction('create')->setActionData([
+    $this->get(GalleryAlbumResource::getUrl('create'))->assertOk()->assertSeeText(__('Album photos'));
+    $createAlbum = Livewire::test(CreateGalleryAlbum::class)->fillForm([
         'slug' => 'uploaded-album',
         'title' => ['ar' => 'ألبوم مرفوع'],
         'cover_path' => UploadedFile::fake()->image('cover.jpg'),
     ]);
-    $photoKey = array_key_first($createAlbum->instance()->mountedActions[0]['data']['photos']);
-    $createAlbum->set("mountedActions.0.data.photos.{$photoKey}.image_path", [UploadedFile::fake()->image('photo.jpg')])
-        ->callMountedAction()->assertHasNoActionErrors();
+    $photoKey = array_key_first($createAlbum->get('data.photos'));
+    $createAlbum->set("data.photos.{$photoKey}.image_path", [UploadedFile::fake()->image('photo.jpg')])
+        ->call('create')->assertHasNoErrors();
     $uploadedAlbum = GalleryAlbum::where('slug', 'uploaded-album')->sole();
     Storage::disk('uploads')->assertExists($uploadedAlbum->photos()->sole()->image_path);
 
-    $videos = Livewire::test(ManageGalleryVideos::class)->callAction('create', [
+    $this->get(GalleryVideoResource::getUrl('create'))->assertOk()->assertSeeText(__('Video source'));
+    Livewire::test(CreateGalleryVideo::class)->fillForm([
         'slug' => 'sample-video', 'title' => ['ar' => 'فيديو'],
         'thumbnail_path' => UploadedFile::fake()->image('video.jpg'),
         'video_source' => 'youtube', 'youtube_id' => 'https://youtu.be/M7lc1UVf-VE',
-    ])->assertHasNoActionErrors();
+    ])->call('create')->assertHasNoErrors();
     $video = GalleryVideo::sole();
     expect($video->youtube_id)->toBe('M7lc1UVf-VE')->and($video->video_path)->toBeNull();
 
-    $videos->callAction(TestAction::make('edit')->table($video), [
+    Livewire::test(EditGalleryVideo::class, ['record' => $video->getRouteKey()])->fillForm([
         'video_source' => 'upload',
         'video_path' => UploadedFile::fake()->create('preview.mp4', 32, 'video/mp4'),
-    ])->assertHasNoActionErrors();
+    ])->call('save')->assertHasNoErrors();
     expect($video->refresh()->youtube_id)->toBeNull()->and($video->video_path)->not->toBeNull();
     Storage::disk('local')->assertExists($video->video_path);
 
-    $videos->callAction(TestAction::make('edit')->table($video), [
+    Livewire::test(EditGalleryVideo::class, ['record' => $video->getRouteKey()])->fillForm([
         'video_source' => 'youtube', 'youtube_id' => 'https://example.test/watch?v=M7lc1UVf-VE',
-    ])->assertHasActionErrors(['youtube_id'])->unmountAction();
+    ])->call('save')->assertHasErrors(['data.youtube_id']);
 
-    $videos->callAction(TestAction::make('edit')->table($video), [
+    Livewire::test(EditGalleryVideo::class, ['record' => $video->getRouteKey()])->fillForm([
         'video_source' => 'youtube', 'youtube_id' => 'https://www.youtube.com/shorts/M7lc1UVf-VE',
-    ])->assertHasNoActionErrors();
+    ])->call('save')->assertHasNoErrors();
     expect($video->refresh()->video_path)->toBeNull()->and($video->youtube_id)->toBe('M7lc1UVf-VE');
+
+    $editUrl = GalleryVideoResource::getUrl('edit', ['record' => $video]);
+    $viewUrl = GalleryVideoResource::getUrl('view', ['record' => $video]);
+    $this->get($editUrl)->assertOk()->assertSeeText(__('Video source'));
+    foreach (['ar' => 'rtl', 'en' => 'ltr'] as $locale => $direction) {
+        app()->setLocale($locale);
+        $this->get($viewUrl)->assertOk()->assertSee('dir="'.$direction.'"', false)
+            ->assertSeeText(__('Publication'))->assertSee('M7lc1UVf-VE');
+    }
 
     $video->update(['published_at' => now()]);
     $this->withoutVite();

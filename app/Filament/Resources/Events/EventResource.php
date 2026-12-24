@@ -3,7 +3,10 @@
 namespace App\Filament\Resources\Events;
 
 use App\Enums\AdminNavigationGroup;
-use App\Filament\Resources\Events\Pages\ManageEvents;
+use App\Filament\Resources\Events\Pages\CreateEvent;
+use App\Filament\Resources\Events\Pages\EditEvent;
+use App\Filament\Resources\Events\Pages\ListEvents;
+use App\Filament\Resources\Events\Pages\ViewEvent;
 use App\Filament\Resources\MediaPosts\Schemas\MediaPostForm;
 use App\Filament\Resources\MediaPosts\Schemas\MediaPostInfolist;
 use App\Filament\Resources\MediaPosts\Tables\MediaPostTable;
@@ -56,6 +59,11 @@ class EventResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManageEvents::route('/')];
+        return [
+            'index' => ListEvents::route('/'),
+            'create' => CreateEvent::route('/create'),
+            'view' => ViewEvent::route('/{record}'),
+            'edit' => EditEvent::route('/{record}/edit'),
+        ];
     }
 }

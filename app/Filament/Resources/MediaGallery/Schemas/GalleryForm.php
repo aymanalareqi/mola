@@ -11,6 +11,7 @@ use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -19,21 +20,24 @@ class GalleryForm
 {
     public static function configure(Schema $schema, bool $video): Schema
     {
-        return $schema->components([
-            Section::make(__($video ? 'Video information' : 'Album information'))->columnSpanFull()->columns(2)->schema([
-                TextInput::make('title')->label(__('Title'))->maxLength(255)
-                    ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
-                TextInput::make('slug')->label(__('Slug'))->required()->maxLength(150)
-                    ->regex('/\A[\pL\pN]+(?:-[\pL\pN]+)*\z/u')->unique(ignoreRecord: true),
-                Textarea::make('description')->label(__('Description'))->maxLength(10000)->rows(5)->translatable(),
-                self::image($video ? 'thumbnail_path' : 'cover_path', $video ? __('Thumbnail') : __('Cover image'),
-                    $video ? 'media/videos/thumbnails' : 'media/albums/covers'),
+        return $schema->columns(['lg' => 3])->components([
+            Group::make()->columnSpan(['lg' => 2])->schema([
+                Section::make(__($video ? 'Video information' : 'Album information'))->schema([
+                    TextInput::make('title')->label(__('Title'))->maxLength(255)
+                        ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
+                    Textarea::make('description')->label(__('Description'))->maxLength(10000)->rows(5)->translatable(),
+                ]),
+                ...($video ? [self::videoSource()] : []),
             ]),
-            $video ? self::videoSource() : self::photos(),
-            Section::make(__('Publication'))->columnSpanFull()->schema([
+            Section::make(__('Publication'))->compact()->schema([
                 DateTimePicker::make('published_at')->label(__('Publication date'))->seconds(false)
                     ->helperText(__('Leave the publication date blank to save as a draft.')),
+                TextInput::make('slug')->label(__('Slug'))->required()->maxLength(150)
+                    ->regex('/\A[\pL\pN]+(?:-[\pL\pN]+)*\z/u')->unique(ignoreRecord: true),
+                self::image($video ? 'thumbnail_path' : 'cover_path', $video ? __('Thumbnail') : __('Cover image'),
+                    $video ? 'media/videos/thumbnails' : 'media/albums/covers')->imagePreviewHeight('160'),
             ]),
+            ...($video ? [] : [self::photos()]),
         ]);
     }
 

@@ -1,13 +1,14 @@
 <?php
 
 use App\Enums\MediaPostStatus;
-use App\Filament\Resources\AwarenessMessages\Pages\ManageAwarenessMessages;
+use App\Filament\Resources\AwarenessMessages\AwarenessMessageResource;
+use App\Filament\Resources\AwarenessMessages\Pages\CreateAwarenessMessage;
+use App\Filament\Resources\AwarenessMessages\Pages\EditAwarenessMessage;
 use App\Models\Admin;
 use App\Models\AwarenessMessage;
 use App\Models\MediaPost;
 use App\Models\Setting;
 use Database\Seeders\AwarenessMessageSeeder;
-use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -81,7 +82,8 @@ it('gives awareness messages a separate resource and permissions for managing bi
     }
     $this->get('/admin/awareness-messages')->assertOk();
 
-    Livewire::test(ManageAwarenessMessages::class)->callAction('create', [
+    $this->get(AwarenessMessageResource::getUrl('create'))->assertOk()->assertSeeText(__('Awareness message content'));
+    Livewire::test(CreateAwarenessMessage::class)->fillForm([
         'slug' => 'editor-message',
         'title' => ['ar' => 'رسالة من المحرر', 'en' => 'Editor message'],
         'summary' => ['ar' => 'الملخص'],
@@ -89,16 +91,14 @@ it('gives awareness messages a separate resource and permissions for managing bi
         'cover_path' => UploadedFile::fake()->image('message.jpg'),
         'status' => MediaPostStatus::Published->value,
         'published_at' => now()->subMinute()->toDateTimeString(),
-    ])->assertHasNoActionErrors();
+    ])->call('create')->assertHasNoErrors();
 
     $message = AwarenessMessage::sole();
     Storage::assertExists($message->cover_path);
-    Livewire::test(ManageAwarenessMessages::class)
-        ->mountAction(TestAction::make('view')->table($message))
-        ->assertActionMounted(TestAction::make('view')->table($message))
-        ->unmountAction()
-        ->callAction(TestAction::make('edit')->table($message), ['title.en' => 'Updated editor message'])
-        ->assertHasNoActionErrors();
+    $this->get(AwarenessMessageResource::getUrl('view', ['record' => $message]))->assertOk()->assertSee('رسالة من المحرر');
+    $this->get(AwarenessMessageResource::getUrl('edit', ['record' => $message]))->assertOk()->assertSeeText(__('Publication'));
+    Livewire::test(EditAwarenessMessage::class, ['record' => $message->getRouteKey()])
+        ->fillForm(['title.en' => 'Updated editor message'])->call('save')->assertHasNoErrors();
 
     expect($message->fresh()->getTranslations('title'))->toBe(['ar' => 'رسالة من المحرر', 'en' => 'Updated editor message'])
         ->and(MediaPost::query()->news()->count())->toBe(0);
