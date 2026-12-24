@@ -5,6 +5,7 @@ use App\Filament\Resources\Publications\Pages\ManagePublications;
 use App\Filament\Resources\Publications\PublicationResource;
 use App\Models\Admin;
 use App\Models\Publication;
+use Database\Seeders\PublicationExampleSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Storage;
@@ -67,6 +68,38 @@ it('lists visible publications by type and authorizes each PDF on download', fun
     $this->get('/publications/wrong-folder/pdf')->assertNotFound();
     Storage::disk('local')->delete($path);
     $this->get('/publications/arabic-research/pdf')->assertNotFound();
+});
+
+it('seeds downloadable PDFs for existing example publications and preserves editor uploads', function (): void {
+    Storage::fake('uploads');
+    $privateDisk = Storage::fake('local');
+    $existing = Publication::create([
+        'slug' => 'study-methodology',
+        'type' => PublicationType::Research,
+        'title' => ['ar' => 'عنوان محرر'],
+        'published_at' => now()->subDay(),
+    ]);
+
+    $this->seed(PublicationExampleSeeder::class);
+
+    expect(Publication::count())->toBe(6)
+        ->and($existing->refresh()->getTranslation('title', 'ar'))->toBe('عنوان محرر');
+
+    foreach (Publication::all() as $publication) {
+        $path = Publication::FILE_DIRECTORY.'/'.$publication->slug.'.pdf';
+        expect($publication->downloadablePath())->toBe($path)
+            ->and($privateDisk->get($path))->toStartWith('%PDF-');
+    }
+    $this->get('/publications/archive')->assertOk()->assertSee('/publications/study-methodology/pdf');
+    $this->get('/en/publications/guide-annual-report/pdf')->assertDownload('guide-annual-report.pdf');
+
+    $replacement = Publication::FILE_DIRECTORY.'/editor-upload.pdf';
+    $privateDisk->put($replacement, '%PDF-1.7');
+    $existing->update(['file_path' => $replacement]);
+
+    $this->seed(PublicationExampleSeeder::class);
+
+    expect(Publication::count())->toBe(6)->and($existing->fresh()->downloadablePath())->toBe($replacement);
 });
 
 it('uses separate admin tabs and applies Shield permissions to editing publications', function (): void {
