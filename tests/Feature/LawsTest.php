@@ -86,6 +86,7 @@ it('manages laws with editable category records and isolates chapters from other
     $first = $law->sections()->create(['number' => 1, 'title' => ['ar' => 'الفصل الأول'], 'sort_order' => 1]);
     $second = $law->sections()->create(['number' => 2, 'title' => ['ar' => 'الفصل الثاني'], 'sort_order' => 2]);
 
+    app()->setLocale('ar');
     $this->get(LawResource::getUrl())->assertOk()->assertSeeText('قانون تجريبي');
     $this->get(LawResource::getUrl('view', ['record' => $law]))->assertOk();
     $this->get(LawResource::getUrl('edit', ['record' => $law]))->assertOk();
