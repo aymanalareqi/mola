@@ -18,6 +18,8 @@ use App\Filament\Resources\Laws\LawResource;
 use App\Filament\Resources\Laws\Resources\LawChapters\LawChapterResource;
 use App\Filament\Resources\LegalDocuments\LegalDocumentResource;
 use App\Filament\Resources\LegalSections\LegalSectionResource;
+use App\Filament\Resources\LegalSections\Resources\LegalArticles\ArticleChapterResource;
+use App\Filament\Resources\LegalSections\Resources\LegalArticles\LegalArticleResource;
 use App\Filament\Resources\LegislationCategories\LegislationCategoryResource;
 use App\Filament\Resources\LegislationDocumentTypes\LegislationDocumentTypeResource;
 use App\Filament\Resources\LibraryCategories\LibraryCategoryResource;
@@ -82,6 +84,7 @@ return [
         'exclude' => [
             LegislationCategoryResource::class, LegislationDocumentTypeResource::class,
             AdminResource::class, LawResource::class, LawChapterResource::class, LegalSectionResource::class,
+            ArticleChapterResource::class, LegalArticleResource::class,
             RegulationResource::class, RegulationChapterResource::class,
             AgreementResource::class, AgreementChapterResource::class,
             TreatyResource::class, TreatyChapterResource::class,

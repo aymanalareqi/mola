@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\LegalSections\Tables;
 
+use App\Filament\Resources\LegalSections\Resources\LegalArticles\LegalArticleResource;
+use App\Models\LegalArticle;
+use App\Models\LegalSection;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -12,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class LegalArticlesTable
 {
-    public static function configure(Table $table): Table
+    public static function configure(Table $table, LegalSection $chapter): Table
     {
         return $table
             ->modelLabel(__('Article'))->pluralModelLabel(__('Articles'))
@@ -23,7 +26,13 @@ class LegalArticlesTable
                 TextColumn::make('body')->label(__('Article body'))->limit(80)->searchable()->translatable(),
             ])
             ->defaultSort('number')
-            ->headerActions([CreateAction::make()])
-            ->recordActions([ViewAction::make(), EditAction::make(), DeleteAction::make()]);
+            ->headerActions([
+                CreateAction::make()->url(fn (): string => LegalArticleResource::getUrl('create', ['section' => $chapter])),
+            ])
+            ->recordActions([
+                ViewAction::make()->url(fn (LegalArticle $record): string => LegalArticleResource::getUrl('view', ['section' => $chapter, 'record' => $record])),
+                EditAction::make()->url(fn (LegalArticle $record): string => LegalArticleResource::getUrl('edit', ['section' => $chapter, 'record' => $record])),
+                DeleteAction::make(),
+            ]);
     }
 }

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
+/** @property LegalCatalog|null $catalog */
 #[Fillable([
     'slug', 'title', 'summary', 'pdf_path', 'published', 'catalog', 'category_id', 'document_type_id', 'document_number', 'issued_year',
     'issuing_organization_id', 'implemented_law_id',

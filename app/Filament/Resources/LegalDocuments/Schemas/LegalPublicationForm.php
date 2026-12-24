@@ -14,6 +14,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,26 +25,10 @@ class LegalPublicationForm
     {
         $isRegulation = $catalog === LegalCatalog::Regulations;
 
-        return $schema->components([
-            Section::make($isRegulation ? __('Regulation information') : __('Law information'))->columnSpanFull()->columns(2)->schema([
-                TextInput::make('title')->label(__('Title'))->maxLength(255)
+        return $schema->columns(['lg' => 3])->components([
+            Section::make($isRegulation ? __('Regulation information') : __('Law information'))->columnSpan(['lg' => 2])->columns(2)->schema([
+                TextInput::make('title')->label(__('Title'))->maxLength(255)->columnSpanFull()
                     ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
-                TextInput::make('slug')->label(__('Permalink'))->required()->maxLength(120)
-                    ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->notIn([LegalDocument::CONSTITUTION])->unique(ignoreRecord: true),
-                ClassificationSelect::make($catalog, $isRegulation ? __('Regulation type') : __('Law category'), editable: true),
-                Select::make('issuing_organization_id')->label(__('Issuing authority'))
-                    ->relationship('issuingOrganization', 'name')
-                    ->getOptionLabelFromRecordUsing(fn (Organization $record): string => $record->name)
-                    ->searchable(['name->ar', 'name->en'])
-                    ->createOptionForm(OrganizationForm::configure(...))
-                    ->createOptionAction(fn (Action $action): Action => $action->authorize(OrganizationResource::canCreate(...)))
-                    ->editOptionForm(OrganizationForm::configure(...))
-                    ->editOptionAction(fn (Action $action): Action => $action->authorize(function (Select $component): bool {
-                        $record = $component->getSelectedRecord();
-
-                        return $record instanceof Organization && OrganizationResource::canEdit($record);
-                    }))
-                    ->required(),
                 TextInput::make('document_number')->label($isRegulation ? __('Regulation number') : __('Law number'))->required()->maxLength(32),
                 TextInput::make('issued_year')->label(__('Issue year'))->required()->integer()->minValue(1)->maxValue(9999),
                 ...($isRegulation ? [
@@ -54,10 +39,32 @@ class LegalPublicationForm
                         ->nullable()
                         ->scopedExists(column: 'id', modifyQueryUsing: self::scopeImplementedLaws(...)),
                 ] : []),
-                Textarea::make('summary')->label(__('Summary'))->maxLength(1000)->translatable()->columnSpanFull(),
-                FileUpload::make('pdf_path')->label(__('PDF file'))->disk('local')->directory($catalog->value)
-                    ->visibility('private')->acceptedFileTypes(['application/pdf'])->maxSize(20480)->preventFilePathTampering(),
-                Toggle::make('published')->label(__('Published'))->default(false),
+                Textarea::make('summary')->label(__('Summary'))->maxLength(1000)->rows(4)->translatable()->columnSpanFull(),
+            ]),
+            Group::make()->schema([
+                Section::make(__('Classification information'))->compact()->schema([
+                    ClassificationSelect::make($catalog, $isRegulation ? __('Regulation type') : __('Law category'), editable: true),
+                    Select::make('issuing_organization_id')->label(__('Issuing authority'))
+                        ->relationship('issuingOrganization', 'name')
+                        ->getOptionLabelFromRecordUsing(fn (Organization $record): string => $record->name)
+                        ->searchable(['name->ar', 'name->en'])
+                        ->createOptionForm(OrganizationForm::configure(...))
+                        ->createOptionAction(fn (Action $action): Action => $action->authorize(OrganizationResource::canCreate(...)))
+                        ->editOptionForm(OrganizationForm::configure(...))
+                        ->editOptionAction(fn (Action $action): Action => $action->authorize(function (Select $component): bool {
+                            $record = $component->getSelectedRecord();
+
+                            return $record instanceof Organization && OrganizationResource::canEdit($record);
+                        }))
+                        ->required(),
+                ]),
+                Section::make(__('Publication'))->compact()->schema([
+                    TextInput::make('slug')->label(__('Permalink'))->required()->maxLength(120)
+                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->notIn([LegalDocument::CONSTITUTION])->unique(ignoreRecord: true),
+                    Toggle::make('published')->label(__('Published'))->default(false),
+                    FileUpload::make('pdf_path')->label(__('PDF file'))->disk('local')->directory($catalog->value)
+                        ->visibility('private')->acceptedFileTypes(['application/pdf'])->maxSize(20480)->preventFilePathTampering(),
+                ]),
             ]),
         ]);
     }

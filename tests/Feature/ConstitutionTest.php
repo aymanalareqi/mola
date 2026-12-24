@@ -7,9 +7,11 @@ use App\Filament\Resources\LegalSections\Pages\CreateLegalSection;
 use App\Filament\Resources\LegalSections\Pages\EditLegalSection;
 use App\Filament\Resources\LegalSections\Pages\ListLegalSections;
 use App\Filament\Resources\LegalSections\RelationManagers\ArticlesRelationManager;
+use App\Filament\Resources\LegalSections\Resources\LegalArticles\LegalArticleResource;
+use App\Filament\Resources\LegalSections\Resources\LegalArticles\Pages\CreateLegalArticle;
+use App\Filament\Resources\LegalSections\Resources\LegalArticles\Pages\EditLegalArticle;
 use App\Models\Admin;
 use App\Models\LegalDocument;
-use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -51,7 +53,7 @@ it('reads published chapters and searches by localized text and Arabic digits', 
     $this->get('/legislation/constitution/pdf')->assertNotFound();
 });
 
-it('manages existing chapters in a table and saves articles through chapter actions', function (): void {
+it('manages chapters and saves articles through standalone pages scoped to their chapter', function (): void {
     Filament::setCurrentPanel('admin');
     Filament::bootCurrentPanel();
     $admin = Admin::create(['name' => 'Constitution editor', 'email' => 'constitution@example.test', 'password' => 'test-editor-password']);
@@ -109,15 +111,44 @@ it('manages existing chapters in a table and saves articles through chapter acti
     $editUrl = LegalSectionResource::getUrl('edit', ['record' => $section]);
     $this->get($editUrl)->assertOk();
 
-    $table = Livewire::test(ArticlesRelationManager::class, ['ownerRecord' => $section, 'pageClass' => EditLegalSection::class])
-        ->assertCanSeeTableRecords([$existing])
-        ->callAction(TestAction::make('create')->table(), [
-            'number' => 2, 'body' => ['ar' => 'مادة تجريبية', 'en' => 'Example article'],
-        ])->assertHasNoActionErrors();
+    $createArticleUrl = LegalArticleResource::getUrl('create', ['section' => $section]);
+    Livewire::test(ArticlesRelationManager::class, ['ownerRecord' => $section, 'pageClass' => EditLegalSection::class])
+        ->assertCanSeeTableRecords([$existing])->assertSee($createArticleUrl);
+
+    $submitArticle = function (string $url, string $method, array $updates) {
+        $response = $this->get($url)->assertOk()->assertSeeText(__('Back to chapter'));
+        preg_match_all('/wire:snapshot="([^"]+)"/', $response->getContent(), $matches);
+
+        $component = $method === 'create' ? CreateLegalArticle::class : EditLegalArticle::class;
+        $snapshot = collect($matches[1])->map(fn (string $value): string => html_entity_decode($value))
+            ->first(fn (string $value): bool => json_decode($value, true, flags: JSON_THROW_ON_ERROR)['memo']['name'] === $component);
+        expect($snapshot)->toBeString();
+
+        return $this->postJson(route('default-livewire.update'), [
+            'components' => [[
+                'snapshot' => $snapshot,
+                'updates' => $updates,
+                'calls' => [['path' => '', 'method' => $method, 'params' => []]],
+            ]],
+        ], ['X-Livewire' => ''])->assertOk();
+    };
+
+    $submitArticle($createArticleUrl, 'create', ['data.number' => $existing->number, 'data.body.ar' => 'رقم مكرر'])
+        ->assertJsonMissingPath('components.0.effects.redirect');
+    expect($section->articles()->count())->toBe(1);
+
+    $submitArticle($createArticleUrl, 'create', [
+        'data.number' => 2, 'data.title.ar' => 'مادة جديدة', 'data.body.ar' => 'مادة تجريبية', 'data.body.en' => 'Example article',
+    ])->assertJsonStructure(['components' => [['effects' => ['redirect']]]]);
 
     $article = $section->articles()->where('number', 2)->sole();
-    $table->callAction(TestAction::make('edit')->table($article), ['body.en' => 'Updated example article'])
-        ->assertHasNoActionErrors();
+    $viewArticleUrl = LegalArticleResource::getUrl('view', ['section' => $section, 'record' => $article]);
+    $editArticleUrl = LegalArticleResource::getUrl('edit', ['section' => $section, 'record' => $article]);
+    $this->get($viewArticleUrl)->assertOk()->assertSeeText('مادة تجريبية')
+        ->assertSee(LegalSectionResource::getUrl('view', ['record' => $section, 'relation' => 'articles']));
+    $this->get(LegalArticleResource::getUrl('edit', ['section' => $otherSection, 'record' => $article]))->assertNotFound();
+    $submitArticle($editArticleUrl, 'save', ['data.body.en' => 'Updated example article'])
+        ->assertJsonMissingPath('components.0.effects.redirect');
 
     expect($article->refresh()->getTranslations('body'))
         ->toBe(['ar' => 'مادة تجريبية', 'en' => 'Updated example article']);
@@ -129,6 +160,9 @@ it('manages existing chapters in a table and saves articles through chapter acti
     );
     $this->get('/admin/legal-documents')->assertOk();
     $this->get($editUrl)->assertForbidden();
+    $this->get($createArticleUrl)->assertForbidden();
+    $this->get($editArticleUrl)->assertForbidden();
+    $this->get($viewArticleUrl)->assertOk();
     $this->get(LegalSectionResource::getUrl('view', ['record' => $section]))->assertOk();
 
     $admin->givePermissionTo(Permission::findOrCreate('Update:LegalDocument', Admin::GUARD));
