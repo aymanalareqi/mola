@@ -7,8 +7,8 @@ use App\Models\PaymentMethod;
 use App\Support\PublicUrl;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class GazetteController extends Controller

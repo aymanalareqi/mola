@@ -17,8 +17,11 @@ class HomeIndicatorSeeder extends Seeder
             $path = "home-indicators/{$name}.svg";
             $paths[$name] = $path;
             $source = $name === 'legislation' ? 'ministry/scale.svg' : "home/{$name}.svg";
-            if ($disk->missing($path) && ! $disk->put($path, file_get_contents(public_path('images/mola/site/'.$source)), 'public')) {
-                throw new RuntimeException("Unable to seed {$path}");
+            if ($disk->missing($path)) {
+                $contents = file_get_contents(public_path('images/mola/site/'.$source));
+                if ($contents === false || ! $disk->put($path, $contents, 'public')) {
+                    throw new RuntimeException("Unable to seed {$path}");
+                }
             }
         }
 
@@ -33,13 +36,16 @@ class HomeIndicatorSeeder extends Seeder
         ]);
 
         $indicators = $setting->value;
-        foreach ($indicators as $index => $indicator) {
-            if (isset($paths[$indicator['icon']])) {
-                $indicators[$index]['icon'] = $paths[$indicator['icon']];
+        if (is_array($indicators)) {
+            foreach ($indicators as $index => $indicator) {
+                $icon = is_array($indicator) ? ($indicator['icon'] ?? null) : null;
+                if (is_string($icon) && isset($paths[$icon])) {
+                    $indicators[$index]['icon'] = $paths[$icon];
+                }
             }
-        }
 
-        $setting->value = $indicators;
+            $setting->value = $indicators;
+        }
         $setting->save();
     }
 }

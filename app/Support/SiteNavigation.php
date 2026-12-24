@@ -7,8 +7,14 @@ use App\Models\ElectronicService;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 
+/**
+ * @phpstan-type DefaultLink array{label: array{ar: mixed, en: mixed}, route: string|null, kind: string, enabled: bool}
+ * @phpstan-type DefaultGroup array{label: array{ar: mixed, en: mixed}, route: string|null, kind: string, enabled: bool, children: list<DefaultLink>}
+ * @phpstan-type ResolvedLink array{label: string, route: string|null, url: string|null, new_tab: bool, children: list<array<string, mixed>>}
+ */
 final class SiteNavigation
 {
+    /** @return array{header_menu: list<DefaultGroup>, footer_menu: list<DefaultGroup>} */
     public static function defaults(): array
     {
         $sections = [
@@ -107,6 +113,10 @@ final class SiteNavigation
         return ['header_menu' => $header, 'footer_menu' => $footer];
     }
 
+    /**
+     * @param  array<string, string>  $links
+     * @return list<DefaultLink>
+     */
     private static function defaultLinks(array $links): array
     {
         $items = [];
@@ -117,6 +127,7 @@ final class SiteNavigation
         return $items;
     }
 
+    /** @return DefaultLink */
     private static function defaultItem(string $label, ?string $route = null): array
     {
         return [
@@ -127,6 +138,7 @@ final class SiteNavigation
         ];
     }
 
+    /** @return array<string, string> */
     public static function destinations(): array
     {
         $routes = [];
@@ -143,6 +155,10 @@ final class SiteNavigation
         return $routes;
     }
 
+    /**
+     * @param  array<array-key, mixed>  $rows
+     * @return list<ResolvedLink>
+     */
     public static function items(array $rows, bool $groups = false): array
     {
         $routes = self::destinations();
@@ -151,6 +167,11 @@ final class SiteNavigation
         return self::resolve($rows, $routes, $consultationAvailable, $groups);
     }
 
+    /**
+     * @param  array<array-key, mixed>  $rows
+     * @param  array<string, string>  $routes
+     * @return list<ResolvedLink>
+     */
     private static function resolve(array $rows, array $routes, bool $consultationAvailable, bool $groups = false): array
     {
         $items = [];

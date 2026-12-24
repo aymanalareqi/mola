@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\MinistryPage;
+use App\Mason\Ministry\EmptyStateSection;
 use App\Mason\MinistrySection;
 use App\Models\ContentPage;
 use Illuminate\Database\Seeder;
@@ -50,7 +51,7 @@ class MinistryPagesSeeder extends Seeder
 
             $blocks = $record->masonContent();
             $isPlaceholder = count($blocks) === 1
-                && ($blocks[0]['attrs']['id'] ?? null) === \App\Mason\Ministry\EmptyStateSection::getId();
+                && ($blocks[0]['attrs']['id'] ?? null) === EmptyStateSection::getId();
 
             if (in_array($page, [MinistryPage::Organization, MinistryPage::Departments], true)
                 && ($blocks === [] || ($page === MinistryPage::Departments && $isPlaceholder))) {
