@@ -52,6 +52,7 @@ class SiteSettings extends Page
         'general' => ['General settings', 'generalForm'],
         'contact' => ['Contact information', 'contactForm'],
         'social' => ['Social media links', 'socialForm'],
+        'chat' => ['Live chat', 'chatForm'],
         'navigation' => ['Navigation', 'navigationForm'],
         'homepage' => ['Homepage', 'homepageForm'],
     ];
@@ -174,6 +175,20 @@ class SiteSettings extends Page
 
         return $schema->statePath('data.social')->components([
             Section::make(__('Social media links'))->columnSpanFull()->columns(2)->schema($fields),
+        ]);
+    }
+
+    public function chatForm(Schema $schema): Schema
+    {
+        return $schema->statePath('data.chat')->components([
+            Section::make(__('Live chat'))->columnSpanFull()->columns(2)
+                ->description(__('Enter the Direct Chat Link from tawk.to for each language.'))
+                ->schema([
+                    TextInput::make('chat_urls.ar')->label(__('Arabic chat URL'))->required()->url()->maxLength(2048)
+                        ->regex(WebsiteSettings::CHAT_URL_PATTERN)->extraInputAttributes(['dir' => 'ltr']),
+                    TextInput::make('chat_urls.en')->label(__('English chat URL'))->required()->url()->maxLength(2048)
+                        ->regex(WebsiteSettings::CHAT_URL_PATTERN)->extraInputAttributes(['dir' => 'ltr']),
+                ]),
         ]);
     }
 

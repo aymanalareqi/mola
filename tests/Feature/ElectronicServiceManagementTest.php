@@ -55,7 +55,7 @@ it('lets authorized editors add and update a bilingual service, upload its artwo
     $service = ElectronicService::where('slug', 'new-legal-service')->sole();
     Storage::disk('uploads')->assertExists([$service->icon_path, $service->cover_path]);
     expect(Storage::disk('uploads')->get($service->icon_path))->not->toContain('<script');
-    $this->get('/services')->assertOk()->assertDontSeeText('خدمة قانونية مضافة');
+    $this->get('/services/directory')->assertOk()->assertDontSeeText('خدمة قانونية مضافة');
     $this->get('/en/services/new-legal-service')->assertNotFound();
     $this->get(ElectronicServiceResource::getUrl('view', ['record' => $service]))->assertOk();
     $this->get(ElectronicServiceResource::getUrl('edit', ['record' => $service]))->assertOk();
@@ -65,8 +65,8 @@ it('lets authorized editors add and update a bilingual service, upload its artwo
         ->call('save')->assertHasNoFormErrors();
 
     expect($service->fresh()->getTranslation('title', 'ar'))->toBe('خدمة قانونية مضافة');
-    $this->get('/en/services')->assertOk()->assertSeeTextInOrder(['Updated legal service', 'Notarization service']);
-    $this->get('/en/services?q=Updated')->assertOk()->assertSeeText('Updated legal service')->assertDontSeeText('Notarization service');
+    $this->get('/en/services/directory')->assertOk()->assertSeeTextInOrder(['Updated legal service', 'Notarization service']);
+    $this->get('/en/services/directory?q=Updated')->assertOk()->assertSeeText('Updated legal service')->assertDontSeeText('Notarization service');
     $this->get('/en/services/new-legal-service')->assertOk()
         ->assertSeeText('Updated legal service')->assertSeeText('تفاصيل الخدمة من لوحة التحكم')
         ->assertSee($service->fresh()->coverUrl())->assertSee($service->fresh()->iconUrl());
@@ -82,7 +82,7 @@ it('hides unpublished consultation intake while keeping follow-up available to e
     ]);
 
     ElectronicService::where('slug', ElectronicService::CONSULTATION)->firstOrFail()->update(['published' => false]);
-    $this->get('/en/services')->assertOk()->assertDontSeeText('Request a legal consultation');
+    $this->get('/en/services/directory')->assertOk()->assertDontSeeText('Request a legal consultation');
     $this->get('/en/services/legal-consultation')->assertNotFound();
     $this->get('/en/services/legal-consultation/follow-up')->assertOk();
     $this->withSession(['consultation_access.'.$serviceRequest->id => now()->addMinutes(5)->timestamp])

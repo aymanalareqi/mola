@@ -64,7 +64,7 @@ final class SiteNavigation
             'website.navigation.electronic_services' => [
                 'route' => 'services.index',
                 'children' => [
-                    'services.index' => 'website.services.directory',
+                    'services.directory' => 'website.services.directory',
                     'services.consultation' => 'website.services.consultation',
                     'services.request-follow-up' => 'website.service_requests.follow_up',
                 ],

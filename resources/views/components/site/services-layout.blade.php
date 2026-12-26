@@ -24,7 +24,7 @@
 
             <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
                 @foreach ([
-                    ['services.index', __('website.services.directory'), 'directory', ! $consultation && ! $followUp],
+                    ['services.directory', __('website.services.directory'), 'directory', ! $consultation && ! $followUp],
                     ...($consultationService ? [
                         ['services.consultation', $consultationService->title, 'consultation', $consultation && ! $followUp],
                     ] : []),

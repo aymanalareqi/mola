@@ -8,7 +8,7 @@
                 {{ __('website.services.directory') }}
             </h2>
 
-            <form action="{{ PublicUrl::route('services.index') }}" method="get" role="search" class="mt-4 flex gap-3 sm:gap-4">
+            <form action="{{ PublicUrl::route('services.directory') }}" method="get" role="search" class="mt-4 flex gap-3 sm:gap-4">
                 <label for="directory-query" class="sr-only">{{ __('website.services.search') }}</label>
                 <input id="directory-query" name="q" type="search" value="{{ $search }}" maxlength="100"
                     placeholder="{{ __('website.services.search') }}"

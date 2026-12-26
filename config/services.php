@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'tawk' => [
+        'chat_urls' => [
+            'ar' => env('TAWK_CHAT_URL_AR', 'https://tawk.to/chat/6b2fca5c1aa28144443c3b21/1kapcnk15'),
+            'en' => env('TAWK_CHAT_URL_EN', 'https://tawk.to/chat/6b2fca5c1aa28144443c3b21/1kapasuum'),
+        ],
+    ],
+
 ];

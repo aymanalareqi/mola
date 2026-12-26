@@ -36,6 +36,21 @@ it('protects the website settings page and applies each tab independently', func
     $restoreRepeater = Repeater::fake();
     try {
         $page = Livewire::test(SiteSettings::class);
+
+        $page->set('data.chat.chat_urls.ar', 'https://example.test/chat/property/widget')
+            ->call('save', 'chat')
+            ->assertHasErrors(['data.chat.chat_urls.ar']);
+
+        $chatAr = 'https://tawk.to/chat/testproperty/arwidget?layout=modern';
+        $chatEn = 'https://tawk.to/chat/testproperty/enwidget';
+        $page->set('data.chat.chat_urls.ar', $chatAr)
+            ->set('data.chat.chat_urls.en', $chatEn)
+            ->call('save', 'chat')
+            ->assertHasNoErrors();
+
+        $this->get('/services')->assertOk()->assertSee('<iframe src="'.$chatAr.'"', false);
+        $this->get('/en/services')->assertOk()->assertSee('<iframe src="'.$chatEn.'"', false);
+
         $page->set('data.contact.email', 'help@example.test')
             ->set('data.contact.address.ar', 'عنوان جديد')
             ->set('data.contact.address.en', 'New office address')

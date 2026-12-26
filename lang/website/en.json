@@ -90,6 +90,7 @@
     "website.consultation_mail.expiry": "The link expires after 30 minutes and can be used once. You can request a new one from the follow-up page.",
     "website.services.intro": "Explore the services of the Ministry of Legal Affairs.",
     "website.services.sections": "Sections",
+    "website.services.open_chat": "Open chat in a separate window",
     "website.services.directory": "Services directory",
     "website.services.consultation": "Request a legal consultation",
     "website.services.search": "Search for a service…",

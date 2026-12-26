@@ -42,8 +42,10 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
     Route::livewire('/contact', Contact::class)->name('contact.index');
     Route::livewire('/{locale}/contact', Contact::class)->whereIn('locale', $locales)->name('contact.localized.index');
 
-    Route::get('/services', ElectronicServicesController::class)->name('services.index');
-    Route::get('/{locale}/services', ElectronicServicesController::class)->whereIn('locale', $locales)->name('services.localized.index');
+    Route::view('/services', 'services.chat')->name('services.index');
+    Route::view('/{locale}/services', 'services.chat')->whereIn('locale', $locales)->name('services.localized.index');
+    Route::get('/services/directory', ElectronicServicesController::class)->name('services.directory');
+    Route::get('/{locale}/services/directory', ElectronicServicesController::class)->whereIn('locale', $locales)->name('services.localized.directory');
     Route::livewire('/services/legal-consultation', LegalConsultation::class)->name('services.consultation');
     Route::livewire('/{locale}/services/legal-consultation', LegalConsultation::class)->whereIn('locale', $locales)->name('services.localized.consultation');
 

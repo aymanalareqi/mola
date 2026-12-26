@@ -39,9 +39,25 @@ it('restores missing default services without overwriting existing services or a
     $this->assertDatabaseHas('electronic_services', ['slug' => 'draft-law-review']);
 });
 
-it('links the bilingual services directory and filters available services', function (): void {
+it('embeds the legal consultation chat on both services landing pages', function (): void {
     $this->get('/en')->assertOk()->assertSee('href="'.url('/en/services').'"', false);
-    $this->get('/services')->assertOk()
+
+    foreach ([
+        ['', 'ar', 'طلب استشارة قانونية'],
+        ['/en', 'en', 'Request a legal consultation'],
+    ] as [$prefix, $locale, $title]) {
+        $chatUrl = config('services.tawk.chat_urls.'.$locale);
+
+        $this->get($prefix.'/services')->assertOk()
+            ->assertSeeText($title)
+            ->assertSee('<iframe src="'.$chatUrl.'"', false)
+            ->assertSee('href="'.$chatUrl.'"', false)
+            ->assertSee('href="'.url($prefix.'/services/directory').'"', false);
+    }
+});
+
+it('filters the bilingual services directory', function (): void {
+    $this->get('/services/directory')->assertOk()
         ->assertSeeTextInOrder(['خدمة التوثيق', 'طلب مراجعة مشروع قانون', 'طلب توثيق مستند قانوني', 'طلب استشارة قانونية'])
         ->assertSeeInOrder([
             'images/mola/site/services/notarization-stamp.svg',
@@ -50,13 +66,13 @@ it('links the bilingual services directory and filters available services', func
             'images/mola/site/services/legal-consultation.svg',
         ], false)
         ->assertSee('href="'.url('/services/draft-law-review').'"', false);
-    $this->get('/services?q='.urlencode('استشارة'))
+    $this->get('/services/directory?q='.urlencode('استشارة'))
         ->assertOk()->assertSee('lang="ar" dir="rtl"', false)->assertSee('images/mola/site/services/legal-consultation.svg', false)
         ->assertSee('images/mola/site/services/icon-background.svg', false)
         ->assertSeeText('طلب استشارة قانونية')->assertDontSeeText('طلب مراجعة مشروع قانون');
-    $this->get('/en/services?q=draft+law')->assertOk()
+    $this->get('/en/services/directory?q=draft+law')->assertOk()
         ->assertSeeText('Request a draft law review')->assertDontSeeText('Request legal document notarization');
-    $this->get('/en/services?q=unknown')->assertOk()->assertSeeText('No services match your search.');
+    $this->get('/en/services/directory?q=unknown')->assertOk()->assertSeeText('No services match your search.');
     $this->get('/services/notarization')->assertOk()->assertSeeText('خدمة التوثيق')
         ->assertSee('services/notarization.webp')->assertSee('href="'.url('/contact').'"', false);
     $this->get('/en/services/draft-law-review')->assertOk()->assertSeeText('Request a draft law review')
@@ -80,7 +96,7 @@ it('displays an uploaded icon over the same background on the directory and serv
         $this->get('/en/services/'.$slug)->assertOk()->assertSeeInOrder([$background, $iconUrl], false);
     }
 
-    $this->get('/services?q='.urlencode('مراجعة'))
+    $this->get('/services/directory?q='.urlencode('مراجعة'))
         ->assertOk()->assertSeeInOrder([$background, $iconUrl], false)
         ->assertDontSee('images/mola/site/services/draft-law-review.svg', false);
 });
@@ -170,7 +186,7 @@ it('matches literal search symbols in translated service fields', function (stri
         'summary' => ['ar' => "خدمة {$symbol}", 'en' => "Service {$symbol}"],
     ]);
 
-    $this->get('/en/services?'.http_build_query(['q' => $symbol]))->assertOk()
+    $this->get('/en/services/directory?'.http_build_query(['q' => $symbol]))->assertOk()
         ->assertSee('href="'.url('/en/services/notarization').'"', false)
         ->assertDontSee('href="'.url('/en/services/draft-law-review').'"', false);
 })->with(['%', '_', '!']);

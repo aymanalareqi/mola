@@ -11,10 +11,13 @@ use Illuminate\Support\Str;
 
 final class SiteSettings
 {
+    public const string CHAT_URL_PATTERN = '~\Ahttps://(?:www\.)?tawk\.to/chat/[a-zA-Z0-9]+/[a-zA-Z0-9]+(?:\?[^\s#]*)?\z~';
+
     private const array GROUPS = [
         'general' => ['site_name', 'footer_description', 'header_logo', 'footer_logo'],
         'contact' => ['address', 'working_hours', 'email', 'phones', 'map_url'],
         'social' => ['social_links'],
+        'chat' => ['chat_urls'],
         'navigation' => ['header_menu', 'footer_menu'],
         'homepage' => ['homepage_publications', 'homepage_indicators'],
     ];
@@ -45,6 +48,11 @@ final class SiteSettings
     public function localized(string $key): string
     {
         return self::translation($this->values[$key]);
+    }
+
+    public function chatUrl(): string
+    {
+        return self::translation($this->values['chat_urls']);
     }
 
     public function logoUrl(string $key): ?string
@@ -84,6 +92,7 @@ final class SiteSettings
         return [
             'site_name' => ['ar' => Lang::get('website.brand.name', [], 'ar'), 'en' => Lang::get('website.brand.name', [], 'en')],
             'footer_description' => ['ar' => Lang::get('website.footer.description', [], 'ar'), 'en' => Lang::get('website.footer.description', [], 'en')],
+            'chat_urls' => Config::array('services.tawk.chat_urls'),
             'header_logo' => null,
             'footer_logo' => null,
             'address' => ['ar' => Lang::get('website.contact.address_value', [], 'ar'), 'en' => Lang::get('website.contact.address_value', [], 'en')],
