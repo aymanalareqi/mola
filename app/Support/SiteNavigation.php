@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Enums\MinistryPage;
-use App\Models\ElectronicService;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 
@@ -61,14 +60,7 @@ final class SiteNavigation
                     'videos.index' => 'website.videos.title',
                 ],
             ],
-            'website.navigation.electronic_services' => [
-                'route' => 'services.index',
-                'children' => [
-                    'services.directory' => 'website.services.directory',
-                    'services.consultation' => 'website.services.consultation',
-                    'services.request-follow-up' => 'website.service_requests.follow_up',
-                ],
-            ],
+            'website.navigation.electronic_services' => ['route' => 'services.index'],
             'website.home.contact' => ['route' => 'contact.index'],
         ];
         $links = [
@@ -162,9 +154,8 @@ final class SiteNavigation
     public static function items(array $rows, bool $groups = false): array
     {
         $routes = self::destinations();
-        $consultationAvailable = ElectronicService::publishedConsultation() !== null;
 
-        return self::resolve($rows, $routes, $consultationAvailable, $groups);
+        return self::resolve($rows, $routes, $groups);
     }
 
     /**
@@ -172,7 +163,7 @@ final class SiteNavigation
      * @param  array<string, string>  $routes
      * @return list<ResolvedLink>
      */
-    private static function resolve(array $rows, array $routes, bool $consultationAvailable, bool $groups = false): array
+    private static function resolve(array $rows, array $routes, bool $groups = false): array
     {
         $items = [];
         foreach ($rows as $row) {
@@ -184,11 +175,11 @@ final class SiteNavigation
             $external = ($row['kind'] ?? 'internal') === 'external';
             $url = $row['url'] ?? null;
             $dropdown = ($row['kind'] ?? null) === 'dropdown' || ! empty($row['children']);
-            $children = self::resolve($row['children'] ?? [], $routes, $consultationAvailable);
+            $children = self::resolve($row['children'] ?? [], $routes);
 
             if (($groups || $dropdown) ? $children === [] : ($external
                 ? ! Str::isUrl($url, ['http', 'https'])
-                : (! isset($routes[$route]) || ($route === 'services.consultation' && ! $consultationAvailable)))) {
+                : ! isset($routes[$route]))) {
                 continue;
             }
 

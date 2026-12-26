@@ -20,6 +20,8 @@ use UnitEnum;
 
 class ElectronicServiceResource extends Resource
 {
+    protected static bool $isDiscovered = false;
+
     protected static ?string $model = ElectronicService::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;

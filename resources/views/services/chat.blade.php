@@ -1,4 +1,3 @@
-@use(App\Support\PublicUrl)
 @use(App\Support\SiteSettings)
 
 @php($chatUrl = SiteSettings::current()->chatUrl())
@@ -26,18 +25,6 @@
                     referrerpolicy="strict-origin-when-cross-origin"></iframe>
             </div>
 
-            <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                <a href="{{ $chatUrl }}" target="_blank" rel="noopener noreferrer"
-                    class="text-site-muted underline hover:text-site-red">
-                    {{ __('website.services.open_chat') }}
-                </a>
-                <a href="{{ PublicUrl::route('services.directory') }}" class="text-site-muted underline hover:text-site-red">
-                    {{ __('website.services.directory') }}
-                </a>
-                <a href="{{ PublicUrl::route('services.request-follow-up') }}" class="text-site-muted underline hover:text-site-red">
-                    {{ __('website.service_requests.follow_up') }}
-                </a>
-            </div>
         </section>
     </div>
 </x-site.layout>

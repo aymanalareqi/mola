@@ -30,7 +30,20 @@ final class SiteSettings
         $defaults = self::defaults();
         $stored = Setting::query()->whereIn('key', array_keys($defaults))->pluck('value', 'key')->all();
 
-        return new self(array_replace($defaults, $stored));
+        $values = array_replace($defaults, $stored);
+        foreach ($values['header_menu'] as &$item) {
+            foreach ($item['children'] ?? [] as $child) {
+                if (in_array($child['route'] ?? null, ['services.directory', 'services.index'], true)) {
+                    $item['route'] = 'services.index';
+                    $item['kind'] = 'internal';
+                    $item['children'] = [];
+                    break;
+                }
+            }
+        }
+        unset($item);
+
+        return new self($values);
     }
 
     /** @return array<string, mixed> */

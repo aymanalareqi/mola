@@ -17,6 +17,8 @@ use UnitEnum;
 
 class ElectronicServiceRequestResource extends Resource
 {
+    protected static bool $isDiscovered = false;
+
     protected static ?string $model = ElectronicServiceRequest::class;
 
     protected static string|UnitEnum|null $navigationGroup = AdminNavigationGroup::ElectronicServices;
