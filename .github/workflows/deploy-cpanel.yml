@@ -1,0 +1,125 @@
+name: Deploy to cPanel
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: mola-cpanel-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, bcmath, pdo_mysql, intl
+          tools: composer:v2
+          coverage: none
+
+      - name: Install production PHP dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.CPANEL_SSH_KEY }}
+
+      - name: Validate deployment settings
+        env:
+          CPANEL_SSH_HOST: ${{ vars.CPANEL_SSH_HOST }}
+          CPANEL_SSH_USER: ${{ vars.CPANEL_SSH_USER }}
+          CPANEL_DEPLOY_PATH: ${{ vars.CPANEL_DEPLOY_PATH }}
+        run: |
+          test -n "$CPANEL_SSH_HOST" || { echo "Missing GitHub environment variable: CPANEL_SSH_HOST"; exit 1; }
+          test -n "$CPANEL_SSH_USER" || { echo "Missing GitHub environment variable: CPANEL_SSH_USER"; exit 1; }
+          if [[ ! "$CPANEL_DEPLOY_PATH" =~ ^(/[[:alnum:]_.-]+)+$ || "/${CPANEL_DEPLOY_PATH#/}/" =~ /\.{1,2}/ ]]; then
+            echo "CPANEL_DEPLOY_PATH must be an absolute path to the Mola application."
+            exit 1
+          fi
+
+      - name: Trust cPanel SSH host
+        env:
+          CPANEL_SSH_HOST: ${{ vars.CPANEL_SSH_HOST }}
+          CPANEL_SSH_PORT: ${{ vars.CPANEL_SSH_PORT || 22 }}
+        run: mkdir -p ~/.ssh && ssh-keyscan -p "$CPANEL_SSH_PORT" -H "$CPANEL_SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Verify Mola deployment directory
+        env:
+          CPANEL_SSH_HOST: ${{ vars.CPANEL_SSH_HOST }}
+          CPANEL_SSH_PORT: ${{ vars.CPANEL_SSH_PORT || 22 }}
+          CPANEL_SSH_USER: ${{ vars.CPANEL_SSH_USER }}
+          CPANEL_DEPLOY_PATH: ${{ vars.CPANEL_DEPLOY_PATH }}
+          CPANEL_PHP_BINARY: ${{ vars.CPANEL_PHP_BINARY || '/usr/local/bin/ea-php84' }}
+        run: |
+          ssh -p "$CPANEL_SSH_PORT" "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
+            "cd '$CPANEL_DEPLOY_PATH' && test -f .mola-deploy-target && test -s .env && '$CPANEL_PHP_BINARY' -v" \
+            || { echo "Verify the Mola target directory, .mola-deploy-target, .env and PHP binary."; exit 1; }
+
+      - name: Synchronize application
+        env:
+          CPANEL_SSH_HOST: ${{ vars.CPANEL_SSH_HOST }}
+          CPANEL_SSH_PORT: ${{ vars.CPANEL_SSH_PORT || 22 }}
+          CPANEL_SSH_USER: ${{ vars.CPANEL_SSH_USER }}
+          CPANEL_DEPLOY_PATH: ${{ vars.CPANEL_DEPLOY_PATH }}
+        run: |
+          rsync --archive --compress --delete --human-readable --verbose \
+            --exclude='/.mola-deploy-target' \
+            --exclude='/.well-known/' \
+            --exclude='/public/.well-known/' \
+            --exclude='.env' \
+            --exclude='storage/' \
+            --exclude='public/storage' \
+            --exclude='public/uploads' \
+            --exclude='node_modules/' \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.ai/' \
+            --exclude='tests/' \
+            -e "ssh -p ${CPANEL_SSH_PORT}" \
+            ./ "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}:${CPANEL_DEPLOY_PATH}/"
+
+      - name: Run Laravel deployment commands and restart queue workers
+        env:
+          CPANEL_SSH_HOST: ${{ vars.CPANEL_SSH_HOST }}
+          CPANEL_SSH_PORT: ${{ vars.CPANEL_SSH_PORT || 22 }}
+          CPANEL_SSH_USER: ${{ vars.CPANEL_SSH_USER }}
+          CPANEL_DEPLOY_PATH: ${{ vars.CPANEL_DEPLOY_PATH }}
+          CPANEL_PHP_BINARY: ${{ vars.CPANEL_PHP_BINARY || '/usr/local/bin/ea-php84' }}
+        run: |
+          ssh -p "$CPANEL_SSH_PORT" "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
+            "cd '$CPANEL_DEPLOY_PATH' && test -f .mola-deploy-target && bash -se -- '$CPANEL_PHP_BINARY'" <<'REMOTE'
+          php_binary="$1"
+          mkdir -p bootstrap/cache storage/app/private storage/app/public storage/app/uploads \
+            storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
+          chmod -R ug+rw bootstrap/cache storage
+          "$php_binary" artisan config:clear
+          "$php_binary" artisan migrate --force
+          "$php_binary" artisan storage:link
+          "$php_binary" artisan optimize
+          "$php_binary" artisan queue:restart
+          REMOTE
