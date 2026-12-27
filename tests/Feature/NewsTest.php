@@ -122,8 +122,8 @@ it('manages bilingual news in Filament and requires a publication date for publi
         ->and($article->status)->toBe(MediaPostStatus::Published);
     $this->get('/admin/news/'.$article->getKey())->assertOk()
         ->assertSee('Updated headline')
-        ->assertSee('<div dir="auto">محتوى الخبر<br>', false)
-        ->assertSee('<div dir="auto">News body with &lt;em&gt;literal text&lt;/em&gt;</div>', false)
+        ->assertSee('<p>محتوى الخبر<br />الفقرة الثانية</p>', false)
+        ->assertSee('<p>News body with &lt;em&gt;literal text&lt;/em&gt;</p>', false)
         ->assertDontSee('whitespace-pre-wrap', false);
 
     Storage::fake('local');
@@ -172,4 +172,48 @@ it('manages bilingual news in Filament and requires a publication date for publi
     }
     $article->update(['status' => MediaPostStatus::Draft]);
     $this->get('/news/'.$article->slug.'/videos/0/stream')->assertNotFound();
+});
+
+it('saves bilingual article formatting, sanitizes markup and preserves the other language on edit', function (): void {
+    $this->withoutVite();
+    Storage::fake();
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    $admin = Admin::create(['name' => 'Writer', 'email' => 'writer@example.test', 'password' => 'a-test-password']);
+    $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
+    $this->actingAs($admin, Admin::GUARD);
+
+    $page = Livewire::test(CreateNews::class)->fillForm([
+        'title.ar' => 'خبر منسق', 'slug' => 'formatted-news',
+        'status' => MediaPostStatus::Published->value, 'published_at' => now()->subDay()->toDateTimeString(),
+        'cover_path' => UploadedFile::fake()->image('poster.jpg'),
+        'body.ar' => '<p></p><p><br></p>',
+    ]);
+    $page->call('create')->assertHasFormErrors(['body.ar']);
+
+    $page->fillForm([
+        'body.ar' => '<h2>العنوان الأول</h2><p style="text-align: center"><strong>نص بارز</strong></p>'
+            .'<ul><li><p>بند في القائمة</p></li></ul><blockquote><p>اقتباس</p></blockquote>'
+            .'<p><a href="https://example.test/more">للمزيد</a></p>',
+        'body.en' => '<p>An <em>English</em> paragraph.</p>',
+    ])->call('create')->assertHasNoFormErrors();
+
+    $news = MediaPost::sole();
+    $arabic = $news->getTranslation('body', 'ar');
+    expect($arabic)->toContain('<h2>العنوان الأول</h2>', 'text-align: center', '<strong>نص بارز</strong>', '<ul>', '<blockquote>', 'href="https://example.test/more"');
+    $this->get('/admin/news/'.$news->id)->assertOk()->assertSee('<strong>نص بارز</strong>', false);
+    $this->get('/news/formatted-news')->assertOk()->assertSee('<h2>العنوان الأول</h2>', false)->assertDontSee('&lt;h2&gt;', false);
+    $this->get('/en/news/formatted-news')->assertOk()->assertSee('<em>English</em>', false);
+
+    Livewire::test(EditNews::class, ['record' => $news->id])
+        ->fillForm(['body.en' => '<p>Edited <u>translation</u></p>'])->call('save')->assertHasNoFormErrors();
+    expect($news->refresh()->getTranslation('body', 'ar'))->toBe($arabic);
+    $this->get('/en/news/formatted-news')->assertSee('<u>translation</u>', false);
+
+    $news->update(['body' => ['ar' => '<p style="position:fixed" onclick="badClick()">آمن<script>badScript()</script>'
+        .'<a href="javascript:badLink()">رابط</a><img src="badImage"></p>']]);
+    foreach (['/news/formatted-news', '/admin/news/'.$news->id] as $url) {
+        $this->get($url)->assertOk()->assertSeeText('آمن')->assertDontSee('badClick')->assertDontSee('badScript')
+            ->assertDontSee('badLink')->assertDontSee('badImage')->assertDontSee('style="position:fixed"', false);
+    }
 });

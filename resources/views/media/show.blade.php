@@ -1,3 +1,4 @@
+@use(App\Support\MediaContent)
 @use(App\Support\PublicUrl)
 @use(Illuminate\Support\Facades\Storage)
 
@@ -24,7 +25,7 @@
                     @if ($article->summary)
                         <p class="text-xl font-semibold text-site-night">{{ $article->summary }}</p>
                     @endif
-                    <div class="leading-[1.85] wrap-break-word whitespace-pre-line text-site-muted">{{ $article->body }}</div>
+                    <div class="leading-[1.85] text-site-muted">{{ MediaContent::render($article->body) }}</div>
                 </div>
                 @if ($section === 'news')
                     <x-site.news-attachments :article="$article" />

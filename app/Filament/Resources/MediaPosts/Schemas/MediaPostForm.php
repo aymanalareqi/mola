@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MediaPosts\Schemas;
 
 use App\Enums\MediaPostStatus;
+use App\Filament\Forms\Components\AppRichEditor;
 use App\Filament\Schemas\VideoSourceFields;
 use App\Models\MediaPost;
 use Filament\Forms\Components\DatePicker;
@@ -48,7 +49,7 @@ class MediaPostForm
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
                     ...($type === MediaPost::TYPE_EVENT ? [DatePicker::make('event_on')->label(__('Event date'))] : []),
                     Textarea::make('summary')->label(__('Summary'))->rows(3)->maxLength(2000)->translatable(),
-                    Textarea::make('body')->label(__($bodyLabel))->rows(6)
+                    AppRichEditor::make('body')->label(__($bodyLabel))
                         ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
                 ]),
             Section::make(__('Publication'))->compact()->schema([

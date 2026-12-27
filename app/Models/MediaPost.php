@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MediaPostStatus;
+use App\Support\MediaContent;
 use App\Support\PublicUrl;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\Translatable\HasTranslations;
 
 /**
@@ -79,6 +81,11 @@ class MediaPost extends Model
                     ->whereLike('title->ar', $pattern));
             }
         });
+    }
+
+    public function excerpt(int $limit): string
+    {
+        return $this->summary ?: Str::limit(MediaContent::text($this->body), $limit);
     }
 
     public function displayDate(): ?CarbonInterface

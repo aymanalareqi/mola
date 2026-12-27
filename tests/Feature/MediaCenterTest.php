@@ -11,6 +11,7 @@ use App\Filament\Resources\PressReleases\Pages\CreatePressRelease;
 use App\Filament\Resources\PressReleases\Pages\EditPressRelease;
 use App\Filament\Resources\PressReleases\PressReleaseResource;
 use App\Models\Admin;
+use App\Models\AwarenessMessage;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryVideo;
 use App\Models\PressRelease;
@@ -106,6 +107,7 @@ it('manages press releases, ordered album photos and interchangeable video sourc
     $createAlbum = Livewire::test(CreateGalleryAlbum::class)->fillForm([
         'slug' => 'uploaded-album',
         'title' => ['ar' => 'ألبوم مرفوع'],
+        'description' => ['ar' => '<p>وصف <strong>الألبوم</strong></p>'],
         'cover_path' => UploadedFile::fake()->image('cover.jpg'),
     ]);
     $photoKey = array_key_first($createAlbum->get('data.photos'));
@@ -120,10 +122,13 @@ it('manages press releases, ordered album photos and interchangeable video sourc
     $albumPage->fillForm(['published_at' => now()->subMinute()->toDateTimeString()])
         ->call('save')->assertHasNoErrors();
     expect($uploadedAlbum->fresh()->status)->toBe(MediaPostStatus::Published);
+    $this->get('/photos/uploaded-album')->assertOk()->assertSee('<strong>الألبوم</strong>', false);
+    $this->get(GalleryAlbumResource::getUrl('view', ['record' => $uploadedAlbum]))->assertSee('<strong>الألبوم</strong>', false);
 
     $this->get(GalleryVideoResource::getUrl('create'))->assertOk()->assertSeeText(__('Video source'));
     Livewire::test(CreateGalleryVideo::class)->fillForm([
         'slug' => 'sample-video', 'title' => ['ar' => 'فيديو'],
+        'description' => ['ar' => '<p>وصف <u>الفيديو</u></p>', 'en' => '<p>Video <em>description</em></p>'],
         'thumbnail_path' => UploadedFile::fake()->image('video.jpg'),
         'video_source' => 'youtube', 'youtube_id' => 'https://youtu.be/M7lc1UVf-VE',
     ])->call('create')->assertHasNoErrors();
@@ -163,8 +168,26 @@ it('manages press releases, ordered album photos and interchangeable video sourc
     foreach (['', '/en'] as $prefix) {
         $url = $prefix.'/videos/'.$video->slug;
         $this->get($url)->assertOk()
+            ->assertSee($prefix === '' ? '<u>الفيديو</u>' : '<em>description</em>', false)
             ->assertSee('https://www.youtube.com/embed/M7lc1UVf-VE?playsinline=1&autoplay=1')
             ->assertDontSee($url.'/stream');
         $this->get($url.'/stream')->assertNotFound();
+    }
+});
+
+it('uses plain excerpts for formatted press releases and awareness messages', function (): void {
+    $this->withoutVite();
+    $data = [
+        'title' => ['ar' => 'عنوان'],
+        'body' => ['ar' => '<p>نص <strong>مهم</strong></p><p>وفقرة أخرى</p>'],
+        'status' => MediaPostStatus::Published, 'published_at' => now()->subMinute(),
+    ];
+    PressRelease::create($data + ['slug' => 'formatted-press']);
+    AwarenessMessage::create($data + ['slug' => 'formatted-message', 'cover_path' => 'image.jpg']);
+    foreach (['/press-releases', '/'] as $path) {
+        $this->get($path)->assertOk()->assertSeeText('نص مهم وفقرة أخرى')->assertDontSee('<strong>مهم</strong>', false);
+    }
+    foreach (['/press-releases/formatted-press', '/awareness/formatted-message'] as $path) {
+        $this->get($path)->assertOk()->assertSee('<strong>مهم</strong>', false);
     }
 });

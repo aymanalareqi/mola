@@ -2,7 +2,7 @@
 
 <article class="rounded-2xl bg-site-paper p-5 sm:p-6">
     <h3 class="text-xl leading-8 font-bold wrap-break-word text-site-night">{{ $article->title }}</h3>
-    <p class="mt-1 text-sm leading-6 text-site-muted">{{ $article->summary ?: \Illuminate\Support\Str::limit($article->body, 190) }}</p>
+    <p class="mt-1 text-sm leading-6 text-site-muted">{{ $article->excerpt(190) }}</p>
 
     <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-site-border pt-4">
         @if ($date = $article->displayDate())

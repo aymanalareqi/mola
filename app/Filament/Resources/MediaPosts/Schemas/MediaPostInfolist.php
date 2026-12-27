@@ -3,12 +3,12 @@
 namespace App\Filament\Resources\MediaPosts\Schemas;
 
 use App\Models\MediaPost;
+use App\Support\MediaContent;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Illuminate\Support\HtmlString;
 
 class MediaPostInfolist
 {
@@ -36,7 +36,7 @@ class MediaPostInfolist
                     TextEntry::make('summary')->label(__('Summary'))->placeholder('—')->translatable(),
                     TextEntry::make('body')->label(__($bodyLabel))
                         ->placeholder('—')
-                        ->formatStateUsing(fn (string $state): HtmlString => new HtmlString('<div dir="auto">'.nl2br(e($state), false).'</div>'))
+                        ->formatStateUsing(fn (string $state) => MediaContent::render($state))
                         ->translatable(),
                 ]),
             Section::make(__('Publication'))->compact()->schema([

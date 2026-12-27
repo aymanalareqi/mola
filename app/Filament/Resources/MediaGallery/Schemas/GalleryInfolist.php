@@ -4,6 +4,7 @@ namespace App\Filament\Resources\MediaGallery\Schemas;
 
 use App\Models\GalleryAlbum;
 use App\Models\GalleryVideo;
+use App\Support\MediaContent;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -19,7 +20,8 @@ class GalleryInfolist
             Group::make()->columnSpan(['lg' => 2])->schema([
                 Section::make(__($video ? 'Video information' : 'Album information'))->schema([
                     TextEntry::make('title')->label(__('Title'))->translatable(),
-                    TextEntry::make('description')->label(__('Description'))->placeholder('—')->translatable(),
+                    TextEntry::make('description')->label(__('Description'))->placeholder('—')
+                        ->formatStateUsing(fn (string $state) => MediaContent::render($state))->translatable(),
                 ]),
                 ...($video ? [
                     Section::make(__('Video source'))->schema([

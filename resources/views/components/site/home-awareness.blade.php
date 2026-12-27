@@ -1,4 +1,3 @@
-@use(Illuminate\Support\Str)
 @props(['messages'])
 
 @php($hasCarousel = $messages->count() > 3)
@@ -37,7 +36,7 @@
                     ])>
                         <div class="mb-4 h-1 w-10 rounded-sm bg-site-red group-hover:bg-site-gold group-focus-within:bg-site-gold motion-safe:transition-colors" aria-hidden="true"></div>
                         <h3 class="text-2xl leading-[38px] font-bold wrap-break-word">{{ $message->title }}</h3>
-                        <p class="mt-1.5 wrap-break-word text-site-muted group-hover:text-site-on-dark group-focus-within:text-site-on-dark motion-safe:transition-colors">{{ $message->summary ?: Str::limit($message->body, 180) }}</p>
+                        <p class="mt-1.5 wrap-break-word text-site-muted group-hover:text-site-on-dark group-focus-within:text-site-on-dark motion-safe:transition-colors">{{ $message->excerpt(180) }}</p>
                         <div class="mt-auto pt-[17px]">
                             <div class="border-t border-site-border pt-4 text-center group-hover:border-[#555154] group-focus-within:border-[#555154] motion-safe:transition-colors">
                                 <a href="{{ $message->publicUrl() }}" aria-label="{{ __('website.home.view_details_for', ['title' => $message->title]) }}"
