@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Admin;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Spatie\Permission\Models\Role;
@@ -18,8 +19,8 @@ class AdminUserSeeder extends Seeder
             return;
         }
 
-        $password = getenv('MOLA_ADMIN_PASSWORD');
-        if ($password === false) {
+        $password = Env::get('MOLA_ADMIN_PASSWORD');
+        if ($password === null || $password === '') {
             $password = $this->command?->secret('Password for '.$email, fallback: false);
         }
 
