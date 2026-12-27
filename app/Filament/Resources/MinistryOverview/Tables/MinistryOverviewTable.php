@@ -4,6 +4,7 @@ namespace App\Filament\Resources\MinistryOverview\Tables;
 
 use App\Filament\Resources\MinistryOverview\MinistryOverviewResource;
 use App\Filament\Resources\MinistryOverview\Pages\ListMinistryOverview;
+use App\Models\ContentPage;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
@@ -26,6 +27,9 @@ class MinistryOverviewTable
             ->columns([
                 ImageColumn::make('icon_path')->label(__('Page icon'))->visibility('public')->imageSize(32),
                 TextColumn::make('title')->label(__('Title'))->searchable()->translatable(),
+                TextColumn::make('slug')->label(__('Permalink'))->searchable()
+                    ->formatStateUsing(fn (ContentPage $record): string => $record->publicPath())
+                    ->extraAttributes(['dir' => 'ltr'])->wrap(),
                 TextColumn::make('sort_order')->label(__('Sort order'))->sortable(),
                 IconColumn::make('published')->label(__('Published'))->boolean(),
                 TextColumn::make('created_at')->label(__('Creation date'))->dateTime()->sortable(),

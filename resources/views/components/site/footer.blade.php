@@ -1,11 +1,10 @@
-@use(App\Support\SiteNavigation)
 
-@props(['siteName', 'settings'])
+@props(['navigation', 'siteName', 'settings'])
 
 @php
     $socialLinks = $settings->socialLinks();
     $footerPlatforms = array_intersect(['youtube', 'instagram', 'facebook', 'telegram', 'linkedin', 'x', 'whatsapp'], array_keys($socialLinks));
-    $groups = SiteNavigation::items($settings->values['footer_menu'], groups: true);
+    $groups = $navigation->items($settings->values['footer_menu'], groups: true);
 @endphp
 
 <footer class="site-footer bg-site-night text-white">

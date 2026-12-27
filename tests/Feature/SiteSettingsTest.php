@@ -2,6 +2,7 @@
 
 use App\Filament\Pages\SiteSettings;
 use App\Models\Admin;
+use App\Models\ContentPage;
 use App\Models\Publication;
 use App\Models\Setting;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
@@ -33,6 +34,7 @@ it('protects the website settings page and applies each tab independently', func
         ->assertSee('images/mola/logo-light.svg')
         ->assertSee('images/mola/logo-dark.svg');
 
+    ContentPage::create(['slug' => 'ministry-departments', 'title' => ['ar' => 'القطاعات'], 'published' => true]);
     $restoreRepeater = Repeater::fake();
     try {
         $page = Livewire::test(SiteSettings::class);

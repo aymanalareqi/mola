@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\MinistryOverview;
 
 use App\Enums\AdminNavigationGroup;
-use App\Enums\MinistryPage;
 use App\Filament\Resources\MinistryOverview\Pages\CreateMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\EditMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\ListMinistryOverview;
@@ -17,7 +16,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class MinistryOverviewResource extends Resource
@@ -57,16 +55,6 @@ class MinistryOverviewResource extends Resource
     public static function getPluralModelLabel(): string
     {
         return __('Ministry pages');
-    }
-
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()->whereIn('slug', array_column(MinistryPage::cases(), 'value'));
-    }
-
-    public static function canCreate(): bool
-    {
-        return parent::canCreate() && static::getEloquentQuery()->count() < count(MinistryPage::cases());
     }
 
     public static function getPages(): array

@@ -5,11 +5,14 @@ use App\Enums\MinistryValueIcon;
 use App\Filament\Resources\MinistryOverview\Pages\CreateMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\EditMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\ListMinistryOverview;
+use App\Mason\Ministry\TextSection;
 use App\Mason\Ministry\ValuesSection;
 use App\Mason\Ministry\VideoSection;
 use App\Mason\Ministry\VisionSection;
 use App\Models\Admin;
 use App\Models\ContentPage;
+use App\Support\SiteNavigation;
+use App\Support\SiteSettings;
 use Database\Seeders\MinistryOverviewSeeder;
 use Database\Seeders\MinistryPagesSeeder;
 use Filament\Actions\Testing\TestAction;
@@ -73,14 +76,16 @@ it('searches, filters, and reorders Ministry pages from the table', function ():
     expect($message->refresh()->sort_order)->toBe(1)
         ->and($overview->refresh()->sort_order)->toBe(2);
 
-    $this->withoutVite()->get('/en/ministry')->assertOk()
+    $this->withoutVite()->get('/en/ministry')->assertOk()->assertDontSee('/ministry/message');
+    $message->update(['published' => true]);
+    $this->get('/en/ministry')->assertOk()
         ->assertSeeInOrder(['href="'.url('/en/ministry/message').'"', 'href="'.url('/en/ministry').'"'], false);
 });
 
 it('publishes the ordered bilingual overview and hides an unpublished page', function (): void {
     $this->withoutVite();
     Storage::fake();
-    $this->seed(MinistryOverviewSeeder::class);
+    $this->seed(MinistryPagesSeeder::class);
 
     $page = ContentPage::query()->where('slug', ContentPage::MINISTRY_OVERVIEW)->sole();
     $blocks = collect($page->masonContent());
@@ -92,10 +97,10 @@ it('publishes the ordered bilingual overview and hides an unpublished page', fun
     $this->get('/ministry')->assertOk()
         ->assertSee('lang="ar" dir="rtl"', false)
         ->assertSeeTextInOrder([
-            'نبذة عن الوزارة', 'كلمة معالي الوزير', 'السيرة الذاتية للوزير',
+            'الوزارة', 'كلمة معالي الوزير', 'السيرة الذاتية للوزير',
             'اختصاصات الوزارة', 'الهيكل التنظيمي', 'القطاعات والإدارات',
         ])
-        ->assertSeeTextInOrder(['نبذة عن الوزارة', 'رؤيتنا', 'رسالتنا', 'قيمنا', 'سيادة القانون'])
+        ->assertSeeTextInOrder(['الوزارة', 'رؤيتنا', 'رسالتنا', 'قيمنا', 'سيادة القانون'])
         ->assertSee(Storage::url($visionImage), false)
         ->assertSee('href="'.url('/en/ministry').'"', false)
         ->assertDontSee('href="#section-', false)
@@ -104,10 +109,10 @@ it('publishes the ordered bilingual overview and hides an unpublished page', fun
     $this->get('/en/ministry')->assertOk()
         ->assertSee('lang="en" dir="ltr"', false)
         ->assertSeeTextInOrder([
-            'Ministry Overview', 'Message from the Minister', 'Minister’s Biography',
+            'The Ministry', 'Message from the Minister', 'Minister’s Biography',
             'Ministry Responsibilities', 'Organizational Structure', 'Sectors and Departments',
         ])
-        ->assertSeeTextInOrder(['About the Ministry', 'Our vision', 'Our mission', 'Our values', 'Rule of law'])
+        ->assertSeeTextInOrder(['The Ministry', 'Our vision', 'Our mission', 'Our values', 'Rule of law'])
         ->assertSeeText('represents the state')
         ->assertSee('href="'.url('/ministry').'"', false);
 
@@ -140,6 +145,7 @@ it('edits overview content and uploads a translated section through Filament', f
     $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
     Livewire::test(CreateMinistryOverview::class)
         ->fillForm([
+            'preset' => MinistryPage::Overview->value,
             'title' => ['ar' => 'الوزارة', 'en' => 'Ministry'],
             'summary' => ['ar' => 'وصف', 'en' => 'Description'],
             'published' => true,
@@ -359,4 +365,97 @@ it('requires the selected video source and switches an existing upload to a YouT
     Storage::assertExists($uploaded['video']);
     $this->get('/en/ministry')->assertOk()->assertSee(Storage::url($uploaded['video']), false)
         ->assertDontSee('https://www.youtube.com/embed/'.$youtubeId, false);
+});
+
+it('creates, edits, orders and publishes custom bilingual pages alongside all six originals', function (): void {
+    $this->withoutVite();
+    Storage::fake();
+    $this->seed(MinistryPagesSeeder::class);
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    $admin = Admin::create(['name' => 'Editor', 'email' => 'custom@example.test', 'password' => 'test-password']);
+    $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
+    $this->actingAs($admin, Admin::GUARD);
+
+    Livewire::test(ListMinistryOverview::class)->assertActionVisible('create');
+    $form = Livewire::test(CreateMinistryOverview::class)
+        ->assertFormFieldIsHidden('preset')
+        ->fillForm(['title' => ['ar' => 'تاريخ الوزارة', 'en' => 'Our history']]);
+
+    foreach (['message', 'minister-message', 'ministry-overview', 'bad/path', 'bad?slug', 'two words'] as $invalid) {
+        $form->fillForm(['slug' => $invalid])->call('create')->assertHasFormErrors(['slug']);
+    }
+
+    $form->fillForm([
+        'slug' => 'our-history',
+        'summary' => ['ar' => 'ملخص التاريخ', 'en' => 'History summary'],
+        'icon_path' => UploadedFile::fake()->createWithContent('history.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg>'),
+    ])->callAction(
+        TestAction::make('handleBrick')->schemaComponent('content')->arguments([
+            'id' => TextSection::getId(), 'mode' => 'insert',
+        ]),
+        ['title' => ['ar' => 'النشأة', 'en' => 'Origins'], 'body' => ['ar' => 'بداية العمل', 'en' => 'The early years']],
+    )->assertHasNoActionErrors()->call('create')->assertHasNoFormErrors();
+
+    $page = ContentPage::where('slug', 'our-history')->sole();
+    expect($page->published)->toBeFalse()->and($page->sort_order)->toBe(7);
+    Storage::assertExists($page->icon_path);
+    $this->get('/ministry/our-history')->assertNotFound();
+    $this->get('/en/ministry')->assertDontSee('our-history')->assertDontSeeText('Our history');
+
+    Livewire::test(CreateMinistryOverview::class)
+        ->fillForm(['title.ar' => 'نسخة', 'slug' => 'our-history'])
+        ->call('create')->assertHasFormErrors(['slug' => 'unique']);
+
+    Livewire::test(EditMinistryOverview::class, ['record' => $page->id])
+        ->fillForm(['published' => true, 'title.en' => 'Our journey'])
+        ->call('save')->assertHasNoFormErrors();
+
+    $ids = ContentPage::query()->whereKeyNot($page->id)->orderBy('sort_order')->pluck('id');
+    Livewire::test(ListMinistryOverview::class)->assertCanSeeTableRecords([$page])
+        ->call('toggleTableReordering')->call('reorderTable', [$page->id, ...$ids])->assertHasNoErrors();
+    expect($page->refresh()->sort_order)->toBe(1);
+    $this->get('/admin/ministry-overview/'.$page->id)->assertOk()->assertSee('/ministry/our-history');
+    $this->get('/ministry/our-history')->assertOk()->assertSeeText('تاريخ الوزارة')
+        ->assertSeeText('ملخص التاريخ')->assertSeeText('بداية العمل')->assertSee('/en/ministry/our-history');
+    $this->get('/en/ministry/our-history')->assertOk()->assertSeeText('History summary')
+        ->assertSeeText('The early years')->assertSee(Storage::url($page->icon_path), false)
+        ->assertSeeTextInOrder(['Our journey', 'The Ministry']);
+    $this->get('/en')->assertSee('href="'.url('/en/ministry/our-history').'"', false);
+
+    $original = ContentPage::where('slug', ContentPage::MINISTRY_OVERVIEW)->sole();
+    Livewire::test(EditMinistryOverview::class, ['record' => $original->id])
+        ->assertFormFieldIsHidden('slug')->set('data.slug', 'replaced')->call('save')->assertHasNoFormErrors();
+    expect($original->refresh()->slug)->toBe(ContentPage::MINISTRY_OVERVIEW);
+    $this->get('/ministry/ministry-overview')->assertNotFound();
+    $this->get('/en/ministry/minister-message')->assertNotFound();
+});
+
+it('keeps saved menu links attached when a custom slug changes and hides unpublished destinations', function (): void {
+    $this->withoutVite();
+    $page = ContentPage::create(['title' => ['ar' => 'صفحة جديدة'], 'slug' => 'first-url', 'published' => true]);
+    $link = ['kind' => 'internal', 'label' => ['ar' => 'رابط الصفحة', 'en' => 'Custom ministry link'], 'route' => $page->navigationKey()];
+    SiteSettings::save('navigation', [
+        'header_menu' => [$link],
+        'footer_menu' => [['label' => ['ar' => 'عن الوزارة'], 'children' => [$link]]],
+    ]);
+
+    expect(SiteNavigation::destinations())->toHaveKey($page->navigationKey());
+    $this->get('/en')->assertSee('/en/ministry/first-url');
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    $admin = Admin::create(['name' => 'Editor', 'email' => 'rename@example.test', 'password' => 'test-password']);
+    $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
+    $this->actingAs($admin, Admin::GUARD);
+    Livewire::test(EditMinistryOverview::class, ['record' => $page->id])
+        ->fillForm(['slug' => 'صفحة-جديدة'])->call('save')->assertHasNoFormErrors();
+    expect($page->refresh()->getTranslations('title'))->toBe(['ar' => 'صفحة جديدة']);
+    $this->get('/en/ministry/first-url')->assertNotFound();
+    $path = '/en/ministry/'.rawurlencode('صفحة-جديدة');
+    $this->get($path)->assertOk()->assertSeeText('صفحة جديدة')->assertSeeText('Custom ministry link');
+    $this->get('/en')->assertSee($path, false);
+    $page->update(['published' => false]);
+    $this->get($path)->assertNotFound();
+    $this->get('/en')->assertDontSeeText('Custom ministry link')->assertDontSee($path, false);
 });

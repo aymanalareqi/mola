@@ -1,7 +1,5 @@
-@props(['pages', 'iconPaths'])
+@props(['pages', 'currentPage'])
 
-@use(App\Support\PublicUrl)
-@use(Illuminate\Support\Facades\Route)
 @use(Illuminate\Support\Facades\Storage)
 
 @php
@@ -10,34 +8,30 @@
 
 <nav @class(['min-w-0 rounded-xl border border-site-border px-3.5 py-4', 'bg-white' => ! $isMandates, 'bg-site-paper' => $isMandates]) aria-label="{{ __('website.ministry.sections') }}">
     <p class="mb-4 text-lg font-semibold text-[#747b84]">{{ __('website.ministry.sections') }}</p>
-    <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+    <ul class="relative -m-1 grid max-h-[min(22rem,45dvh)] grid-cols-1 gap-2 overflow-y-auto p-1 sm:grid-cols-2 lg:max-h-[max(22rem,70dvh)] lg:grid-cols-1"
+        x-data x-init="$nextTick(() => {
+            const active = $el.querySelector('[aria-current=page]')
+            if (active) $el.scrollTop = active.offsetTop - ($el.clientHeight - active.offsetHeight) / 2
+        })">
         @foreach ($pages as $page)
-            @php
-                $name = $page->routeSuffix();
-                $route = 'ministry.'.$name;
-                $available = Route::has($route);
-                $current = request()->routeIs($route, 'ministry.localized.'.$name);
-                $tag = $available ? 'a' : 'span';
-                $iconPath = $iconPaths[$page->value] ?? null;
-            @endphp
+            @php($current = $page->is($currentPage))
             <li class="min-w-0">
-                <{{ $tag }}
-                    @if ($available) href="{{ PublicUrl::route($route) }}" @else aria-disabled="true" @endif
+                <a href="{{ $page->publicUrl() }}"
                     @if ($current) aria-current="page" @endif
                     @class([
                         'flex min-h-[42px] items-center gap-2.5 rounded-lg px-2.5 py-2 text-base leading-[1.65] wrap-break-word',
                         'bg-[#b52630] font-semibold text-white' => $current,
                         'font-medium text-site-muted' => ! $current,
-                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red' => $available,
-                        'hover:bg-site-paper hover:text-site-night' => $available && ! $current,
+                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red',
+                        'hover:bg-site-paper hover:text-site-night' => ! $current,
                     ])
                 >
-                    @if ($iconPath)
-                        <img src="{{ Storage::url($iconPath) }}" alt="" width="20" height="20"
+                    @if ($page->icon_path)
+                        <img src="{{ Storage::url($page->icon_path) }}" alt="" width="20" height="20"
                             @class(['size-5 shrink-0 object-contain', 'brightness-0 invert' => $current])>
                     @endif
-                    {{ $page->getLabel() }}
-                </{{ $tag }}>
+                    <span class="min-w-0 wrap-anywhere">{{ $page->title }}</span>
+                </a>
             </li>
         @endforeach
     </ul>

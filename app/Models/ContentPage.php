@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\MinistryPage;
 use App\Mason\MinistrySection;
+use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
@@ -18,6 +20,29 @@ class ContentPage extends Model
 
     /** @var list<string> */
     public array $translatable = ['title', 'summary'];
+
+    public function ministryPage(): ?MinistryPage
+    {
+        return MinistryPage::tryFrom($this->slug);
+    }
+
+    public function publicPath(): string
+    {
+        return '/ministry'.($this->ministryPage()?->path() ?? '/'.$this->slug);
+    }
+
+    public function navigationKey(): string
+    {
+        // Saved menu links must survive changes to a custom page's slug.
+        return 'ministry.'.($this->ministryPage()?->routeSuffix() ?? 'page.'.$this->getKey());
+    }
+
+    public function publicUrl(): string
+    {
+        return $this->ministryPage()
+            ? PublicUrl::route($this->navigationKey())
+            : PublicUrl::route('ministry.show', ['slug' => $this->slug]);
+    }
 
     public function getFallbackLocale(): string
     {

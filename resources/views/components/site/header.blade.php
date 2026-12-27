@@ -1,16 +1,18 @@
-@use(App\Support\SiteNavigation)
 @use(App\Support\PublicUrl)
 @use(Mcamara\LaravelLocalization\Facades\LaravelLocalization)
 
-@props(['siteName', 'searchTerm' => null, 'searchScope' => 'all', 'settings'])
+@props(['navigation', 'siteName', 'searchTerm' => null, 'searchScope' => 'all', 'settings'])
 
 @php
     $isArabic = app()->getLocale() === 'ar';
     $homeUrl = route('home', ['locale' => $isArabic ? null : app()->getLocale()]);
     $currentRoute = str_replace('.localized.', '.', request()->route()?->getName() ?? '');
+    if ($currentRoute === 'ministry.show') {
+        $currentRoute = $navigation->ministryPages->firstWhere('slug', '===', request()->route('slug'))?->navigationKey() ?? $currentRoute;
+    }
     $onHome = $currentRoute === 'home';
     $hasSearchDialog = $onHome || $searchTerm !== null;
-    $sections = SiteNavigation::items($settings->values['header_menu']);
+    $sections = $navigation->items($settings->values['header_menu']);
     $sectionActive = fn (string $route): bool => $currentRoute === $route
         || (str_ends_with($route, '.index') && str_starts_with($currentRoute, substr($route, 0, -5)));
 @endphp

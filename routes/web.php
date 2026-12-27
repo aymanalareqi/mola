@@ -136,6 +136,10 @@ Route::middleware(SetPublicLocale::class)->group(function (): void {
         Route::get('/{locale}/ministry'.$page->path(), MinistryOverviewController::class)
             ->whereIn('locale', $locales)->defaults('page', $page->value)->name('ministry.localized.'.$page->routeSuffix());
     }
+
+    Route::get('/ministry/{slug}', MinistryOverviewController::class)->name('ministry.show');
+    Route::get('/{locale}/ministry/{slug}', MinistryOverviewController::class)
+        ->whereIn('locale', $locales)->name('ministry.localized.show');
 });
 
 Route::livewire('/{locale?}', Home::class)

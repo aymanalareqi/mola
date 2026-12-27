@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\MinistryOverview\Schemas;
 
-use App\Enums\MinistryPage;
 use App\Mason\MinistrySection;
 use App\Models\ContentPage;
 use Awcodes\Mason\MasonEntry;
@@ -23,8 +22,8 @@ class MinistryOverviewInfolist
                     TextEntry::make('summary')->label(__('Summary'))->placeholder('—')->translatable(),
                 ]),
             Section::make(__('Page settings'))->compact()->schema([
-                TextEntry::make('slug')->label(__('Ministry page'))
-                    ->formatStateUsing(fn (string $state): string => MinistryPage::tryFrom($state)?->getLabel() ?? $state),
+                TextEntry::make('public_path')->label(__('Permalink'))->extraAttributes(['dir' => 'ltr'])
+                    ->state(fn (ContentPage $record): string => $record->publicPath()),
                 ImageEntry::make('icon_path')->label(__('Page icon'))->visibility('public')->imageSize(40),
                 IconEntry::make('published')->label(__('Published'))->boolean(),
             ]),

@@ -264,17 +264,19 @@ class SiteSettings extends Page
     /** @return list<Component> */
     private function navigationLinkFields(bool $allowDropdown = false): array
     {
+        $destinations = SiteNavigation::destinations();
+
         return [
             $this->navigationLabelField(),
             Toggle::make('enabled')->label(__('Visible'))->default(true),
             Select::make('kind')->label(__('Link type'))->options([
                 'internal' => __('Internal page'),
                 'external' => __('External link'),
-                ...($allowDropdown ? ['dropdown' => __('Dropdown menu')] : []),
+                ...($allowDropdown ? ['dropdown' => __('Dropdown menu'), 'ministry' => __('Published ministry pages')] : []),
             ])->default('internal')->required()->live(),
-            Select::make('route')->label(__('Page'))->options(SiteNavigation::destinations())->searchable()
+            Select::make('route')->label(__('Page'))->options($destinations)->searchable()
                 ->visible(fn (Get $get): bool => $get('kind') === 'internal')
-                ->required()->rule(Rule::in(array_keys(SiteNavigation::destinations()))),
+                ->required()->rule(Rule::in(array_keys($destinations))),
             TextInput::make('url')->label(__('URL'))->maxLength(2048)
                 ->visible(fn (Get $get): bool => $get('kind') === 'external')
                 ->required()->rule('url:http,https'),

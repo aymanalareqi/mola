@@ -1,8 +1,10 @@
-@props(['searchTerm' => null, 'searchScope' => 'all'])
+@props(['navigation' => null, 'searchTerm' => null, 'searchScope' => 'all'])
+@use(App\Support\SiteNavigation)
 @use(App\Support\SiteSettings)
 @use(Mcamara\LaravelLocalization\Facades\LaravelLocalization)
 
 @php
+    $navigation ??= new SiteNavigation;
     $siteSettings ??= SiteSettings::current();
     $siteName = $siteSettings->localized('site_name');
 @endphp
@@ -26,14 +28,14 @@
         </a>
 
         <div class="relative isolate flex flex-1 flex-col bg-white [--site-header-height:92px] xl:[--site-header-height:110px]">
-            <x-site.header :settings="$siteSettings" :site-name="$siteName" :search-term="$searchTerm" :search-scope="$searchScope" />
+            <x-site.header :navigation="$navigation" :settings="$siteSettings" :site-name="$siteName" :search-term="$searchTerm" :search-scope="$searchScope" />
 
             <main id="main-content" class="relative z-0 flex flex-1 flex-col" tabindex="-1">
                 {{ $slot }}
             </main>
         </div>
 
-        <x-site.footer :site-name="$siteName" :settings="$siteSettings" />
+        <x-site.footer :navigation="$navigation" :site-name="$siteName" :settings="$siteSettings" />
         @livewireScripts
     </body>
 </html>

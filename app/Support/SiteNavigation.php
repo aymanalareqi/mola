@@ -2,7 +2,8 @@
 
 namespace App\Support;
 
-use App\Enums\MinistryPage;
+use App\Models\ContentPage;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 
@@ -13,17 +14,22 @@ use Illuminate\Support\Str;
  */
 final class SiteNavigation
 {
+    /** @var Collection<string, ContentPage> */
+    public readonly Collection $ministryPages;
+
+    public function __construct()
+    {
+        $this->ministryPages = ContentPage::query()->where('published', true)
+            ->orderBy('sort_order')->orderBy('id')->get(['id', 'slug', 'title', 'icon_path'])
+            ->keyBy(fn (ContentPage $page): string => $page->navigationKey());
+    }
+
     /** @return array{header_menu: list<DefaultGroup>, footer_menu: list<DefaultGroup>} */
     public static function defaults(): array
     {
         $sections = [
             'website.navigation.home' => ['route' => 'home'],
-            'website.navigation.ministry' => [
-                'route' => 'ministry.index',
-                'children' => collect(MinistryPage::cases())->mapWithKeys(fn (MinistryPage $page) => [
-                    'ministry.'.$page->routeSuffix() => $page->navigationLabel(),
-                ])->all(),
-            ],
+            'website.navigation.ministry' => ['route' => null, 'kind' => 'ministry'],
             'website.navigation.legislation' => [
                 'route' => 'legislation.laws.index',
                 'children' => [
@@ -86,6 +92,7 @@ final class SiteNavigation
         $header = [];
         foreach ($sections as $label => $section) {
             $item = self::defaultItem($label, $section['route']);
+            $item['kind'] = $section['kind'] ?? 'internal';
             $item['children'] = self::defaultLinks($section['children'] ?? []);
             if ($item['children'] !== []) {
                 $item['kind'] = 'dropdown';
@@ -133,6 +140,17 @@ final class SiteNavigation
     /** @return array<string, string> */
     public static function destinations(): array
     {
+        $routes = self::defaultDestinations();
+        foreach (ContentPage::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'slug', 'title']) as $page) {
+            $routes[$page->navigationKey()] = $page->title;
+        }
+
+        return $routes;
+    }
+
+    /** @return array<string, string> */
+    private static function defaultDestinations(): array
+    {
         $routes = [];
         foreach (self::defaults() as $groups) {
             foreach ($groups as $group) {
@@ -147,15 +165,30 @@ final class SiteNavigation
         return $routes;
     }
 
+    /** @return list<ResolvedLink> */
+    private function ministryLinks(): array
+    {
+        $links = [];
+        foreach ($this->ministryPages as $route => $page) {
+            $links[] = [
+                'label' => $page->title,
+                'route' => $route,
+                'url' => $page->publicUrl(),
+                'new_tab' => false,
+                'children' => [],
+            ];
+        }
+
+        return $links;
+    }
+
     /**
      * @param  array<array-key, mixed>  $rows
      * @return list<ResolvedLink>
      */
-    public static function items(array $rows, bool $groups = false): array
+    public function items(array $rows, bool $groups = false): array
     {
-        $routes = self::destinations();
-
-        return self::resolve($rows, $routes, $groups);
+        return $this->resolve($rows, self::defaultDestinations(), $groups);
     }
 
     /**
@@ -163,7 +196,7 @@ final class SiteNavigation
      * @param  array<string, string>  $routes
      * @return list<ResolvedLink>
      */
-    private static function resolve(array $rows, array $routes, bool $groups = false): array
+    private function resolve(array $rows, array $routes, bool $groups = false): array
     {
         $items = [];
         foreach ($rows as $row) {
@@ -171,23 +204,39 @@ final class SiteNavigation
                 continue;
             }
 
-            $route = $row['route'] ?? null;
-            $external = ($row['kind'] ?? 'internal') === 'external';
-            $url = $row['url'] ?? null;
-            $dropdown = ($row['kind'] ?? null) === 'dropdown' || ! empty($row['children']);
-            $children = self::resolve($row['children'] ?? [], $routes);
+            $kind = $row['kind'] ?? 'internal';
+            $route = null;
+            $url = null;
+            $children = [];
 
-            if (($groups || $dropdown) ? $children === [] : ($external
-                ? ! Str::isUrl($url, ['http', 'https'])
-                : ! isset($routes[$route]))) {
-                continue;
+            if ($groups || $kind === 'ministry' || $kind === 'dropdown' || ! empty($row['children'])) {
+                $children = $kind === 'ministry'
+                    ? $this->ministryLinks()
+                    : $this->resolve($row['children'] ?? [], $routes);
+
+                if ($children === []) {
+                    continue;
+                }
+            } elseif ($kind === 'external') {
+                $url = $row['url'] ?? null;
+                if (! Str::isUrl($url, ['http', 'https'])) {
+                    continue;
+                }
+            } else {
+                $route = $row['route'] ?? '';
+                $url = str_starts_with($route, 'ministry.')
+                    ? $this->ministryPages->get($route)?->publicUrl()
+                    : (isset($routes[$route]) ? PublicUrl::route($route) : null);
+                if ($url === null) {
+                    continue;
+                }
             }
 
             $items[] = [
                 'label' => SiteSettings::translation($row['label']),
-                'route' => $external || $groups || $dropdown ? null : $route,
-                'url' => $groups || $dropdown ? null : ($external ? $url : PublicUrl::route($route)),
-                'new_tab' => $external && ($row['new_tab'] ?? false),
+                'route' => $route,
+                'url' => $url,
+                'new_tab' => $kind === 'external' && ($row['new_tab'] ?? false),
                 'children' => $children,
             ];
         }

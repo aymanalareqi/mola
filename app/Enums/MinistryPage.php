@@ -42,6 +42,20 @@ enum MinistryPage: string implements HasLabel
         };
     }
 
+    /** @return list<string> */
+    public static function reservedSlugs(): array
+    {
+        $slugs = [];
+        foreach (self::cases() as $page) {
+            $slugs[] = $page->value;
+            if ($page->path() !== '') {
+                $slugs[] = ltrim($page->path(), '/');
+            }
+        }
+
+        return $slugs;
+    }
+
     public function routeSuffix(): string
     {
         return $this === self::Overview ? 'index' : ltrim($this->path(), '/');

@@ -2,7 +2,6 @@
 @use(App\Mason\Ministry\PortraitSection)
 @use(App\Mason\Ministry\GallerySection)
 @use(App\Mason\MinistrySection)
-@use(App\Support\PublicUrl)
 
 @php
     $blocks = $page->masonContent();
@@ -25,17 +24,17 @@
     ]);
 @endphp
 
-<x-site.layout :title="$page->title">
+<x-site.layout :navigation="$navigation" :title="$page->title">
     <div class="site-container py-9">
         <x-site.page-heading class="site-page-heading--ministry">
-            {{ $kind === MinistryPage::Overview ? $page->title : __('website.navigation.ministry') }}
+            {{ $kind === null || $kind === MinistryPage::Overview ? $page->title : __('website.navigation.ministry') }}
             @if ($page->summary)
                 <x-slot:description>{{ $page->summary }}</x-slot:description>
             @endif
         </x-site.page-heading>
 
         <div class="mt-8 grid items-start gap-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-[30px]">
-            <x-site.ministry-navigation :pages="$navigationPages" :icon-paths="$iconPaths" />
+            <x-site.ministry-navigation :pages="$navigation->ministryPages" :current-page="$page" />
 
             <div class="grid min-w-0 gap-4">
                 @if ($articleLayout)
@@ -43,7 +42,7 @@
                         {!! $content->toUnsafeHtml() !!}
 
                         <div @class(['md:ps-[calc(31%+1rem)]' => $hasMessagePortrait])>
-                            <x-site.share-links :url="PublicUrl::route('ministry.'.$kind->routeSuffix())" :align-start="$isMessage" />
+                            <x-site.share-links :url="$page->publicUrl()" :align-start="$isMessage" />
                         </div>
                     </article>
 
