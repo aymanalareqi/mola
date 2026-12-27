@@ -31,7 +31,7 @@
 @elseif ($layout === 'video')
     @include('mason.ministry-video', ['embedUrl' => $videoSource === 'youtube' ? VideoSection::youtubeEmbedUrl($settings['youtube_id'] ?? null) : null])
 @elseif ($layout === 'empty')
-    <p class="grid min-h-[106px] place-items-center rounded-2xl border border-site-border bg-white p-6 text-center text-2xl font-semibold text-site-night">{{ $title }}</p>
+    <x-site.ministry-empty-state :message="$title" />
 @elseif ($layout === 'gallery')
     <section aria-label="{{ $title }}" class="grid grid-cols-2 gap-3 md:grid-cols-4"
         @if ($publicPage) x-data="{ photo: null }" @endif>

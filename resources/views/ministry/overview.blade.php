@@ -18,10 +18,10 @@
     $gallery = $kind === MinistryPage::Biography
         ? array_filter($blocks, fn (array $block): bool => ($block['attrs']['id'] ?? null) === GallerySection::getId())
         : [];
-    $content = mason(array_values(array_diff_key($blocks, $gallery)), MinistrySection::bricks(), [
+    $contentHtml = mason(array_values(array_diff_key($blocks, $gallery)), MinistrySection::bricks(), [
         'articleLayout' => $articleLayout,
         'publicPage' => true,
-    ]);
+    ])->toUnsafeHtml();
 @endphp
 
 <x-site.layout :navigation="$navigation" :title="$page->title">
@@ -37,9 +37,11 @@
             <x-site.ministry-navigation :pages="$navigation->ministryPages" :current-page="$page" />
 
             <div class="grid min-w-0 gap-4">
-                @if ($articleLayout)
+                @if (blank($contentHtml) && $gallery === [])
+                    <x-site.ministry-empty-state />
+                @elseif ($articleLayout)
                     <article class="grid min-w-0 gap-4 rounded-2xl border border-site-border bg-white p-5 sm:p-[34px]">
-                        {!! $content->toUnsafeHtml() !!}
+                        {!! $contentHtml !!}
 
                         <div @class(['md:ps-[calc(31%+1rem)]' => $hasMessagePortrait])>
                             <x-site.share-links :url="$page->publicUrl()" :align-start="$isMessage" />
@@ -50,7 +52,7 @@
                         {!! mason(array_values($gallery), MinistrySection::bricks(), ['publicPage' => true])->toUnsafeHtml() !!}
                     @endif
                 @else
-                    {!! $content->toUnsafeHtml() !!}
+                    {!! $contentHtml !!}
                 @endif
             </div>
         </div>

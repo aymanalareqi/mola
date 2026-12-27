@@ -9,6 +9,7 @@ use App\Mason\Ministry\TextSection;
 use App\Mason\Ministry\ValuesSection;
 use App\Mason\Ministry\VideoSection;
 use App\Mason\Ministry\VisionSection;
+use App\Mason\MinistrySection;
 use App\Models\Admin;
 use App\Models\ContentPage;
 use App\Support\SiteNavigation;
@@ -22,6 +23,35 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+
+it('shows a localized empty state only when the ministry page has no rendered content', function (): void {
+    $this->withoutVite();
+    $page = ContentPage::create([
+        'slug' => 'test',
+        'title' => ['ar' => 'تجربة', 'en' => 'Test'],
+        'published' => true,
+    ]);
+    $this->get('/ministry/test')->assertOk()->assertSeeText('المحتوى غير متوفر');
+    $this->get('/en/ministry/test')->assertOk()->assertSeeText('Content is unavailable');
+
+    $page->update(['content' => [MinistrySection::block([
+        'layout' => 'empty', 'title' => ['ar' => 'سيُنشر قريبًا', 'en' => 'Coming soon'],
+    ])]]);
+    $this->get('/en/ministry/test')->assertSeeText('Coming soon')->assertDontSeeText('Content is unavailable');
+
+    $page->update(['content' => [MinistrySection::block([
+        'layout' => 'text', 'title' => ['ar' => 'المقدمة'],
+    ])]]);
+    $this->get('/ministry/test')->assertSeeText('المقدمة')->assertDontSeeText('المحتوى غير متوفر');
+
+    ContentPage::create([
+        'slug' => MinistryPage::Message->value,
+        'title' => ['ar' => 'كلمة الوزير'],
+        'content' => ['type' => 'doc', 'content' => []],
+        'published' => true,
+    ]);
+    $this->get('/ministry/message')->assertOk()->assertSeeText('المحتوى غير متوفر')->assertDontSee('<article', false);
+});
 
 it('searches, filters, and reorders Ministry pages from the table', function (): void {
     Filament::setCurrentPanel('admin');
