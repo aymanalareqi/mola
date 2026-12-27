@@ -409,6 +409,7 @@ it('creates, edits, orders and publishes custom bilingual pages alongside all si
 
     Livewire::test(ListMinistryOverview::class)->assertActionVisible('create');
     $form = Livewire::test(CreateMinistryOverview::class)
+        ->assertSee('ministry-text')->assertDontSee('ministry-empty')
         ->assertFormFieldIsHidden('preset')
         ->fillForm(['title' => ['ar' => 'تاريخ الوزارة', 'en' => 'Our history']]);
 
@@ -439,6 +440,7 @@ it('creates, edits, orders and publishes custom bilingual pages alongside all si
         ->call('create')->assertHasFormErrors(['slug' => 'unique']);
 
     Livewire::test(EditMinistryOverview::class, ['record' => $page->id])
+        ->assertSee('ministry-text')->assertDontSee('ministry-empty')
         ->fillForm(['published' => true, 'title.en' => 'Our journey'])
         ->call('save')->assertHasNoFormErrors();
 

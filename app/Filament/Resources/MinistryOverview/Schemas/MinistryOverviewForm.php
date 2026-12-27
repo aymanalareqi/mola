@@ -16,6 +16,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Arr;
 
 class MinistryOverviewForm
 {
@@ -51,7 +52,8 @@ class MinistryOverviewForm
                 Toggle::make('published')->label(__('Published'))->default(false),
             ]),
             Section::make(__('Page content'))->columnSpanFull()->schema([
-                Mason::make('content')->hiddenLabel()->bricks(MinistrySection::bricks())
+                Mason::make('content')->hiddenLabel()
+                    ->bricks(Arr::except(MinistrySection::bricks(), ['empty']))
                     ->previewLayout('mason.preview')->columnSpanFull(),
             ]),
         ]);
