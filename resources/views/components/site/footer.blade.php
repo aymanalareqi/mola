@@ -42,7 +42,13 @@
                                 <a href="{{ $socialLinks[$platform]['url'] }}" target="_blank" rel="noopener noreferrer"
                                     aria-label="{{ $socialLinks[$platform]['name'] }}"
                                     class="grid size-9 place-items-center rounded-[10px] bg-site-muted/40 hover:bg-site-muted/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-gold">
-                                    <x-site.icon :name="'contact/'.$platform" class="size-3.5 text-[#dedcd8]" />
+                                    <span @class(['grid size-4 place-items-center', '-scale-y-100' => in_array($platform, ['instagram', 'linkedin', 'youtube'], true)])>
+                                        @if ($platform === 'whatsapp')
+                                            <x-site.icon name="contact/whatsapp" class="size-3.5 text-[#dedcd8]" />
+                                        @else
+                                            <img src="{{ asset('images/mola/site/footer/'.$platform.'.svg') }}" alt="">
+                                        @endif
+                                    </span>
                                 </a>
                             </li>
                         @endforeach

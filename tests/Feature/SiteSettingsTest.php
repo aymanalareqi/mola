@@ -182,9 +182,10 @@ it('protects the website settings page and applies each tab independently', func
         ->assertSee('target="_blank" rel="noopener noreferrer"', false)
         ->assertSeeText('Mandates')
         ->assertSee($facebookAnchor, escape: false)
-        ->assertSee('images/mola/site/contact/facebook.svg')
+        ->assertSee('images/mola/site/footer/facebook.svg')
+        ->assertDontSee('images/mola/site/contact/facebook.svg')
         ->assertSee($whatsAppUrl)
         ->assertSee('images/mola/site/contact/whatsapp.svg')
         ->assertSee('mailto:help@example.test')
-        ->assertDontSee('images/mola/site/contact/x.svg');
+        ->assertDontSee('images/mola/site/footer/x.svg');
 });

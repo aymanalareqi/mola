@@ -59,6 +59,8 @@ it('shows only eligible news on the homepage, in search, and at the public artic
         ->assertSee('lang="ar" dir="rtl"', false)
         ->assertSeeText($lead->getTranslation('title', 'ar'))
         ->assertSeeText('اختُتمت في العاصمة المؤقتة عدن')
+        ->assertSee('images/mola/site/share/telegram.svg')
+        ->assertSee('images/mola/site/share/linkedin.svg')
         ->assertSee('href="'.url('/en/news/'.$lead->slug).'"', false);
 
     $this->get('/en/news/'.$lead->slug)->assertOk()
