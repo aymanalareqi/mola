@@ -53,6 +53,35 @@ it('reads published chapters and searches by localized text and Arabic digits', 
     $this->get('/legislation/constitution/pdf')->assertNotFound();
 });
 
+it('searches visible article text and copies numbered clauses without markup', function (): void {
+    $this->withoutVite();
+    $document = LegalDocument::create([
+        'slug' => LegalDocument::CONSTITUTION, 'title' => ['ar' => 'الدستور'], 'published' => true,
+    ]);
+    $chapter = $document->sections()->create(['number' => 1, 'title' => ['ar' => 'الباب الأول']]);
+    $article = $chapter->articles()->create(['number' => 7, 'body' => [
+        'ar' => '<p>أحكام <strong>المادة</strong></p><ol start="3"><li><p>البند الأول</p><ul><li>تفصيل</li></ul></li><li>البند الثاني</li></ol>',
+        'en' => '<p onclick="badClick()">Rights <em>and</em> duties<br>Law &amp; justice<script>badScript()</script></p>',
+    ]]);
+    $chapter->articles()->create(['number' => 8, 'body' => ['ar' => "متن قديم\n<em>نص حرفي</em>"]]);
+
+    $this->get('/legislation/constitution?q='.rawurlencode('أحكام المادة'))->assertOk()
+        ->assertSee('<strong>المادة</strong>', false)->assertSee('<ol start="3">', false)
+        ->assertSee("data-copy=\"أحكام المادة\n3. البند الأول\n• تفصيل\n4. البند الثاني\"", false)
+        ->assertDontSeeText('متن قديم');
+    $this->get('/en/legislation/constitution?q=Rights%20and%20duties')->assertOk()
+        ->assertSee('<em>and</em>', false)->assertSee("data-copy=\"Rights and duties\nLaw &amp; justice\"", false)
+        ->assertDontSee('badClick')->assertDontSee('badScript');
+    $this->get('/legislation/constitution?q=strong')->assertDontSee('id="article-'.$article->id.'"', false);
+    $this->get('/en/legislation/constitution?q='.rawurlencode('متن قديم'))->assertOk()
+        ->assertSee('<em>نص حرفي</em>')->assertSee("متن قديم\n<em>نص حرفي</em>");
+
+    $article->setTranslation('body', 'en', null)->save();
+    $this->get('/en/legislation/constitution?q='.rawurlencode('أحكام المادة'))->assertOk()
+        ->assertSee('<strong>المادة</strong>', false)->assertSee('3. البند الأول');
+    $this->get('/en/legislation/constitution?q=Rights')->assertDontSee('id="article-'.$article->id.'"', false);
+});
+
 it('manages chapters and saves articles through standalone pages scoped to their chapter', function (): void {
     Filament::setCurrentPanel('admin');
     Filament::bootCurrentPanel();
@@ -144,21 +173,32 @@ it('manages chapters and saves articles through standalone pages scoped to their
         ->assertJsonMissingPath('components.0.effects.redirect');
     expect($section->articles()->count())->toBe(1);
 
+    $submitArticle($createArticleUrl, 'create', ['data.number' => 2, 'data.body.ar' => '<p><br></p>'])
+        ->assertJsonMissingPath('components.0.effects.redirect');
+    expect($section->articles()->count())->toBe(1);
+
     $submitArticle($createArticleUrl, 'create', [
-        'data.number' => 2, 'data.title.ar' => 'مادة جديدة', 'data.body.ar' => 'مادة تجريبية', 'data.body.en' => 'Example article',
+        'data.number' => 2, 'data.title.ar' => 'مادة جديدة', 'data.body.ar' => '<p>مادة <strong>تجريبية</strong></p>', 'data.body.en' => 'Example article',
     ])->assertJsonStructure(['components' => [['effects' => ['redirect']]]]);
 
     $article = $section->articles()->where('number', 2)->sole();
     $viewArticleUrl = LegalArticleResource::getUrl('view', ['section' => $section, 'record' => $article]);
     $editArticleUrl = LegalArticleResource::getUrl('edit', ['section' => $section, 'record' => $article]);
-    $this->get($viewArticleUrl)->assertOk()->assertSeeText('مادة تجريبية')
+    $this->get($viewArticleUrl)->assertOk()->assertSee('<strong>تجريبية</strong>', false)
         ->assertSee(LegalSectionResource::getUrl('view', ['record' => $section, 'relation' => 'articles']));
     $this->get(LegalArticleResource::getUrl('edit', ['section' => $otherSection, 'record' => $article]))->assertNotFound();
-    $submitArticle($editArticleUrl, 'save', ['data.body.en' => 'Updated example article'])
+    $submitArticle($editArticleUrl, 'save', ['data.body.en' => '<p>Updated <em>example</em> article</p>'])
         ->assertJsonMissingPath('components.0.effects.redirect');
 
     expect($article->refresh()->getTranslations('body'))
+        ->toBe(['ar' => '<p>مادة <strong>تجريبية</strong></p>', 'en' => '<p>Updated <em>example</em> article</p>'])
+        ->and($article->getTranslations('body_text'))
         ->toBe(['ar' => 'مادة تجريبية', 'en' => 'Updated example article']);
+
+    Livewire::test(ArticlesRelationManager::class, ['ownerRecord' => $section, 'pageClass' => EditLegalSection::class])
+        ->call('setTranslatableColumnLocale', 'body_text', 'en')
+        ->searchTable('Updated example')->assertCanSeeTableRecords([$article])->assertCanNotSeeTableRecords([$existing])
+        ->assertSeeText('Updated example article')->searchTable('strong')->assertCanNotSeeTableRecords([$article]);
 
     $admin->removeRole(Admin::SUPER_ADMIN_ROLE);
     $admin->givePermissionTo(

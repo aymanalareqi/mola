@@ -37,7 +37,7 @@ class ConstitutionController extends Controller
                         $fields->orWhere('number', (int) $number);
                     }
 
-                    foreach (['title', 'body'] as $field) {
+                    foreach (['title', 'body_text'] as $field) {
                         $fields->orWhereLike("{$field}->{$locale}", "%{$search}%");
 
                         if ($locale !== 'ar') {

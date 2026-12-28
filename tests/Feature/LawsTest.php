@@ -34,8 +34,12 @@ it('lists published laws with combined filters and serves localized articles and
         'year' => 2024, 'category' => $serviceLaw->category_id,
     ]))->assertOk()->assertSeeText('Government Services Regulation Law')->assertDontSeeText('Human Resources Management Law');
     $this->get('/legislation/laws?year=2022&q=12')->assertOk()->assertSeeText('لا توجد قوانين مطابقة.');
+    $article = $serviceLaw->sections()->firstOrFail()->articles()->firstOrFail();
+    $article->setTranslation('body', 'en', '<p>A <strong>public</strong> service</p><ol><li>Definitions</li></ol>')->save();
     $this->get('/en/legislation/laws/government-services-example')->assertOk()
-        ->assertSeeText('General Provisions')->assertSeeText('Definitions');
+        ->assertSeeText('General Provisions')->assertSeeText('Definitions')
+        ->assertSee('id="article-'.$article->id.'"', false)->assertSee('<strong>public</strong>', false)
+        ->assertSee('<ol><li>Definitions</li></ol>', false);
     $this->get('/en/legislation/laws/government-services-example/pdf')->assertDownload('government-services-example.pdf');
     $this->get('/legislation/laws/draft')->assertNotFound();
     $this->get('/legislation/laws/draft/pdf')->assertNotFound();

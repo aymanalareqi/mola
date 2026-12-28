@@ -1,3 +1,4 @@
+@use(App\Support\MediaContent)
 @use(App\Support\PublicUrl)
 
 @php
@@ -87,9 +88,9 @@
                                         <span class="wrap-break-word">{{ $article->title }}</span>
                                     @endif
                                 </h4>
-                                <p class="mt-4 leading-[1.8] wrap-break-word whitespace-pre-line">{{ $article->body }}</p>
+                                <div class="mt-4 leading-[1.8]">{{ MediaContent::render($article->body) }}</div>
                                 <div class="mt-4 flex flex-wrap gap-4 text-sm font-medium text-site-red print:hidden">
-                                    <button type="button" data-copy="{{ $article->body }}" x-on:click="copy($el.dataset.copy)" class="hover:underline">{{ __('website.legislation.copy_article') }}</button>
+                                    <button type="button" data-copy="{{ $article->body_text }}" x-on:click="copy($el.dataset.copy)" class="hover:underline">{{ __('website.legislation.copy_article') }}</button>
                                     <button type="button" data-copy="{{ $articleUrl }}" x-on:click="copy($el.dataset.copy)" class="hover:underline">{{ __('website.legislation.share_link') }}</button>
                                 </div>
                             </section>

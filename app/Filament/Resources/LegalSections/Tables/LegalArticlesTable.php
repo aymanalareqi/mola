@@ -23,7 +23,7 @@ class LegalArticlesTable
             ->columns([
                 TextColumn::make('number')->label(__('Article number'))->searchable()->sortable(),
                 TextColumn::make('title')->label(__('Title'))->searchable()->translatable(),
-                TextColumn::make('body')->label(__('Article body'))->limit(80)->searchable()->translatable(),
+                TextColumn::make('body_text')->label(__('Article body'))->limit(80)->searchable()->translatable(),
             ])
             ->defaultSort('number')
             ->headerActions([

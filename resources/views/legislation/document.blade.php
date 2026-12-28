@@ -1,4 +1,5 @@
 @use(App\Enums\LegalCatalog)
+@use(App\Support\MediaContent)
 @use(App\Support\PublicUrl)
 
 @php
@@ -158,11 +159,10 @@
                                         @endif
                                     @endif
                                 </h4>
-                                <p @class([
-                                    'whitespace-pre-line',
+                                <div @class([
                                     'mt-2.5 text-lg leading-normal' => $isInternationalInstrument,
                                     'mt-2 leading-relaxed' => ! $isInternationalInstrument,
-                                ])>{{ $article->body }}</p>
+                                ])>{{ MediaContent::render($article->body) }}</div>
                             </section>
                         @empty
                             <p class="py-5 text-site-muted">{{ __('website.legislation.empty') }}</p>

@@ -2,6 +2,10 @@
 
 namespace App\Support;
 
+use DOMDocument;
+use DOMElement;
+use DOMNode;
+use DOMText;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
@@ -42,6 +46,41 @@ final class MediaContent
     public static function text(string $value): string
     {
         return self::plainText(self::html($value));
+    }
+
+    public static function copyText(string $value): string
+    {
+        if (! self::isRichText($value)) {
+            return $value;
+        }
+
+        // List markers are drawn by the browser and are absent from textContent.
+        $document = new DOMDocument;
+        $document->loadHTML('<meta charset="utf-8"><body>'.self::html($value).'</body>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+
+        return trim(preg_replace('/\n[ \t\r\n]*/u', "\n", self::readBlocks($document)) ?? '');
+    }
+
+    private static function readBlocks(DOMNode $node): string
+    {
+        $text = '';
+        $start = $node instanceof DOMElement ? $node->getAttribute('start') : '';
+        $number = is_numeric($start) ? (int) $start : 1;
+
+        foreach ($node->childNodes as $child) {
+            if ($child instanceof DOMText) {
+                $text .= $child->data;
+            } elseif ($child instanceof DOMElement) {
+                $content = self::readBlocks($child);
+                $text .= match ($child->tagName) {
+                    'li' => "\n".($node->nodeName === 'ol' ? $number++.'. ' : '• ').$content."\n",
+                    'p', 'br', 'h2', 'h3', 'blockquote' => $content."\n",
+                    default => $content,
+                };
+            }
+        }
+
+        return $text;
     }
 
     private static function plainText(string $html): string
