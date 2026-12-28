@@ -3,8 +3,10 @@
 namespace App\Mason;
 
 use App\Enums\MinistryValueIcon;
+use App\Filament\Forms\Components\AppRichEditor;
 use App\Filament\Forms\Components\SvgUpload;
 use App\Models\ContentPage;
+use App\Support\MediaContent;
 use Awcodes\Mason\Brick;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
@@ -94,14 +96,57 @@ abstract class MinistrySection extends Brick
             $block['attrs']['config']['video_source'] = 'upload';
         }
 
+        $id = $block['attrs']['id'] ?? null;
+        $body = $block['attrs']['config']['body'] ?? null;
+        if (is_array($body) && is_string($id) && self::hasRichBody($id)) {
+            foreach ($body as $locale => $value) {
+                if (is_string($value) && ! MediaContent::isRichText($value)) {
+                    $block['attrs']['config']['body'][$locale] = self::legacyParagraphs($value, $id === Ministry\BiographySection::getId());
+                }
+            }
+        }
+
         return $block;
+    }
+
+    private static function hasRichBody(string $id): bool
+    {
+        return in_array($id, [
+            Ministry\TextSection::getId(),
+            Ministry\PortraitSection::getId(),
+            Ministry\BiographySection::getId(),
+        ], true);
+    }
+
+    // Keep the old paragraph breaks and bold introduction when opening a block in the editor.
+    private static function legacyParagraphs(string $value, bool $biography): string
+    {
+        $paragraphs = preg_split('/(?:\R[ \t]*){2,}/u', $value, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        if (count($paragraphs) < 2) {
+            return $value;
+        }
+
+        $html = '';
+        foreach ($paragraphs as $index => $paragraph) {
+            $text = str_replace(["\r\n", "\r", "\n"], '<br>', e($paragraph));
+            $html .= $biography && $index === 0 ? "<p><strong>{$text}</strong></p>" : "<p>{$text}</p>";
+        }
+
+        return $html;
     }
 
     public static function configureBrickAction(Action $action): Action
     {
+        $body = self::hasRichBody(static::getId())
+            ? AppRichEditor::make('body')
+            : Textarea::make('body')->rows(5);
+        $itemBody = static::LAYOUT === 'biography'
+            ? AppRichEditor::make('body')->basic()
+            : Textarea::make('body');
+
         return $action->schema([
             static::titleField(),
-            Textarea::make('body')->label(__('Text'))->rows(5)->maxLength(20000)->translatable()
+            $body->label(__('Text'))->maxLength(20000)->translatable()->columnSpanFull()
                 ->visible(in_array(static::LAYOUT, ['text', 'vision', 'mission', 'portrait', 'numbered', 'biography', 'organization'], true)),
             static::imageField()->visible(in_array(static::LAYOUT, ['vision', 'mission', 'portrait'], true)),
             FileUpload::make('photos')->label(__('Photos'))->directory('content-pages/gallery')
@@ -112,7 +157,7 @@ abstract class MinistrySection extends Brick
             Repeater::make('items')->label(__('Items'))->schema([
                 TextInput::make('title')->label(__('Title'))->maxLength(255)
                     ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
-                Textarea::make('body')->label(__('Text'))->maxLength(20000)->translatable(),
+                $itemBody->label(__('Text'))->maxLength(20000)->translatable()->columnSpanFull(),
                 SvgUpload::make('icon_path')->label(__('Icon'))
                     ->directory(MinistryValueIcon::DIRECTORY)
                     ->preventFilePathTampering(allowFilePathUsing: static::isSavedMediaPath(...))

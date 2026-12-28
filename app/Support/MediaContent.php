@@ -11,11 +11,16 @@ final class MediaContent
 {
     public const array LINK_SCHEMES = ['https', 'http', 'mailto', 'tel'];
 
-    public static function html(string $value): string
+    public static function isRichText(string $value): bool
     {
         // The editor emits block elements. Older translations contain plain text,
         // including literal angle brackets and newline-separated paragraphs.
-        if (! preg_match('/^\s*<(?:p|h[1-6]|ul|ol|blockquote|div)\b/i', $value)) {
+        return (bool) preg_match('/^\s*<(?:p|h[1-6]|ul|ol|blockquote|div)\b/i', $value);
+    }
+
+    public static function html(string $value): string
+    {
+        if (! self::isRichText($value)) {
             return '<p>'.str_replace(["\r\n", "\r", "\n"], '<br>', e($value)).'</p>';
         }
 

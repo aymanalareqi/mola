@@ -1,5 +1,6 @@
 @use(App\Mason\MinistrySection)
 @use(App\Mason\Ministry\VideoSection)
+@use(App\Support\MediaContent)
 @use(Illuminate\Support\Facades\Storage)
 
 @php
@@ -109,20 +110,14 @@
                 @include('mason.ministry-organization', ['leaders' => array_values($lines($body))])
                 @break
             @case('biography')
-                <div class="space-y-7 text-lg leading-[1.8] font-medium text-site-ink md:text-xl md:rtl:text-justify">
-                    @if ($body)
-                        @php([$intro, $details] = array_pad(preg_split('/\R\s*\R/u', $body, 2) ?: [], 2, null))
-                        <div class="space-y-3">
-                            <p class="whitespace-pre-line {{ $details ? 'font-bold' : '' }}">{{ $intro }}</p>
-                            @if ($details)
-                                <p class="whitespace-pre-line">{{ $details }}</p>
-                            @endif
-                        </div>
+                <div class="ministry-prose space-y-7 text-lg leading-[1.8] font-medium text-site-ink md:text-xl">
+                    @if (filled($body))
+                        {{ MediaContent::render($body) }}
                     @endif
                     @foreach ($items as $item)
                         <section>
                             <h3 class="mb-2 text-xl font-bold text-site-night">{{ MinistrySection::localized($item['title'] ?? null) }}</h3>
-                            <p class="wrap-break-word whitespace-pre-line">{{ MinistrySection::localized($item['body'] ?? null) }}</p>
+                            {{ MediaContent::render(MinistrySection::localized($item['body'] ?? null)) }}
                         </section>
                     @endforeach
                 </div>
@@ -142,18 +137,14 @@
                             </div>
                         </figure>
                     @endif
-                    <div class="min-w-0 space-y-3 text-lg leading-[1.8] font-medium wrap-break-word text-site-ink md:text-xl md:rtl:text-justify">
-                        @foreach (preg_split('/(?:\R[ \t]*){2,}/u', $body, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $paragraph)
-                            <p class="whitespace-pre-line">{{ $paragraph }}</p>
-                        @endforeach
+                    <div class="ministry-prose min-w-0 text-lg leading-[1.8] font-medium text-site-ink md:text-xl">
+                        {{ MediaContent::render($body) }}
                     </div>
                 </div>
                 @break
             @default
-                <div class="space-y-4 text-lg leading-[1.8] font-medium wrap-break-word text-site-ink md:text-xl md:rtl:text-justify">
-                    @foreach (preg_split('/(?:\R[ \t]*){2,}/u', $body, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $paragraph)
-                        <p class="whitespace-pre-line">{{ $paragraph }}</p>
-                    @endforeach
+                <div class="ministry-prose [--paragraph-gap:1rem] text-lg leading-[1.8] font-medium text-site-ink md:text-xl">
+                    {{ MediaContent::render($body) }}
                 </div>
         @endswitch
     </section>

@@ -5,6 +5,7 @@ use App\Enums\MinistryValueIcon;
 use App\Filament\Resources\MinistryOverview\Pages\CreateMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\EditMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\ListMinistryOverview;
+use App\Mason\Ministry\BiographySection;
 use App\Mason\Ministry\TextSection;
 use App\Mason\Ministry\ValuesSection;
 use App\Mason\Ministry\VideoSection;
@@ -272,6 +273,65 @@ it('publishes each Ministry route with its Mason content and active navigation',
     $this->get('/en/ministry/mandates')->assertSeeText('Represent the state');
     $this->get('/en/ministry/organization')->assertSeeText('Ministry Council');
     $this->get('/en/ministry/departments')->assertSeeText('General Directorate of Data processing')->assertDontSeeText('Ministry Council');
+});
+
+it('preserves legacy ministry paragraphs and edits bilingual biography items in Mason', function (): void {
+    $this->withoutVite();
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    $admin = Admin::create(['name' => 'Editor', 'email' => 'bio@example.test', 'password' => 'test-password']);
+    $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
+    $this->actingAs($admin, Admin::GUARD);
+
+    $page = ContentPage::create([
+        'slug' => 'profile', 'title' => ['ar' => 'التعريف'], 'published' => true,
+        'content' => [['type' => 'masonBrick', 'attrs' => ['id' => BiographySection::getId(), 'config' => [
+            'title' => ['ar' => 'السيرة'],
+            'body' => ['ar' => "مقدمة السيرة\r\n\r\nالسطر الأول\r\nالسطر الثاني", 'en' => 'Introduction'],
+            'items' => [['title' => ['ar' => 'التعليم'], 'body' => ['ar' => 'التخصص']]],
+        ]]]],
+    ]);
+
+    $this->get('/ministry/profile')->assertOk()->assertSee('<strong>مقدمة السيرة</strong></p><p>السطر الأول<br', false);
+    Livewire::test(EditMinistryOverview::class, ['record' => $page->id])
+        ->callAction(TestAction::make('handleBrick')->schemaComponent('content')->arguments([
+            'id' => BiographySection::getId(), 'mode' => 'edit', 'blockIndex' => 0,
+            'config' => $page->masonContent()[0]['attrs']['config'],
+        ]), [
+            'body.en' => '<h3>Background</h3><p>New <em>introduction</em></p>',
+            'items' => [['title' => ['ar' => 'التعليم'], 'body' => [
+                'ar' => '<ol><li><p>درجة <strong>الماجستير</strong></p></li></ol>',
+                'en' => '<p><a href="https://example.test/degree">Degree</a></p>',
+            ]]],
+        ])->assertHasNoActionErrors()->call('save')->assertHasNoFormErrors();
+
+    $config = $page->refresh()->masonContent()[0]['attrs']['config'];
+    expect($config['body']['ar'])->toContain('<strong>مقدمة السيرة</strong>', 'السطر الأول<br')
+        ->and($config['items'][0]['body']['ar'])->toContain('<ol>', '<strong>الماجستير</strong>');
+    $this->get('/ministry/profile')->assertOk()->assertSee('<strong>الماجستير</strong>', false);
+    $this->get('/en/ministry/profile')->assertOk()->assertSee('<h3>Background</h3>', false)
+        ->assertSee('<em>introduction</em>', false)->assertSee('href="https://example.test/degree"', false);
+});
+
+it('renders only safe rich markup in ministry blocks and keeps structured lists as text', function (): void {
+    $this->withoutVite();
+    $unsafe = '<p onclick="badClick()">نص <strong>بارز</strong><script>badScript()</script><a href="javascript:badLink()">رابط</a></p>';
+    $blocks = [
+        ['layout' => 'text', 'body' => ['ar' => "أول\n\n<em>حرفي</em>", 'en' => '<h2>Heading</h2>']],
+        ['layout' => 'portrait', 'body' => ['ar' => '<blockquote>اقتباس</blockquote>'.$unsafe]],
+        ['layout' => 'biography', 'body' => ['ar' => '<p>تقديم</p><p>تفاصيل</p>'], 'items' => [['body' => ['ar' => $unsafe]]]],
+        ['layout' => 'numbered', 'body' => ['ar' => "أول بند\n<strong>ثاني بند</strong>"]],
+    ];
+    ContentPage::create([
+        'slug' => 'formatted', 'title' => ['ar' => 'صفحة'], 'published' => true,
+        'content' => array_map(MinistrySection::block(...), $blocks),
+    ]);
+
+    $this->get('/ministry/formatted')->assertOk()->assertSee('<p>أول</p><p>&lt;em&gt;حرفي&lt;/em&gt;</p>', false)
+        ->assertSee('<blockquote>اقتباس</blockquote>', false)->assertSee('<strong>بارز</strong>', false)
+        ->assertSee('<p>تقديم</p><p>تفاصيل</p>', false)->assertSee('<strong>ثاني بند</strong>')
+        ->assertDontSee('badClick')->assertDontSee('badScript')->assertDontSee('badLink');
+    $this->get('/en/ministry/formatted')->assertOk()->assertSee('<h2>Heading</h2>', false);
 });
 
 it('uploads an SVG in the values brick and keeps the other icons from older content', function (): void {

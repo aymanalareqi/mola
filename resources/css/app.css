@@ -95,6 +95,14 @@ html:has(.site-gazette-dialog:modal) {
     }
 }
 
+.ministry-prose .media-content {
+    & > * + * { margin-block-start: var(--paragraph-gap, 0.75rem); }
+
+    @variant md {
+        &:dir(rtl) { text-align: justify; }
+    }
+}
+
 .site-portrait-backing {
     aspect-ratio: 288.407 / 360.354;
     mask: url('../images/photo-outline.svg') center / 100% 100% no-repeat;
