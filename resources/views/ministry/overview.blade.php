@@ -1,14 +1,9 @@
 @use(App\Enums\MinistryPage)
-@use(App\Mason\Ministry\PortraitSection)
 @use(App\Mason\Ministry\GallerySection)
 @use(App\Mason\MinistrySection)
 
 @php
     $blocks = $page->masonContent();
-    $isMessage = $kind === MinistryPage::Message;
-    $hasMessagePortrait = $isMessage && collect($blocks)->contains(fn (array $block): bool =>
-        ($block['attrs']['id'] ?? null) === PortraitSection::getId()
-            && filled($block['attrs']['config']['image'] ?? null));
     $articleLayout = match ($kind) {
         MinistryPage::Message => 'portrait',
         MinistryPage::Biography => 'biography',
@@ -42,10 +37,6 @@
                 @elseif ($articleLayout)
                     <article class="grid min-w-0 gap-4 rounded-2xl border border-site-border bg-white p-5 sm:p-[34px]">
                         {!! $contentHtml !!}
-
-                        <div @class(['md:ps-[calc(31%+1rem)]' => $hasMessagePortrait])>
-                            <x-site.share-links :url="$page->publicUrl()" :align-start="$isMessage" />
-                        </div>
                     </article>
 
                     @if ($gallery !== [])
@@ -54,6 +45,8 @@
                 @else
                     {!! $contentHtml !!}
                 @endif
+
+                <x-site.share-links :url="$page->publicUrl()" />
             </div>
         </div>
     </div>

@@ -46,7 +46,8 @@ it('finds published references by title, author and subject and combines library
 
     $this->get('/legal-library')
         ->assertOk()->assertSeeText('دليل الصياغة')->assertDontSeeText('مرجع مسودة')->assertDontSeeText('مرجع مجدول')
-        ->assertSee('/legal-library/drafting/pdf')->assertDontSee('/legal-library/wrong-folder/pdf');
+        ->assertSee('/legal-library/drafting/pdf')->assertDontSee('/legal-library/wrong-folder/pdf')
+        ->assertSee('aria-haspopup="dialog"', false)->assertSeeText('لا يوجد ملف متاح للتحميل لهذا المرجع حاليًا.');
 
     foreach (['Drafting guide', 'مها أحمد', 'Legislative procedure'] as $term) {
         $query = http_build_query(['q' => $term, 'category' => 'legal-books', 'organization' => $authority->id, 'year' => 2025]);
@@ -66,6 +67,9 @@ it('finds published references by title, author and subject and combines library
     $this->get('/legal-library/wrong-folder/pdf')->assertNotFound();
     Storage::disk('local')->delete($path);
     $this->get('/legal-library/drafting/pdf')->assertNotFound();
+    $this->get('/en/legal-library?item=drafting')->assertOk()
+        ->assertDontSee('/en/legal-library/drafting/pdf')
+        ->assertSeeText('No download file is currently available for this reference.');
 });
 
 it('manages both library resources and protects classifications in use', function (): void {

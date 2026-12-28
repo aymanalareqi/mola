@@ -261,9 +261,11 @@ it('publishes each Ministry route with its Mason content and active navigation',
         $path = '/ministry'.$page->path();
         $iconPath = ContentPage::query()->where('slug', $page->value)->sole()->icon_path;
         Storage::assertExists($iconPath);
-        $this->get($path)->assertOk()->assertSee('lang="ar" dir="rtl"', false);
+        $this->get($path)->assertOk()->assertSee('lang="ar" dir="rtl"', false)
+            ->assertSee('https://t.me/share/url?url='.rawurlencode(url($path)), false);
         $this->get('/en'.$path)->assertOk()->assertSee('lang="en" dir="ltr"', false)
             ->assertSee('href="'.url('/en'.$path).'"', false)
+            ->assertSee('https://t.me/share/url?url='.rawurlencode(url('/en'.$path)), false)
             ->assertSee(Storage::url($iconPath), false)
             ->assertSee('aria-current="page"', false);
     }

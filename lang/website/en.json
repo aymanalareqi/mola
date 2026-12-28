@@ -291,6 +291,7 @@
     "website.library.choose_year": "Choose a year to find references published in it.",
     "website.library.clear_filter": "Clear selection",
     "website.library.close": "Close",
+    "website.library.download_unavailable": "No download file is currently available for this reference.",
     "website.library.empty": "The library has no published references yet.",
     "website.library.no_results": "No references match your search and filters.",
     "website.library.pagination": "Legal library pages",

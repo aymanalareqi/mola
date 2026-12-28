@@ -291,6 +291,7 @@
     "website.library.choose_year": "اختر سنة لعرض العناوين المنشورة فيها.",
     "website.library.clear_filter": "إلغاء التحديد",
     "website.library.close": "إغلاق",
+    "website.library.download_unavailable": "لا يوجد ملف متاح للتحميل لهذا المرجع حاليًا.",
     "website.library.empty": "لا توجد مراجع منشورة في المكتبة حاليًا.",
     "website.library.no_results": "لم نجد مراجع مطابقة للبحث والفلاتر المحددة.",
     "website.library.pagination": "صفحات المكتبة القانونية",
