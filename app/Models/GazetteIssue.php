@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaContent;
 use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,6 +18,18 @@ class GazetteIssue extends Model
 
     /** @var list<string> */
     public array $translatable = ['title', 'description'];
+
+    public function save(array $options = []): bool
+    {
+        // Search visible words across inline formatting, including records seeded without events.
+        if ($this->isDirty('description')) {
+            $this->attributes['description_text'] = $this->asJson(array_map(
+                MediaContent::text(...), $this->getTranslations('description'),
+            ));
+        }
+
+        return parent::save($options);
+    }
 
     public function getFallbackLocale(): string
     {

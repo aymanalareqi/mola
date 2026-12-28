@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\GazetteIssues\Schemas;
 
 use App\Models\GazetteIssue;
+use App\Support\MediaContent;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -22,7 +23,9 @@ class GazetteIssueInfolist
                         TextEntry::make('issue_number')->label(__('Issue number')),
                         TextEntry::make('slug')->label(__('Slug')),
                         TextEntry::make('title')->label(__('Title'))->translatable()->columnSpanFull(),
-                        TextEntry::make('description')->label(__('Description'))->placeholder('—')->translatable()->columnSpanFull(),
+                        TextEntry::make('description')->label(__('Description'))->placeholder('—')
+                            ->formatStateUsing(fn (string $state) => MediaContent::render($state))
+                            ->translatable()->columnSpanFull(),
                     ]),
                 Section::make(__('Publication'))
                     ->columns(2)

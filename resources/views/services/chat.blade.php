@@ -1,12 +1,15 @@
+@use(App\Support\MediaContent)
 @use(App\Support\SiteSettings)
 
-@php($chatUrl = SiteSettings::current()->chatUrl())
+@php($settings = SiteSettings::current())
 
 <x-site.layout :title="__('website.navigation.electronic_services')">
     <div class="site-container py-6 sm:py-9">
         <x-site.page-heading class="site-page-heading--ministry">
             {{ __('website.navigation.electronic_services') }}
-            <x-slot:description>{{ __('website.services.intro') }}</x-slot:description>
+            @if (filled($intro = $settings->localized('services_intro')))
+                <x-slot:description>{{ MediaContent::render($intro) }}</x-slot:description>
+            @endif
         </x-site.page-heading>
 
         <section aria-labelledby="legal-chat-heading" class="mt-3">
@@ -19,7 +22,7 @@
 
             <div class="mt-4 rounded-2xl bg-site-paper bg-repeat p-2 sm:p-4"
                 style="background-image: url('{{ asset('images/mola/site/services/pattern.svg') }}')">
-                <iframe src="{{ $chatUrl }}"
+                <iframe src="{{ $settings->chatUrl() }}"
                     title="{{ __('website.services.consultation') }}"
                     class="block h-[clamp(28rem,75svh,42rem)] w-full rounded-xl bg-white"
                     referrerpolicy="strict-origin-when-cross-origin"></iframe>

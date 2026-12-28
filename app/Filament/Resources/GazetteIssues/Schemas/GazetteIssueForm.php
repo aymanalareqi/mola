@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\GazetteIssues\Schemas;
 
+use App\Filament\Forms\Components\AppRichEditor;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Group;
@@ -28,7 +28,7 @@ class GazetteIssueForm
                             ->required()->unique(ignoreRecord: true),
                         TextInput::make('title')->label(__('Title'))->maxLength(255)
                             ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'))->columnSpanFull(),
-                        Textarea::make('description')->label(__('Description'))->maxLength(5000)->rows(4)->translatable()->columnSpanFull(),
+                        AppRichEditor::make('description')->label(__('Description'))->maxLength(5000)->translatable()->columnSpanFull(),
                     ]),
                 Section::make(__('Publication'))
                     ->columns(2)

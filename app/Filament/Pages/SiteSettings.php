@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\AdminNavigationGroup;
+use App\Filament\Forms\Components\AppRichEditor;
 use App\Filament\Forms\Components\SvgUpload;
 use App\Models\Admin;
 use App\Models\Publication;
@@ -181,6 +182,8 @@ class SiteSettings extends Page
     public function chatForm(Schema $schema): Schema
     {
         return $schema->statePath('data.chat')->components([
+            AppRichEditor::make('services_intro')->basic()->label(__('Electronic services introduction'))
+                ->maxLength(2000)->translatable()->columnSpanFull(),
             Section::make(__('Live chat'))->columnSpanFull()->columns(2)
                 ->description(__('Enter the Direct Chat Link from tawk.to for each language.'))
                 ->schema([

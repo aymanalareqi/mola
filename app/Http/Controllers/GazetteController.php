@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\GazetteIssue;
 use App\Models\PaymentMethod;
 use App\Support\PublicUrl;
+use App\Support\SearchText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -35,22 +36,18 @@ class GazetteController extends Controller
             ->when($month, fn (Builder $query) => $query->whereMonth('published_on', $month))
             ->when($search !== '', function (Builder $query) use ($locale, $search): void {
                 $query->where(function (Builder $matches) use ($locale, $search): void {
-                    $matches->whereLike('issue_number', "%{$search}%")->orWhereLike("title->{$locale}", "%{$search}%");
-
-                    if ($locale !== 'ar') {
-                        $matches->orWhere(fn (Builder $fallback) => $fallback
-                            ->where(fn (Builder $missing) => $missing->whereNull("title->{$locale}")->orWhere("title->{$locale}", ''))
-                            ->whereLike('title->ar', "%{$search}%"));
-                    }
+                    SearchText::whereContains($matches, 'issue_number', $search);
+                    SearchText::orWhereTranslated($matches, 'title', $locale, $search);
+                    SearchText::orWhereTranslated($matches, 'description_text', $locale, $search);
                 });
             })
-            ->paginate(6, ['id', 'issue_number', 'slug', 'title', 'published_on', 'price', 'currency_code', 'pdf_path'])
+            ->paginate(6, ['id', 'issue_number', 'slug', 'title', 'description', 'published_on', 'price', 'currency_code', 'pdf_path'])
             ->appends(['q' => $search, 'year' => $year, 'month' => $month]);
 
         $methods = PaymentMethod::query()->available()->orderBy('sort_order')->orderBy('id')->get();
         $openPurchase = $request->boolean('purchase') && is_string($selectedIssue) ? $selectedIssue : null;
 
-        return view('gazette.index', compact('issues', 'years', 'year', 'month', 'search', 'methods', 'openPurchase'));
+        return view('gazette.index', compact('issues', 'years', 'year', 'month', 'search', 'methods', 'openPurchase', 'selectedIssue'));
     }
 
     public function show(Request $request): RedirectResponse

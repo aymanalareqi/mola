@@ -47,7 +47,10 @@
                 @if ($issues->isNotEmpty())
                     <ul class="mt-4 grid gap-4">
                         @foreach ($issues as $issue)
-                            <li data-card-reveal class="min-w-0"><x-site.gazette-issue-card :issue="$issue" :$methods :open="$openPurchase === $issue->slug" /></li>
+                            <li data-card-reveal class="min-w-0">
+                                <x-site.gazette-issue-card :$issue :$methods :open="$openPurchase === $issue->slug"
+                                    :show-details="$selectedIssue === $issue->slug || $search !== ''" />
+                            </li>
                         @endforeach
                     </ul>
                 @else

@@ -1,3 +1,4 @@
+@use(App\Support\MediaContent)
 @use(App\Support\PublicUrl)
 @props(['issue', 'methods', 'open' => false])
 @php($oldValue = fn (string $key): string => is_scalar(old($key)) ? (string) old($key) : '')
@@ -74,7 +75,7 @@
             @foreach ($methods as $method)
                 <div x-show="method === '{{ $method->id }}'" style="display: none" class="rounded-lg bg-site-paper p-4">
                     <p class="font-semibold">{{ __('website.gazette.purchase.instructions') }}</p>
-                    <p class="mt-2 leading-7 wrap-break-word whitespace-pre-line text-site-muted">{{ $method->instructions }}</p>
+                    <div class="mt-2 leading-7 text-site-muted">{{ MediaContent::render($method->instructions) }}</div>
                 </div>
             @endforeach
             <div class="grid gap-2">

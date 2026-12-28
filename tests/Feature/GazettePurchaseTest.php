@@ -79,12 +79,14 @@ it('offers both configurable transfer methods and preserves edited payment instr
     $page = Livewire::test(ManagePaymentMethods::class);
     $page->callAction(TestAction::make('edit')->table($method), ['published' => true])
         ->assertHasActionErrors(['instructions.ar' => 'required']);
-    $page->setActionData(['instructions' => ['ar' => 'تعليمات حوالة تجريبية', 'en' => 'Test transfer instructions']])
+    $page->setActionData(['instructions.ar' => '<p><br></p>'])
+        ->callMountedAction()->assertHasActionErrors(['instructions.ar' => 'required']);
+    $page->setActionData(['instructions' => ['ar' => 'تعليمات حوالة تجريبية', 'en' => '<p>Test <strong>transfer</strong> instructions</p>']])
         ->callMountedAction()->assertHasNoActionErrors();
 
     $this->seed(PaymentMethodSeeder::class);
     expect($method->fresh()->published)->toBeTrue()
-        ->and($method->fresh()->getTranslation('instructions', 'en'))->toBe('Test transfer instructions')
+        ->and($method->fresh()->getTranslation('instructions', 'en'))->toBe('<p>Test <strong>transfer</strong> instructions</p>')
         ->and(PaymentMethod::count())->toBe(2);
 });
 
@@ -101,7 +103,10 @@ it('records the quoted price, requires authorized transfer approval and restrict
         'published' => true,
     ]);
     $method = PaymentMethod::where('code', 'bank-transfer')->sole();
-    $method->update(['published' => true, 'instructions' => ['ar' => 'تعليمات تجريبية', 'en' => 'Test transfer instructions']]);
+    $method->update(['published' => true, 'instructions' => [
+        'ar' => "تعليمات تجريبية\n<em>نص حرفي</em>",
+        'en' => '<p onclick="badClick()">Test <strong>transfer</strong> instructions</p><ol><li>First step</li></ol><script>badScript()</script>',
+    ]]);
     $detail = '/en/gazette?issue=purchase-example';
     $url = '/en/gazette/purchase-example/purchase';
     $this->get($url)->assertNotFound();
@@ -110,8 +115,10 @@ it('records the quoted price, requires authorized transfer approval and restrict
     $this->get($url)->assertRedirect($detail.'&purchase=1');
     $this->get($detail)->assertOk()->assertSee('action="'.url($url).'"', false)
         ->assertSee('enctype="multipart/form-data"', false)->assertSeeText('Bank deposit or money transfer receipt')
-        ->assertSeeText('Bank transfer')->assertSeeText('Test transfer instructions')
+        ->assertSeeText('Bank transfer')->assertSee('<strong>transfer</strong>', false)
+        ->assertSee('<ol><li>First step</li></ol>', false)->assertDontSee('badScript')->assertDontSee('badClick')
         ->assertDontSeeText('Money transfer')->assertSeeText('1500.00 YER');
+    $this->get('/gazette?issue=purchase-example')->assertOk()->assertSee('<em>نص حرفي</em>');
     $input = [
         'buyer_name' => 'Test buyer',
         'buyer_email' => 'buyer@example.test',

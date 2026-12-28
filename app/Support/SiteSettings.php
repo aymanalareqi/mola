@@ -17,7 +17,7 @@ final class SiteSettings
         'general' => ['site_name', 'footer_description', 'header_logo', 'footer_logo'],
         'contact' => ['address', 'working_hours', 'email', 'phones', 'map_url'],
         'social' => ['social_links'],
-        'chat' => ['chat_urls'],
+        'chat' => ['chat_urls', 'services_intro'],
         'navigation' => ['header_menu', 'footer_menu'],
         'homepage' => ['homepage_publications', 'homepage_indicators'],
     ];
@@ -106,6 +106,7 @@ final class SiteSettings
             'site_name' => ['ar' => Lang::get('website.brand.name', [], 'ar'), 'en' => Lang::get('website.brand.name', [], 'en')],
             'footer_description' => ['ar' => Lang::get('website.footer.description', [], 'ar'), 'en' => Lang::get('website.footer.description', [], 'en')],
             'chat_urls' => Config::array('services.tawk.chat_urls'),
+            'services_intro' => ['ar' => Lang::get('website.services.intro', [], 'ar'), 'en' => Lang::get('website.services.intro', [], 'en')],
             'header_logo' => null,
             'footer_logo' => null,
             'address' => ['ar' => Lang::get('website.contact.address_value', [], 'ar'), 'en' => Lang::get('website.contact.address_value', [], 'en')],

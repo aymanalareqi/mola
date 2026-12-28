@@ -101,7 +101,7 @@ it('manages bilingual issues through Shield and stores PDFs only on the private 
         'issue_number' => '001-A',
         'slug' => 'sample-issue-a',
         'title' => ['ar' => 'العدد الأول', 'en' => 'First issue'],
-        'description' => ['ar' => 'وصف العدد', 'en' => 'Issue description'],
+        'description' => ['ar' => '<p>وصف <strong>العدد</strong></p>', 'en' => 'Issue description'],
         'published' => true,
     ];
 
@@ -123,11 +123,21 @@ it('manages bilingual issues through Shield and stores PDFs only on the private 
     Storage::assertMissing($issue->pdf_path);
 
     Livewire::test(EditGazetteIssue::class, ['record' => $issue->getKey()])
-        ->fillForm(['title.en' => 'First Gazette issue'])
+        ->fillForm(['title.en' => 'First Gazette issue', 'description.en' => '<h3>Highlights</h3><p>New <em>public</em> notices</p>'])
         ->call('save')->assertHasNoFormErrors();
 
     expect($issue->refresh()->getTranslations('title'))->toBe(['ar' => 'العدد الأول', 'en' => 'First Gazette issue'])
         ->and($issue->issue_number)->toBe('001-A');
 
-    $this->get('/admin/gazette-issues/'.$issue->getKey())->assertOk()->assertSee('First Gazette issue');
+    $this->get('/admin/gazette-issues/'.$issue->getKey())->assertOk()->assertSee('First Gazette issue')
+        ->assertSee('<strong>العدد</strong>', false);
+    $this->get('/gazette?issue=sample-issue-a')->assertOk()->assertSee('<strong>العدد</strong>', false);
+    $this->get('/en/gazette?q=New%20public%20notices')->assertOk()->assertSee('<em>public</em>', false);
+    $this->get('/en/search?scope=gazette&q=New%20public%20notices')->assertOk()
+        ->assertSeeText('Highlights New public notices')->assertDontSee('<em>public</em>', false);
+    $this->get('/en/gazette?q=strong')->assertDontSeeText('First Gazette issue');
+    $this->get('/gazette?q=strong')->assertDontSeeText('العدد الأول');
+    $issue->setTranslation('description', 'en', null)->save();
+    $this->get('/en/gazette?q='.rawurlencode('وصف العدد'))->assertOk()->assertSee('<strong>العدد</strong>', false);
+    $this->get('/en/search?scope=gazette&q=notices')->assertDontSeeText('First Gazette issue');
 });

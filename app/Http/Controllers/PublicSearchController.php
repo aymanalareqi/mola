@@ -52,7 +52,7 @@ class PublicSearchController extends Controller
 
                 return [
                     'title' => filled($titles[$locale] ?? null) ? $titles[$locale] : ($titles['ar'] ?? ''),
-                    'summary' => Str::squish(strip_tags($summary)),
+                    'summary' => Str::squish($row->scope === 'gazette' ? $summary : strip_tags($summary)),
                     'scope' => $row->scope,
                     'url' => match ($row->scope) {
                         'legislation' => $row->slug === LegalDocument::CONSTITUTION
@@ -89,7 +89,7 @@ class PublicSearchController extends Controller
                     year: $catalog->isInternationalInstrument() ? 'signed_year' : 'issued_year',
                 ), LegalCatalog::cases()),
             ],
-            'gazette' => [$this->matching(GazetteIssue::query()->published(), $scope, 'null', $search, $locale, ['title', 'description'], 'issue_number', 'published_on')],
+            'gazette' => [$this->matching(GazetteIssue::query()->published(), $scope, 'null', $search, $locale, ['title', 'description_text'], 'issue_number', 'published_on')],
             'publications' => [$this->matching(Publication::query()->published(), $scope, 'type', $search, $locale, ['title', 'summary'])],
             'library' => [$this->matching(LibraryItem::query()->published(), $scope, 'null', $search, $locale, ['title', 'author_name', 'subject', 'summary'], year: 'publication_year')],
             default => throw new \InvalidArgumentException('Unknown search scope.'),
@@ -116,14 +116,7 @@ class PublicSearchController extends Controller
         $digits = strtr($search, array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'), str_split('01234567890123456789')));
         $query->where(function (Builder $matches) use ($fields, $search, $locale, $number, $year, $digits): void {
             foreach ($fields as $field) {
-                SearchText::whereContains($matches, "{$field}->{$locale}", $search, 'or');
-
-                if ($locale !== 'ar') {
-                    $matches->orWhere(function (Builder $fallback) use ($field, $search, $locale): void {
-                        $fallback->where(fn (Builder $empty) => $empty->whereNull("{$field}->{$locale}")->orWhere("{$field}->{$locale}", ''));
-                        SearchText::whereContains($fallback, "{$field}->ar", $search);
-                    });
-                }
+                SearchText::orWhereTranslated($matches, $field, $locale, $search);
             }
 
             if ($number !== null) {
@@ -142,7 +135,7 @@ class PublicSearchController extends Controller
         });
 
         return $query->select('id', 'slug', 'title', 'updated_at')
-            ->addSelect($scope === 'gazette' ? 'description as excerpt' : 'summary as excerpt')
+            ->addSelect($scope === 'gazette' ? 'description_text as excerpt' : 'summary as excerpt')
             ->selectRaw("? as scope, {$kind} as kind", [$scope])->toBase();
     }
 }

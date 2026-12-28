@@ -47,11 +47,17 @@ it('protects the website settings page and applies each tab independently', func
         $chatEn = 'https://tawk.to/chat/testproperty/enwidget';
         $page->set('data.chat.chat_urls.ar', $chatAr)
             ->set('data.chat.chat_urls.en', $chatEn)
+            ->set('data.chat.services_intro.ar', '<p>تعرف على <strong>خدمات الوزارة</strong></p>')
+            ->set('data.chat.services_intro.en', '<p>Explore <em>our services</em></p>')
             ->call('save', 'chat')
             ->assertHasNoErrors();
 
-        $this->get('/services')->assertOk()->assertSee('<iframe src="'.$chatAr.'"', false);
-        $this->get('/en/services')->assertOk()->assertSee('<iframe src="'.$chatEn.'"', false);
+        $this->get('/services')->assertOk()->assertSee('<iframe src="'.$chatAr.'"', false)
+            ->assertSee('<strong>خدمات الوزارة</strong>', false);
+        $this->get('/en/services')->assertOk()->assertSee('<iframe src="'.$chatEn.'"', false)
+            ->assertSee('<em>our services</em>', false);
+        $page->set('data.chat.services_intro.en', '<p><br></p>')->call('save', 'chat')->assertHasNoErrors();
+        $this->get('/en/services')->assertOk()->assertSee('<strong>خدمات الوزارة</strong>', false);
 
         $page->set('data.contact.email', 'help@example.test')
             ->set('data.contact.address.ar', 'عنوان جديد')
