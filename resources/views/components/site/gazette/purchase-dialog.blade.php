@@ -85,8 +85,8 @@
                 @error('transfer_reference', 'gazettePurchase') <p role="alert" class="text-sm text-site-red">{{ $message }}</p> @enderror
             </div>
             <div class="grid gap-2">
-                <label for="transfer-receipt-{{ $issue->getKey() }}" class="font-semibold">{{ __('website.gazette.purchase.transfer_receipt') }}</label>
-                <input id="transfer-receipt-{{ $issue->getKey() }}" name="transfer_receipt" type="file" accept=".pdf,.jpg,.jpeg,.png"
+                <label for="transfer-receipt-{{ $issue->getKey() }}" class="font-semibold">{{ __('website.gazette.purchase.transfer_receipt') }} <span class="text-site-red" aria-hidden="true">*</span></label>
+                <input id="transfer-receipt-{{ $issue->getKey() }}" name="transfer_receipt" type="file" required accept=".pdf,.jpg,.jpeg,.png"
                     aria-describedby="transfer-receipt-help-{{ $issue->getKey() }}"
                     class="min-h-12 w-full min-w-0 rounded-[9px] border border-site-border p-2 text-sm file:me-3 file:rounded-md file:bg-site-paper file:px-3 file:py-2 file:font-medium focus-visible:outline-2 focus-visible:outline-site-red">
                 <p id="transfer-receipt-help-{{ $issue->getKey() }}" class="text-sm text-site-muted">{{ __('website.gazette.purchase.transfer_receipt_help') }}</p>

@@ -34,7 +34,7 @@ class GazettePurchaseController extends Controller
                 'buyer_email' => ['required', 'email:rfc', 'max:255'],
                 'payment_method_id' => ['required', 'integer'],
                 'transfer_reference' => ['required', 'string', 'max:100'],
-                'transfer_receipt' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+                'transfer_receipt' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
                 'quote' => ['required', 'string', 'max:40'],
             ], attributes: [
                 'buyer_name' => __('website.gazette.purchase.name'),
@@ -51,8 +51,7 @@ class GazettePurchaseController extends Controller
             if ($data['quote'] !== $issue->price.' '.$issue->currency_code) {
                 throw ValidationException::withMessages(['quote' => __('website.gazette.purchase.price_changed')]);
             }
-            $receipt = $request->file('transfer_receipt');
-            $receiptPath = $receipt?->store('gazette/transfer-receipts', 'local');
+            $receiptPath = $data['transfer_receipt']->store('gazette/transfer-receipts', 'local');
             if ($receiptPath === false) {
                 throw ValidationException::withMessages(['transfer_receipt' => __('website.gazette.purchase.transfer_receipt_failed')]);
             }
@@ -76,9 +75,7 @@ class GazettePurchaseController extends Controller
                 'transfer_receipt_path' => $receiptPath,
             ]);
         } catch (Throwable $exception) {
-            if ($receiptPath !== null) {
-                Storage::disk('local')->delete($receiptPath);
-            }
+            Storage::disk('local')->delete($receiptPath);
 
             throw $exception;
         }

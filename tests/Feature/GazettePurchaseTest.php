@@ -115,6 +115,7 @@ it('records the quoted price, requires authorized transfer approval and restrict
     $this->get($url)->assertRedirect($detail.'&purchase=1');
     $this->get($detail)->assertOk()->assertSee('action="'.url($url).'"', false)
         ->assertSee('enctype="multipart/form-data"', false)->assertSeeText('Bank deposit or money transfer receipt')
+        ->assertSee('name="transfer_receipt" type="file" required', false)
         ->assertSeeText('Bank transfer')->assertSee('<strong>transfer</strong>', false)
         ->assertSee('<ol><li>First step</li></ol>', false)->assertDontSee('badScript')->assertDontSee('badClick')
         ->assertDontSeeText('Money transfer')->assertSeeText('1500.00 YER');
@@ -126,7 +127,12 @@ it('records the quoted price, requires authorized transfer approval and restrict
         'transfer_reference' => 'TR-001',
         'quote' => '1500.00 YER',
     ];
-    $invalidPurchase = $this->from($detail)->post($url, [...$input, 'quote' => '100.00 YER'])
+    $this->post($url, $input)->assertRedirect($detail.'&purchase=1')
+        ->assertSessionHasErrorsIn('gazettePurchase', 'transfer_receipt');
+    expect(GazettePurchase::count())->toBe(0);
+
+    $receipt = UploadedFile::fake()->create('receipt.pdf', 10, 'application/pdf');
+    $invalidPurchase = $this->from($detail)->post($url, [...$input, 'quote' => '100.00 YER', 'transfer_receipt' => $receipt])
         ->assertRedirect($detail.'&purchase=1')->assertSessionHasErrorsIn('gazettePurchase', 'quote')
         ->assertSessionHasInput('buyer_name', $input['buyer_name']);
     $this->withCookie(config('session.cookie'), $invalidPurchase->getCookie(config('session.cookie'))->getValue())
@@ -137,7 +143,7 @@ it('records the quoted price, requires authorized transfer approval and restrict
         ->assertRedirect($detail.'&purchase=1')->assertSessionHasErrorsIn('gazettePurchase', 'transfer_receipt');
     expect(GazettePurchase::count())->toBe(0);
 
-    $submittedPurchase = $this->post($url, [...$input, 'transfer_receipt' => UploadedFile::fake()->create('receipt.pdf', 10, 'application/pdf')])
+    $submittedPurchase = $this->post($url, [...$input, 'transfer_receipt' => $receipt])
         ->assertRedirect($detail)
         ->assertSessionHas('gazette_purchase_receipt.email', $input['buyer_email']);
     $purchase = GazettePurchase::sole();
