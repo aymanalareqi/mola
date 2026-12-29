@@ -5,3 +5,36 @@
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
 @source '../../../../vendor/awcodes/mason/resources/**/*.blade.php';
+
+.organization-tree .fi-fo-repeater-item-header-label {
+    overflow-wrap: anywhere;
+}
+
+.organization-tree .fi-fo-repeater-items {
+    @apply border-s border-primary-200 ps-3 dark:border-primary-800;
+}
+
+.organization-tree .fi-fo-repeater-item-header {
+    @apply gap-x-2 px-3;
+}
+
+@media (width < 40rem) {
+    .organization-tree .fi-fo-repeater-item-content {
+        @apply p-2;
+    }
+
+    .organization-tree .fi-fo-repeater-items {
+        @apply ps-1.5;
+    }
+}
+
+/* Keep each name between its drag handle and delete button on small screens. */
+@container (width < 32rem) {
+    .fi-fo-table-repeater.organization-names > table > tbody > tr {
+        @apply flex items-center gap-2 p-2;
+
+        & > td:has(input) {
+            @apply min-w-0 flex-1;
+        }
+    }
+}

@@ -324,3 +324,77 @@ html:has(.site-gazette-dialog:modal) {
         scale: 1;
     }
 }
+
+/* Stacked offices share a line that stops at the last office. */
+.organization-offices {
+    &::before {
+        @apply absolute start-0 top-0 w-1/2 border-t border-site-gold content-[''];
+    }
+
+    & > .organization-office {
+        @apply relative ps-4 pt-5;
+
+        &:not(:last-child) {
+            @apply pb-5;
+        }
+
+        &::before {
+            @apply absolute start-0 top-0 h-14 w-1/2 border-s border-b border-site-gold content-[''];
+        }
+
+        &:not(:last-child)::after {
+            @apply absolute start-0 top-14 bottom-0 border-s border-site-gold content-[''];
+        }
+    }
+}
+
+/* Two offices can share the top row while their sectors stay in the parent branch. */
+@container (width >= 38rem) {
+    .organization-pair {
+        @apply grid-cols-2 gap-y-10;
+
+        &::before {
+            @apply start-1/4;
+        }
+
+        & > .organization-office {
+            display: contents;
+
+            &::before, &:not(:last-child)::after {
+                content: none;
+            }
+
+            & > h3 {
+                @apply row-start-1 mt-5 before:absolute before:bottom-full before:left-1/2 before:h-5 before:w-px before:bg-site-gold;
+            }
+
+            & > div {
+                @apply row-start-2 mt-0;
+
+                &:not(.col-span-full) {
+                    @apply mx-2;
+                }
+            }
+
+            &:last-child > div:not(.col-span-full) {
+                @apply col-start-2;
+            }
+        }
+    }
+}
+
+@container (width >= 48rem) {
+    .organization-sector-row {
+        @apply bg-transparent;
+        grid-template-columns: repeat(var(--sector-count), minmax(0, 1fr));
+
+        &::before {
+            @apply absolute top-0 border-t border-site-gold content-[''];
+            inset-inline: calc(50% / var(--sector-count));
+        }
+
+        & > li {
+            @apply pt-7 before:absolute before:left-1/2 before:top-0 before:h-8 before:w-px before:bg-site-gold;
+        }
+    }
+}

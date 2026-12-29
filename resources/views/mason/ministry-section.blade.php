@@ -107,7 +107,7 @@
                 @include('mason.ministry-departments')
                 @break
             @case('organization')
-                @include('mason.ministry-organization', ['leaders' => array_values($lines($body))])
+                @include('mason.ministry-organization')
                 @break
             @case('biography')
                 <div class="ministry-prose space-y-7 text-lg leading-[1.8] font-medium text-site-ink md:text-xl">

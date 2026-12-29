@@ -6,6 +6,7 @@ use App\Filament\Resources\MinistryOverview\Pages\CreateMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\EditMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\ListMinistryOverview;
 use App\Mason\Ministry\BiographySection;
+use App\Mason\Ministry\OrganizationSection;
 use App\Mason\Ministry\TextSection;
 use App\Mason\Ministry\ValuesSection;
 use App\Mason\Ministry\VideoSection;
@@ -275,6 +276,104 @@ it('publishes each Ministry route with its Mason content and active navigation',
     $this->get('/en/ministry/mandates')->assertSeeText('Represent the state');
     $this->get('/en/ministry/organization')->assertSeeText('Ministry Council');
     $this->get('/en/ministry/departments')->assertSeeText('General Directorate of Data processing')->assertDontSeeText('Ministry Council');
+});
+
+it('edits the legacy organizational chart as ordered bilingual offices, sectors and departments', function (): void {
+    $this->withoutVite();
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    $admin = Admin::create(['name' => 'Editor', 'email' => 'chart@example.test', 'password' => 'test-password']);
+    $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
+    $this->actingAs($admin, Admin::GUARD);
+
+    $page = ContentPage::create([
+        'slug' => MinistryPage::Organization->value, 'title' => ['ar' => 'الهيكل'], 'published' => true,
+        'content' => [['type' => 'masonBrick', 'attrs' => ['id' => 'ministry-section', 'config' => [
+            'layout' => 'organization',
+            'title' => ['ar' => 'هيكل الوزارة', 'en' => 'Structure'],
+            'body' => ['ar' => "الوزير\r\n\r\nمجلس الوزارة\r\nمكتب الوزير", 'en' => "Minister\nCouncil\nOffice"],
+            'items' => [[
+                'title' => ['ar' => 'القطاع الأول', 'en' => 'First sector'],
+                'body' => ['ar' => "التشريع\nالإفتاء", 'en' => "Legislation\nOpinions"],
+            ]],
+        ]]]],
+    ]);
+    $this->get('/ministry/organization')->assertOk()->assertSeeTextInOrder(['مجلس الوزارة', 'التشريع', 'الإفتاء', 'مكتب الوزير']);
+    $config = $page->masonContent()[0]['attrs']['config'];
+    expect($config['head'])->toBe(['ar' => 'الوزير', 'en' => 'Minister'])
+        ->and($config['leadership'][0]['name'])->toBe(['ar' => 'مجلس الوزارة', 'en' => 'Council'])
+        ->and($config['leadership'][0]['sectors'][0]['units'][1]['name'])->toBe(['ar' => 'الإفتاء', 'en' => 'Opinions']);
+
+    $sector = $config['leadership'][0]['sectors'][0];
+    $sector['units'] = array_reverse($sector['units']);
+    $sector['units'][] = ['name' => ['ar' => 'العقود']];
+    Livewire::test(EditMinistryOverview::class, ['record' => $page->id])
+        ->callAction(TestAction::make('handleBrick')->schemaComponent('content')->arguments([
+            'id' => OrganizationSection::getId(), 'mode' => 'edit', 'blockIndex' => 0, 'config' => $config,
+        ]), [
+            'head.en' => 'The Minister',
+            'leadership' => [
+                [...$config['leadership'][1], 'sectors' => [['title' => ['ar' => 'قطاع جديد', 'en' => 'New sector']]]],
+                [...$config['leadership'][0], 'sectors' => [$sector]],
+            ],
+        ])->assertHasNoActionErrors()->call('save')->assertHasNoFormErrors();
+
+    $saved = $page->refresh()->content[0]['attrs']['config'];
+    expect($saved)->not->toHaveKey('body')
+        ->and($saved['head'])->toBe(['ar' => 'الوزير', 'en' => 'The Minister'])
+        ->and($saved)->not->toHaveKey('items')
+        ->and($saved['leadership'][1]['name'])->toBe($config['leadership'][0]['name'])
+        ->and($saved['leadership'][1]['sectors'][0]['units'][2]['name']['en'] ?? null)->toBeNull()
+        ->and($page->masonContent()[0]['attrs']['config'])->toBe($saved);
+    $this->get('/ministry/organization')->assertOk()
+        ->assertSeeTextInOrder(['الوزير', 'مكتب الوزير', 'قطاع جديد', 'مجلس الوزارة', 'القطاع الأول', 'الإفتاء', 'التشريع', 'العقود']);
+    $this->get('/en/ministry/organization')->assertOk()
+        ->assertSeeTextInOrder(['The Minister', 'Office', 'New sector', 'Council', 'First sector', 'Opinions', 'Legislation', 'العقود']);
+
+    $editor = Livewire::test(EditMinistryOverview::class, ['record' => $page->id])
+        ->mountAction(TestAction::make('handleBrick')->schemaComponent('content')->arguments([
+            'id' => OrganizationSection::getId(), 'mode' => 'edit', 'blockIndex' => 0, 'config' => $saved,
+        ]));
+    $offices = $editor->get('mountedActions.0.data.leadership');
+    [$office, $council] = array_keys($offices);
+    $editor->callAction(TestAction::make('moveSector')->schemaComponent("leadership.{$council}.sectors")
+        ->arguments(['item' => array_key_first($offices[$council]['sectors'])]), ['office' => $office])
+        ->assertHasNoActionErrors()->callMountedAction()->assertHasNoActionErrors()
+        ->call('save')->assertHasNoFormErrors();
+
+    $moved = $page->refresh()->masonContent()[0]['attrs']['config']['leadership'];
+    expect($moved[1]['sectors'])->toBeEmpty()
+        ->and($moved[0]['sectors'][1])->toEqual($saved['leadership'][1]['sectors'][0]);
+    $this->get('/en/ministry/organization')->assertOk()
+        ->assertSeeTextInOrder(['Office', 'New sector', 'First sector', 'Opinions', 'Legislation', 'العقود', 'Council']);
+});
+
+it('requires Arabic names when adding an organizational chart', function (): void {
+    $this->withoutVite();
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    $admin = Admin::create(['name' => 'Editor', 'email' => 'chart-create@example.test', 'password' => 'test-password']);
+    $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
+    $this->actingAs($admin, Admin::GUARD);
+
+    Livewire::test(CreateMinistryOverview::class)
+        ->fillForm(['preset' => MinistryPage::Organization->value, 'title.ar' => 'الهيكل'])
+        ->callAction(TestAction::make('handleBrick')->schemaComponent('content')->arguments([
+            'id' => OrganizationSection::getId(), 'mode' => 'insert',
+        ]), [
+            'title.ar' => 'الهيكل',
+            'leadership' => [[
+                'name' => ['en' => 'Council'],
+                'sectors' => [['title' => ['en' => 'Sector'], 'units' => [['name' => ['en' => 'Office']]]]],
+            ]],
+        ])->assertHasActionErrors(['head.ar', 'leadership.0.name.ar', 'leadership.0.sectors.0.title.ar', 'leadership.0.sectors.0.units.0.name.ar'])
+        ->fillForm([
+            'head.ar' => 'الوزير', 'leadership.0.name.ar' => 'المجلس',
+            'leadership.0.sectors.0.title.ar' => 'القطاع', 'leadership.0.sectors.0.units.0.name.ar' => 'الإدارة',
+        ])->callMountedAction()->assertHasNoActionErrors()->call('create')->assertHasNoFormErrors();
+
+    expect(ContentPage::sole()->masonContent()[0]['attrs']['config']['leadership'][0]['sectors'][0]['units'][0]['name'])
+        ->toEqual(['ar' => 'الإدارة', 'en' => 'Office']);
 });
 
 it('preserves legacy ministry paragraphs and edits bilingual biography items in Mason', function (): void {

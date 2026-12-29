@@ -78,6 +78,10 @@ abstract class MinistrySection extends Brick
             }
         }
 
+        if (($block['attrs']['id'] ?? null) === Ministry\OrganizationSection::getId()) {
+            $block['attrs']['config'] = Ministry\OrganizationSection::normalizeConfig($block['attrs']['config'] ?? []);
+        }
+
         if (($block['attrs']['id'] ?? null) === Ministry\ValuesSection::getId()) {
             foreach ($block['attrs']['config']['items'] ?? [] as $key => $item) {
                 if (! is_array($item) || ! array_key_exists('icon', $item)) {
@@ -147,7 +151,7 @@ abstract class MinistrySection extends Brick
         return $action->schema([
             static::titleField(),
             $body->label(__('Text'))->maxLength(20000)->translatable()->columnSpanFull()
-                ->visible(in_array(static::LAYOUT, ['text', 'vision', 'mission', 'portrait', 'numbered', 'biography', 'organization'], true)),
+                ->visible(in_array(static::LAYOUT, ['text', 'vision', 'mission', 'portrait', 'numbered', 'biography'], true)),
             static::imageField()->visible(in_array(static::LAYOUT, ['vision', 'mission', 'portrait'], true)),
             FileUpload::make('photos')->label(__('Photos'))->directory('content-pages/gallery')
                 ->visibility('public')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -162,7 +166,7 @@ abstract class MinistrySection extends Brick
                     ->directory(MinistryValueIcon::DIRECTORY)
                     ->preventFilePathTampering(allowFilePathUsing: static::isSavedMediaPath(...))
                     ->visible(static::LAYOUT === 'values'),
-            ])->defaultItems(0)->maxItems(40)->visible(in_array(static::LAYOUT, ['values', 'organization', 'departments', 'biography'], true)),
+            ])->defaultItems(0)->maxItems(40)->visible(in_array(static::LAYOUT, ['values', 'departments', 'biography'], true)),
         ]);
     }
 
