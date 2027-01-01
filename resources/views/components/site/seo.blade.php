@@ -20,7 +20,7 @@
     $excerpt = $record?->summary ?? $record?->description ?? $record?->body ?? '';
     $description = $read($page, 'description') ?: (Str::limit(MediaContent::text($excerpt), 160) ?: ($read($defaults, 'description') ?: $settings->localized('footer_description')));
     $keywords = $read($page, 'keywords') ?: $read($defaults, 'keywords');
-    $path = ($page['og_image'] ?? null) ?: ($record?->cover_path ?? $record?->thumbnail_path ?? $defaults['og_image'] ?? null);
+    $path = ($page['og_image'] ?? null) ?: $record?->cover_path ?: $record?->thumbnail_path ?: ($defaults['og_image'] ?? null);
     $image = $path ? url(Storage::disk('uploads')->url($path)) : null;
     $canonical = $record instanceof GazetteIssue ? $record->publicUrl() : request()->url();
     if (! $record && request()->integer('page') > 1) {

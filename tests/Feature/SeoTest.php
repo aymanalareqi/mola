@@ -9,6 +9,9 @@ use App\Models\Admin;
 use App\Models\ContentPage;
 use App\Models\MediaPost;
 use App\Models\Seo;
+use App\Models\Setting;
+use App\Support\SiteNavigation;
+use Database\Seeders\SeoSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -77,4 +80,34 @@ it('creates and clears news SEO independently of the headline and cover', functi
         ->fillForm(['seo.title.ar' => ''])->call('save')->assertHasNoFormErrors();
     expect(Seo::count())->toBe(0);
     $this->get('/news/seo-news')->assertOk()->assertSee('<title>خبر الوزارة |', false);
+});
+
+it('seeds every public section and preserves manual translations, keywords and images', function () {
+    $page = ContentPage::create(['slug' => 'ministry-overview', 'title' => ['ar' => 'عن الوزارة', 'en' => 'About the ministry'], 'published' => true]);
+    $page->seo()->create(['title' => ['ar' => 'عنوان يدوي'], 'og_image' => 'seo/custom.png']);
+    Setting::saveGroup('seo', ['seo_pages' => [['route' => 'home', 'keywords' => ['en' => 'manual']]]]);
+    $this->seed(SeoSeeder::class);
+    $settings = Setting::where('key', 'seo_pages')->sole();
+    $rows = collect($settings->value)->keyBy('route');
+    $expected = array_filter(array_keys(SiteNavigation::defaultDestinations()), fn ($route) => ! str_starts_with($route, 'ministry.') && $route !== 'legislation.index');
+    expect($rows->keys()->all())->toEqualCanonicalizing(['default', ...$expected]);
+    Storage::disk('uploads')->assertExists($rows['default']['og_image']);
+    expect($rows['home']['keywords']['en'])->toBe('manual');
+    $seo = $page->seo()->sole();
+    expect($seo->getTranslations('title'))->toEqual(['ar' => 'عنوان يدوي', 'en' => 'About the ministry'])
+        ->and($seo->og_image)->toBe('seo/custom.png');
+    $this->seed(SeoSeeder::class);
+    expect($settings->fresh()->value)->toBe($settings->value)
+        ->and(Seo::sole()->attributesToArray())->toEqual($seo->attributesToArray());
+    $this->get('/en/news')->assertOk()->assertSee('property="og:title" content="Ministry news |', false)
+        ->assertSee('seo/ministry.webp', false);
+    Livewire::test(SiteSettings::class)->call('save', 'seo')->assertHasNoErrors();
+    expect(collect($settings->fresh()->value)->firstWhere('route', 'home')['keywords']['en'])->toBe('manual');
+});
+
+it('keeps generated SEO titles within the editor limit and ignores preview copy', function () {
+    $page = ContentPage::create(['slug' => 'long-page', 'title' => ['ar' => str_repeat('عنوان طويل ', 10)], 'summary' => ['ar' => 'محتوى تجريبي للمعاينة']]);
+    $this->seed(SeoSeeder::class);
+    expect(mb_strlen($page->seo->title))->toBeLessThanOrEqual(60)
+        ->and($page->seo->description)->not->toContain('للمعاينة');
 });

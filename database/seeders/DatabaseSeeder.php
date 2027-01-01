@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
                 AgreementCategorySeeder::class,
                 TreatyCategorySeeder::class,
                 PaymentMethodSeeder::class,
+                SeoSeeder::class,
             ]);
 
             return;
@@ -55,6 +56,7 @@ class DatabaseSeeder extends Seeder
             NewsSeeder::class,
             EventExampleSeeder::class,
             MediaCenterExampleSeeder::class,
+            SeoSeeder::class,
         ]);
     }
 }
