@@ -112,6 +112,11 @@ abstract class MinistrySection extends Brick
             }
         }
 
+        if ($id === Ministry\BiographySection::getId() && is_array($block['attrs']['config']['items'] ?? null)) {
+            $block['attrs']['config'] = Ministry\BiographySection::mergeSections($block['attrs']['config']);
+            unset($block['attrs']['preview']);
+        }
+
         return $block;
     }
 
@@ -150,16 +155,13 @@ abstract class MinistrySection extends Brick
         if (static::LAYOUT === 'numbered') {
             $body->toolbarButtons([['orderedList', 'bulletList'], ['bold', 'italic'], ['undo', 'redo']]);
         }
-        $itemBody = static::LAYOUT === 'biography'
-            ? AppRichEditor::make('body')->basic()
-            : Textarea::make('body');
 
         return $action->schema([
             in_array(static::LAYOUT, ['vision', 'mission'], true)
                 ? TextInput::make('title')->label(__('Title'))->maxLength(255)->translatable()->columnSpanFull()
                 : static::legacyTitle(),
             $body->label(__('Text'))->maxLength(20000)->translatable()->columnSpanFull()
-                ->visible(in_array(static::LAYOUT, ['text', 'vision', 'mission', 'portrait', 'numbered', 'biography'], true)),
+                ->visible(in_array(static::LAYOUT, ['text', 'vision', 'mission', 'portrait', 'numbered'], true)),
             static::imageField()->visible(in_array(static::LAYOUT, ['vision', 'mission', 'portrait'], true)),
             FileUpload::make('photos')->label(__('Photos'))->directory('content-pages/gallery')
                 ->visibility('public')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -169,12 +171,12 @@ abstract class MinistrySection extends Brick
             Repeater::make('items')->label(__('Items'))->schema([
                 TextInput::make('title')->label(__('Title'))->maxLength(255)
                     ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar')),
-                $itemBody->label(__('Text'))->maxLength(20000)->translatable()->columnSpanFull(),
+                Textarea::make('body')->label(__('Text'))->maxLength(20000)->translatable()->columnSpanFull(),
                 SvgUpload::make('icon_path')->label(__('Icon'))
                     ->directory(MinistryValueIcon::DIRECTORY)
                     ->preventFilePathTampering(allowFilePathUsing: static::isSavedMediaPath(...))
                     ->visible(static::LAYOUT === 'values'),
-            ])->defaultItems(0)->maxItems(40)->visible(in_array(static::LAYOUT, ['values', 'departments', 'biography'], true)),
+            ])->defaultItems(0)->maxItems(40)->visible(in_array(static::LAYOUT, ['values', 'departments'], true)),
         ]);
     }
 

@@ -423,7 +423,7 @@ it('requires Arabic names when adding an organizational chart', function (): voi
         ->toEqual(['ar' => 'الإدارة', 'en' => 'Office']);
 });
 
-it('preserves legacy ministry paragraphs and edits bilingual biography items in Mason', function (): void {
+it('merges legacy biography sections into one bilingual rich editor without duplicating content', function (): void {
     $this->withoutVite();
     Filament::setCurrentPanel('admin');
     Filament::bootCurrentPanel();
@@ -436,7 +436,7 @@ it('preserves legacy ministry paragraphs and edits bilingual biography items in 
         'content' => [['type' => 'masonBrick', 'attrs' => ['id' => BiographySection::getId(), 'config' => [
             'title' => ['ar' => 'السيرة'],
             'body' => ['ar' => "مقدمة السيرة\r\n\r\nالسطر الأول\r\nالسطر الثاني", 'en' => 'Introduction'],
-            'items' => [['title' => ['ar' => 'التعليم'], 'body' => ['ar' => 'التخصص']]],
+            'items' => [['title' => ['ar' => 'التعليم'], 'body' => ['ar' => '<ol><li><p>درجة <strong>الماجستير</strong></p></li></ol>']]],
         ]]]],
     ]);
 
@@ -446,16 +446,14 @@ it('preserves legacy ministry paragraphs and edits bilingual biography items in 
             'id' => BiographySection::getId(), 'mode' => 'edit', 'blockIndex' => 0,
             'config' => $page->masonContent()[0]['attrs']['config'],
         ]), [
-            'body.en' => '<h3>Background</h3><p>New <em>introduction</em></p>',
-            'items' => [['title' => ['ar' => 'التعليم'], 'body' => [
-                'ar' => '<ol><li><p>درجة <strong>الماجستير</strong></p></li></ol>',
-                'en' => '<p><a href="https://example.test/degree">Degree</a></p>',
-            ]]],
+            'body.en' => '<h3>Background</h3><p>New <em>introduction</em></p><p><a href="https://example.test/degree">Degree</a></p>',
         ])->assertHasNoActionErrors()->call('save')->assertHasNoFormErrors();
 
     $config = $page->refresh()->masonContent()[0]['attrs']['config'];
     expect($config['body']['ar'])->toContain('<strong>مقدمة السيرة</strong>', 'السطر الأول<br')
-        ->and($config['items'][0]['body']['ar'])->toContain('<ol>', '<strong>الماجستير</strong>');
+        ->and($config['body']['ar'])->toContain('<h3>التعليم</h3>', '<ol>', '<strong>الماجستير</strong>')
+        ->and(substr_count($config['body']['ar'], 'التعليم'))->toBe(1)
+        ->and($config)->not->toHaveKey('items');
     $this->get('/ministry/profile')->assertOk()->assertSee('<strong>الماجستير</strong>', false);
     $this->get('/en/ministry/profile')->assertOk()->assertSee('<h3>Background</h3>', false)
         ->assertSee('<em>introduction</em>', false)->assertSee('href="https://example.test/degree"', false);

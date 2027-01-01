@@ -107,19 +107,6 @@
             @case('organization')
                 @include('mason.ministry-organization')
                 @break
-            @case('biography')
-                <div class="ministry-prose space-y-7 text-lg leading-[1.8] font-medium text-site-ink md:text-xl">
-                    @if (filled($body))
-                        {{ MediaContent::render($body) }}
-                    @endif
-                    @foreach ($items as $item)
-                        <section>
-                            <h3 class="mb-2 text-xl font-bold text-site-night">{{ MinistrySection::localized($item['title'] ?? null) }}</h3>
-                            {{ MediaContent::render(MinistrySection::localized($item['body'] ?? null)) }}
-                        </section>
-                    @endforeach
-                </div>
-                @break
             @case('portrait')
                 <div @class(['grid min-w-0 items-start gap-4', 'md:grid-cols-[minmax(0,31%)_minmax(0,1fr)]' => $image])>
                     @if ($image)
