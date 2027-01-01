@@ -13,15 +13,15 @@
                 </a>
             </div>
 
+            @if (filled($service->description) || filled($service->summary))
+                <p class="mt-6 leading-7 wrap-break-word whitespace-pre-line text-site-ink">{{ $service->description ?: $service->summary }}</p>
+            @endif
+
             @if ($cover = $service->coverUrl())
                 <div class="relative mx-auto mt-8 aspect-7/4 max-w-[700px] overflow-hidden rounded-2xl">
                     <img src="{{ $cover }}" alt="" width="700" height="400" class="size-full object-cover">
                     <span class="pointer-events-none absolute inset-0 bg-black/20" aria-hidden="true"></span>
                 </div>
-            @endif
-
-            @if (filled($service->description) || filled($service->summary))
-                <p class="mt-6 leading-7 wrap-break-word whitespace-pre-line text-site-ink">{{ $service->description ?: $service->summary }}</p>
             @endif
 
             <x-site.share-links :url="$service->publicUrl()" />

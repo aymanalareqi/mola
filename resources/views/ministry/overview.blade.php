@@ -1,5 +1,6 @@
 @use(App\Enums\MinistryPage)
 @use(App\Mason\Ministry\GallerySection)
+@use(App\Mason\Ministry\VideoSection)
 @use(App\Mason\MinistrySection)
 
 @php
@@ -10,11 +11,13 @@
         MinistryPage::Mandates => 'numbered',
         default => null,
     };
-    $gallery = $kind === MinistryPage::Biography
-        ? array_filter($blocks, fn (array $block): bool => ($block['attrs']['id'] ?? null) === GallerySection::getId())
-        : [];
-    $contentHtml = mason(array_values(array_diff_key($blocks, $gallery)), MinistrySection::bricks(), [
-        'articleLayout' => $articleLayout,
+    [$media, $content] = collect($blocks)->partition(fn (array $block): bool => in_array(
+        $block['attrs']['id'] ?? null, [GallerySection::getId(), VideoSection::getId()], true
+    ));
+    $hasMedia = $media->isNotEmpty();
+    $singleText = $hasMedia && $content->count() === 1 && data_get($content->first(), 'attrs.id') === \App\Mason\Ministry\TextSection::getId();
+    $contentHtml = mason($content->concat($media)->values()->all(), MinistrySection::bricks(), [
+        'articleLayout' => $articleLayout ?? ($singleText ? 'text' : null),
         'publicPage' => true,
     ])->toUnsafeHtml();
 @endphp
@@ -32,21 +35,25 @@
             <x-site.ministry-navigation :pages="$navigation->ministryPages" :current-page="$page" />
 
             <div class="grid min-w-0 gap-4">
-                @if (blank($contentHtml) && $gallery === [])
+                @if (blank($contentHtml))
                     <x-site.ministry-empty-state />
-                @elseif ($articleLayout)
-                    <article class="grid min-w-0 gap-4 rounded-2xl border border-site-border bg-white p-5 sm:p-[34px]">
+                @elseif ($articleLayout || $hasMedia)
+                    <article @class([
+                        'grid min-w-0 grid-cols-1 gap-4',
+                        'rounded-2xl border border-site-border bg-white p-5 sm:p-[34px]' => $articleLayout || $singleText,
+                    ])>
                         {!! $contentHtml !!}
+                        @if ($hasMedia)
+                            <x-site.share-links :url="$page->publicUrl()" />
+                        @endif
                     </article>
-
-                    @if ($gallery !== [])
-                        {!! mason(array_values($gallery), MinistrySection::bricks(), ['publicPage' => true])->toUnsafeHtml() !!}
-                    @endif
                 @else
                     {!! $contentHtml !!}
                 @endif
 
-                <x-site.share-links :url="$page->publicUrl()" />
+                @if (! $hasMedia || blank($contentHtml))
+                    <x-site.share-links :url="$page->publicUrl()" />
+                @endif
             </div>
         </div>
     </div>

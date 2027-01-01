@@ -15,10 +15,7 @@
 
         <div @class(['mt-8 grid gap-6', 'lg:grid-cols-[minmax(0,900fr)_minmax(0,416fr)]' => $related->isNotEmpty()])>
             <article class="min-w-0 rounded-2xl border border-site-border px-4 pt-4 pb-6 sm:px-8">
-                @if ($article->cover_path)
-                    <img src="{{ Storage::url($article->cover_path) }}" alt="" fetchpriority="high" class="mx-auto aspect-[691/396] w-full max-w-[691px] rounded-2xl object-cover brightness-80">
-                @endif
-                <div class="mt-8 space-y-3">
+                <div class="space-y-3">
                     @if ($section !== 'awareness' && ($date = $article->displayDate()))
                         <time datetime="{{ $date->toDateString() }}" class="block text-sm font-medium text-site-red">{{ $date->translatedFormat('l · Y/m/d') }}</time>
                     @endif
@@ -27,6 +24,9 @@
                     @endif
                     <div class="leading-[1.85] text-site-muted">{{ MediaContent::render($article->body) }}</div>
                 </div>
+                @if ($article->cover_path)
+                    <img src="{{ Storage::url($article->cover_path) }}" alt="" loading="lazy" class="mx-auto mt-6 aspect-[691/396] w-full max-w-[691px] rounded-2xl object-cover brightness-80">
+                @endif
                 @if ($section === 'news')
                     <x-site.news-attachments :article="$article" />
                 @endif

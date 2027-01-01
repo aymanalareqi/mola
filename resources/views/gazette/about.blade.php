@@ -11,10 +11,7 @@
             <x-site.gazette.sections active="about" />
 
             <article class="rounded-2xl border border-site-border bg-white px-5 py-8 shadow-sm sm:px-6 sm:py-[50px]">
-                <img src="{{ asset('images/mola/site/gazette/about.webp') }}" alt="" width="700" height="400" fetchpriority="high"
-                    class="mx-auto aspect-[7/4] w-full max-w-[700px] rounded-2xl object-cover">
-
-                <div class="mt-6 space-y-3 leading-7">
+                <div class="space-y-3 leading-7">
                     <section>
                         <h2 class="text-xl font-bold leading-8 text-site-night">{{ __('website.gazette.about_title') }}</h2>
                         <p>{{ __('website.gazette.about_description') }}</p>
@@ -36,6 +33,9 @@
                         <p>{{ __('website.gazette.goals_description') }}</p>
                     </section>
                 </div>
+
+                <img src="{{ asset('images/mola/site/gazette/about.webp') }}" alt="" width="700" height="400" loading="lazy"
+                    class="mx-auto mt-6 aspect-[7/4] w-full max-w-[700px] rounded-2xl object-cover">
 
                 <x-site.share-links :url="PublicUrl::route('gazette.about')" />
             </article>

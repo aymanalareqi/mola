@@ -652,3 +652,24 @@ it('keeps saved menu links attached when a custom slug changes and hides unpubli
     $this->get($path)->assertNotFound();
     $this->get('/en')->assertDontSeeText('Custom ministry link')->assertDontSee($path, false);
 });
+
+it('keeps gallery and video blocks after the text inside the shared article', function (string $slug, string $path): void {
+    $this->withoutVite();
+    ContentPage::create([
+        'slug' => $slug,
+        'title' => ['ar' => 'صفحة الاختبار', 'en' => 'Test page'],
+        'published' => true,
+        'content' => [
+            MinistrySection::block(['layout' => 'gallery', 'photos' => ['content-pages/preview.webp']]),
+            MinistrySection::block(['layout' => 'text', 'body' => ['ar' => 'الفصل الأول', 'en' => 'First chapter']]),
+            MinistrySection::block(['layout' => 'video', 'video_source' => 'upload', 'video' => 'content-pages/clip.mp4']),
+            MinistrySection::block(['layout' => 'text', 'body' => ['ar' => 'الفصل الثاني', 'en' => 'Second chapter']]),
+        ],
+    ]);
+    foreach (['' => ['الفصل الأول', 'الفصل الثاني'], '/en' => ['First chapter', 'Second chapter']] as $prefix => $text) {
+        $this->get($prefix.'/ministry/'.$path)->assertOk()->assertSeeInOrder([
+            '<article', ...$text, 'content-pages/preview.webp', 'content-pages/clip.mp4',
+            'https://t.me/share/url', '</article>',
+        ], false);
+    }
+})->with([['custom-media', 'custom-media'], ['minister-biography', 'biography']]);
