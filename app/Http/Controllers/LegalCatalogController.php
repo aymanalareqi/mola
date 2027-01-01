@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\LegalCatalog;
 use App\Models\LegalDocument;
+use App\Models\LegislationCategory;
 use App\Models\Organization;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,6 +58,7 @@ class LegalCatalogController extends Controller
         }
 
         return view('legislation.catalog', [
+            'navigationGroups' => LegislationCategory::navigationGroups(),
             'catalog' => $catalog,
             'documents' => $documents->orderByDesc($yearColumn)->orderByDesc('id')->paginate(9)->appends([
                 'q' => $search !== '' ? $search : null,
@@ -67,7 +69,6 @@ class LegalCatalogController extends Controller
             ]),
             'types' => $typeModel::query()->where('catalog', $catalog->value)->whereIn('id', (clone $published)->select($typeColumn))
                 ->get()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
-            'subcategories' => $isInternationalInstrument ? $catalog->categoryModel()::query()->where('catalog', $catalog->value)->orderBy('id')->get() : collect(),
             'years' => (clone $published)->whereNotNull($yearColumn)->distinct()->orderByDesc($yearColumn)->pluck($yearColumn),
             'authorities' => Organization::query()->whereIn('id', $published->select('issuing_organization_id'))
                 ->get()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),

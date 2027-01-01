@@ -18,10 +18,12 @@
             @php
                 [$key, $icon, $route] = $link;
                 $active = $route && request()->routeIs(...array_slice($link, 3));
-                $showCategories = $active && ($subcategories ?? collect())->isNotEmpty();
+                $subcategories = $navigationGroups->get($key);
+                $showCategories = $subcategories !== null;
+                $selectedCategory = $active ? ($category ?? null) : null;
                 $categoryListId = $key === 'treaties' ? 'treaty-categories' : 'agreement-categories';
             @endphp
-            <li @if ($showCategories) x-data="{ expanded: true }" @endif class="relative">
+            <li @if ($showCategories) x-data="{ expanded: @js($active) }" @endif class="relative">
                 @if ($route)
                     <a href="{{ PublicUrl::route($route) }}" @if ($active && (! $showCategories || ($category ?? null) === null)) aria-current="page" @endif
                         @class([
@@ -34,19 +36,19 @@
                         {{ __('website.legislation.'.$key) }}
                     </a>
                     @if ($showCategories)
-                        <button type="button" aria-controls="{{ $categoryListId }}" aria-expanded="true" x-bind:aria-expanded="expanded.toString()"
+                        <button type="button" aria-controls="{{ $categoryListId }}" aria-expanded="{{ $active ? 'true' : 'false' }}" x-bind:aria-expanded="expanded.toString()"
                             x-on:click="expanded = ! expanded" aria-label="{{ __('website.'.$key.'.toggle_categories') }}"
-                            class="absolute end-0 top-0 grid h-[42px] w-11 place-items-center rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white">
-                            <img src="{{ asset('images/mola/site/legislation/agreements/categories-chevron.svg') }}" alt="" x-bind:class="{ 'rotate-180': expanded }">
+                            class="absolute end-0 top-0 grid h-[42px] w-11 place-items-center rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 {{ $active ? 'text-white focus-visible:outline-white' : 'text-site-muted focus-visible:outline-site-red' }}">
+                            <x-site.icon name="legislation/agreements/categories-chevron" class="size-5" x-bind:class="{ 'rotate-180': expanded }" />
                         </button>
-                        <ul id="{{ $categoryListId }}" x-show="expanded" class="mt-1 list-disc space-y-0.5 ps-11 pe-2 text-base leading-[1.65] font-semibold text-site-muted">
+                        <ul id="{{ $categoryListId }}" x-show="expanded" @if (! $active) style="display: none" @endif class="mt-1 list-disc space-y-0.5 ps-11 pe-2 text-base leading-[1.65] font-semibold text-site-muted">
                             @foreach ($subcategories as $option)
                                 <li>
                                     <a href="{{ PublicUrl::route($route, ['category' => (string) $option->id]) }}"
-                                        @if ($category === $option->id) aria-current="page" @endif
+                                        @if ($selectedCategory === $option->id) aria-current="page" @endif
                                         @class([
                                             'block rounded-sm py-1.5 hover:text-site-red focus-visible:outline-2 focus-visible:outline-site-red',
-                                            'font-semibold text-site-red' => $category === $option->id,
+                                            'font-semibold text-site-red' => $selectedCategory === $option->id,
                                         ])>
                                         {{ $option->name }}
                                     </a>

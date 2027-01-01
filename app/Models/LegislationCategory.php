@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Spatie\Translatable\HasTranslations;
 
 /**
@@ -22,6 +23,13 @@ class LegislationCategory extends Model
 
     /** @var list<string> */
     public array $translatable = ['name'];
+
+    public static function navigationGroups(): Collection
+    {
+        return static::query()
+            ->whereIn('catalog', [LegalCatalog::Agreements, LegalCatalog::Treaties])
+            ->orderBy('id')->get()->groupBy('catalog');
+    }
 
     /** @return HasMany<LegalDocument, $this> */
     public function legalDocuments(): HasMany

@@ -24,7 +24,13 @@ it('keeps treaties separate from agreements and serves localized details and pub
     $treaty->update(['pdf_path' => 'treaties/example.pdf']);
     Storage::disk('local')->put('treaties/example.pdf', '%PDF-1.4');
 
+    $this->get('/en/legislation/agreements')->assertOk()
+        ->assertSee('aria-controls="agreement-categories" aria-expanded="true"', false)
+        ->assertSee('aria-controls="treaty-categories" aria-expanded="false"', false);
+
     $this->get('/legislation/treaties')->assertOk()
+        ->assertSee('aria-controls="agreement-categories" aria-expanded="false"', false)
+        ->assertSee('aria-controls="treaty-categories" aria-expanded="true"', false)
         ->assertSeeText('معاهدات دولية')->assertSeeText('معاهدات إقليمية')->assertSeeText('معاهدات ثنائية')
         ->assertSeeText('قرارات اليمن للآليات الدولية')->assertSeeText('معاهدة التعاون القانوني الإقليمي');
 

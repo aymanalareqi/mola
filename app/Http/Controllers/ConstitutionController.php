@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\LegalDocument;
+use App\Models\LegislationCategory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -56,6 +57,7 @@ class ConstitutionController extends Controller
         }
 
         return view('legislation.constitution', [
+            'navigationGroups' => LegislationCategory::navigationGroups(),
             'document' => $document,
             'chapters' => $chapters,
             'sections' => $sections,
