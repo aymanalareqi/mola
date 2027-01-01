@@ -3,7 +3,7 @@
 
 @php($poster = Storage::disk('uploads')->url($video->thumbnail_path))
 
-<x-site.layout :title="$video->title">
+<x-site.layout :seo-record="$video" :title="$video->title">
     <div class="site-container py-6 sm:py-9">
         <x-site.gallery-heading section="videos" :title="$video->title" />
 

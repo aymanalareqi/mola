@@ -43,7 +43,7 @@
     }
 @endphp
 
-<x-site.layout :navigation="$navigation" :title="$page->title">
+<x-site.layout :seo-record="$page" :navigation="$navigation" :title="$page->title">
     <div class="site-container py-9">
         <x-site.page-heading class="site-page-heading--ministry">
             {{ $page->title }}

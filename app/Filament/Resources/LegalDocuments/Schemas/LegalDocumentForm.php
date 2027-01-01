@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\LegalDocuments\Schemas;
 
+use App\Filament\Forms\Components\SeoSection;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
@@ -27,6 +28,7 @@ class LegalDocumentForm
                     ->visibility('private')->acceptedFileTypes(['application/pdf'])->maxSize(20480)
                     ->preventFilePathTampering(),
             ]),
+            SeoSection::make(),
         ]);
     }
 }

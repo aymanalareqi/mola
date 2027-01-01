@@ -14,6 +14,7 @@ use Spatie\Translatable\HasTranslations;
 #[Fillable(['issue_number', 'slug', 'title', 'description', 'published_on', 'cover_path', 'pdf_path', 'published', 'price', 'currency_code'])]
 class GazetteIssue extends Model
 {
+    use Concerns\HasSeo;
     use HasTranslations;
 
     /** @var list<string> */

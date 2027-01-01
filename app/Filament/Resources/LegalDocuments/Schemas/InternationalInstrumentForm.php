@@ -4,6 +4,7 @@ namespace App\Filament\Resources\LegalDocuments\Schemas;
 
 use App\Enums\LegalCatalog;
 use App\Enums\RatificationStatus;
+use App\Filament\Forms\Components\SeoSection;
 use App\Filament\Resources\Organizations\OrganizationResource;
 use App\Models\LegalDocument;
 use App\Models\Organization;
@@ -62,6 +63,7 @@ class InternationalInstrumentForm
                         ->visibility('private')->acceptedFileTypes(['application/pdf'])->maxSize(20480)->preventFilePathTampering(),
                 ]),
             ]),
+            SeoSection::make(),
         ]);
     }
 }

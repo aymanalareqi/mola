@@ -22,6 +22,7 @@ use Spatie\Translatable\HasTranslations;
 ])]
 class LegalDocument extends Model
 {
+    use Concerns\HasSeo;
     use HasTranslations;
 
     public const string CONSTITUTION = 'constitution';

@@ -6,7 +6,7 @@
     $toolClass = 'grid min-h-12 place-items-center rounded-lg border border-[#e7e7e7] bg-white px-5 py-2 text-center font-medium hover:bg-site-paper focus-visible:outline-2 focus-visible:outline-site-red';
 @endphp
 
-<x-site.layout :title="$document->title">
+<x-site.layout :seo-record="$document" :title="$document->title">
     <div class="constitution-reader site-container py-9">
         <x-site.page-heading class="site-page-heading--ministry print:hidden">
             {{ __('website.navigation.legislation') }}

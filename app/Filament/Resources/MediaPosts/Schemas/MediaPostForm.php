@@ -4,6 +4,7 @@ namespace App\Filament\Resources\MediaPosts\Schemas;
 
 use App\Enums\MediaPostStatus;
 use App\Filament\Forms\Components\AppRichEditor;
+use App\Filament\Forms\Components\SeoSection;
 use App\Filament\Schemas\VideoSourceFields;
 use App\Models\MediaPost;
 use Filament\Forms\Components\DatePicker;
@@ -66,6 +67,7 @@ class MediaPostForm
                 ]),
             ]),
             ...($type === MediaPost::TYPE_NEWS ? [self::attachments()] : []),
+            SeoSection::make(),
         ]);
     }
 

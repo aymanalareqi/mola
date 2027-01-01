@@ -1,4 +1,4 @@
-@props(['navigation' => null, 'searchTerm' => null, 'searchScope' => 'all'])
+@props(['seoRecord' => null, 'navigation' => null, 'searchTerm' => null, 'searchScope' => 'all'])
 @use(App\Support\SiteNavigation)
 @use(App\Support\SiteSettings)
 @use(Mcamara\LaravelLocalization\Facades\LaravelLocalization)
@@ -14,7 +14,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ isset($title) ? $title.' | '.$siteName : $siteName }}</title>
+        <x-site.seo :settings="$siteSettings" :record="$seoRecord" :page-title="$title ?? null" />
         <link rel="icon" type="image/svg+xml" href="{{ asset('images/mola/emblem.svg') }}">
         @foreach (LaravelLocalization::getSupportedLanguagesKeys() as $locale)
             <link rel="alternate" hreflang="{{ $locale }}" href="{{ LaravelLocalization::getLocalizedURL($locale === 'ar' ? false : $locale, request()->url(), [], true) }}">

@@ -14,6 +14,7 @@ final class SiteSettings
     public const string CHAT_URL_PATTERN = '~\Ahttps://(?:www\.)?tawk\.to/chat/[a-zA-Z0-9]+/[a-zA-Z0-9]+(?:\?[^\s#]*)?\z~';
 
     private const array GROUPS = [
+        'seo' => ['seo_pages'],
         'general' => ['site_name', 'footer_description', 'header_logo', 'footer_logo'],
         'contact' => ['address', 'working_hours', 'email', 'phones', 'map_url'],
         'social' => ['social_links'],
@@ -103,6 +104,7 @@ final class SiteSettings
     private static function defaults(): array
     {
         return [
+            'seo_pages' => [],
             'site_name' => ['ar' => Lang::get('website.brand.name', [], 'ar'), 'en' => Lang::get('website.brand.name', [], 'en')],
             'footer_description' => ['ar' => Lang::get('website.footer.description', [], 'ar'), 'en' => Lang::get('website.footer.description', [], 'en')],
             'chat_urls' => Config::array('services.tawk.chat_urls'),

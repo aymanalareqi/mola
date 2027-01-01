@@ -15,6 +15,7 @@ use Spatie\Translatable\HasTranslations;
 #[Fillable(['slug', 'title', 'description', 'thumbnail_path', 'video_path', 'youtube_id', 'status', 'published_at'])]
 class GalleryVideo extends Model
 {
+    use Concerns\HasSeo;
     use HasTranslations;
 
     public const string FILE_DIRECTORY = 'media/videos/files';

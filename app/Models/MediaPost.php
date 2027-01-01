@@ -22,6 +22,7 @@ use Spatie\Translatable\HasTranslations;
 #[Fillable(['type', 'title', 'summary', 'body', 'slug', 'cover_path', 'published_at', 'status', 'event_on', 'news_images', 'news_videos'])]
 class MediaPost extends Model
 {
+    use Concerns\HasSeo;
     use HasTranslations;
 
     public const string TYPE_NEWS = 'news';

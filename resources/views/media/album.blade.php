@@ -14,7 +14,7 @@
     }
 @endphp
 
-<x-site.layout :title="$album->title">
+<x-site.layout :seo-record="$album" :title="$album->title">
     <div class="site-container py-6 sm:py-9">
         <x-site.gallery-heading section="photos" :title="$album->title" />
 

@@ -47,7 +47,7 @@
     });
 @endphp
 
-<x-site.layout :title="$document->title">
+<x-site.layout :seo-record="$document" :title="$document->title">
     <div class="law-reader site-container space-y-4 py-9">
         <x-site.page-heading class="site-page-heading--ministry mb-8 print:border-0 print:bg-none print:px-0">
             <x-slot:breadcrumb>

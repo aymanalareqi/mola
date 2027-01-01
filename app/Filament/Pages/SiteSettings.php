@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\AdminNavigationGroup;
 use App\Filament\Forms\Components\AppRichEditor;
+use App\Filament\Forms\Components\SeoSection;
 use App\Filament\Forms\Components\SvgUpload;
 use App\Models\Admin;
 use App\Models\Publication;
@@ -56,6 +57,7 @@ class SiteSettings extends Page
         'chat' => ['Live chat', 'chatForm'],
         'navigation' => ['Navigation', 'navigationForm'],
         'homepage' => ['Homepage', 'homepageForm'],
+        'seo' => ['SEO settings', 'seoForm'],
     ];
 
     public static function getNavigationLabel(): string
@@ -115,6 +117,26 @@ class SiteSettings extends Page
                     );
                 }, array_keys(self::TABS), self::TABS),
             ),
+        ]);
+    }
+
+    public function seoForm(Schema $schema): Schema
+    {
+        $options = ['default' => __('Site defaults')] + array_filter(
+            SiteNavigation::defaultDestinations(),
+            fn ($key) => ! str_starts_with($key, 'ministry.') && $key !== 'legislation.index',
+            ARRAY_FILTER_USE_KEY,
+        );
+
+        return $schema->statePath('data.seo')->components([
+            Repeater::make('seo_pages')->label(__('SEO settings'))->defaultItems(0)
+                ->addActionLabel(__('Add page settings'))->collapsed()->reorderable(false)
+                ->itemLabel(fn (array $state) => $options[$state['route'] ?? ''] ?? __('Page'))
+                ->schema([
+                    Select::make('route')->label(__('Page'))->options($options)->required()->searchable()
+                        ->distinct()->disableOptionsWhenSelectedInSiblingRepeaterItems()->live(),
+                    ...SeoSection::fields(settings: true),
+                ]),
         ]);
     }
 

@@ -2,7 +2,7 @@
 @use(App\Support\PublicUrl)
 @use(Illuminate\Support\Facades\Storage)
 
-<x-site.layout :title="$article->title">
+<x-site.layout :seo-record="$article" :title="$article->title">
     <div class="site-container py-9">
         <x-site.page-heading class="site-page-heading--ministry">
             <x-slot:breadcrumb>

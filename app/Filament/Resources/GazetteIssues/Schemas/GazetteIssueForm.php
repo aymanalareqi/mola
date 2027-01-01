@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\GazetteIssues\Schemas;
 
 use App\Filament\Forms\Components\AppRichEditor;
+use App\Filament\Forms\Components\SeoSection;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
@@ -60,6 +61,7 @@ class GazetteIssueForm
                         'url' => null,
                     ]),
             ]),
+            SeoSection::make(),
         ]);
     }
 }

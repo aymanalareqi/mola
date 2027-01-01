@@ -150,7 +150,7 @@ final class SiteNavigation
     }
 
     /** @return array<string, string> */
-    private static function defaultDestinations(): array
+    public static function defaultDestinations(): array
     {
         $routes = [];
         foreach (self::defaults() as $groups) {

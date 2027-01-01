@@ -1,7 +1,7 @@
 @use(App\Support\PublicUrl)
 @use(Illuminate\Support\Facades\Date)
 
-<x-site.layout :title="__('website.gazette.archive')">
+<x-site.layout :seo-record="(is_string($selectedIssue) ? $issues->first() : null)" :title="__('website.gazette.archive')">
     <div class="site-container pt-9 pb-[72px]">
         <x-site.page-heading class="site-page-heading--gazette">
             {{ __('website.navigation.official_gazette') }}

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\MediaGallery\Schemas;
 
 use App\Enums\MediaPostStatus;
 use App\Filament\Forms\Components\AppRichEditor;
+use App\Filament\Forms\Components\SeoSection;
 use App\Filament\Schemas\VideoSourceFields;
 use App\Models\GalleryVideo;
 use Filament\Forms\Components\DateTimePicker;
@@ -44,6 +45,7 @@ class GalleryForm
                     $video ? 'media/videos/thumbnails' : 'media/albums/covers')->imagePreviewHeight('160'),
             ]),
             ...($video ? [] : [self::photos()]),
+            SeoSection::make(),
         ]);
     }
 

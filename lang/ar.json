@@ -1,4 +1,13 @@
 {
+    "SEO settings": "تحسين محركات البحث (SEO)",
+    "Meta title": "عنوان محركات البحث",
+    "Meta description": "وصف الصفحة",
+    "Meta keywords": "الكلمات المفتاحية",
+    "Social sharing image": "صورة المشاركة",
+    "Recommended size 1200 × 630 pixels.": "المقاس المقترح 1200 × 630 بكسل.",
+    "Leave blank to use the page title.": "اتركه فارغًا لاستخدام عنوان الصفحة.",
+    "Site defaults": "الإعدادات الافتراضية للموقع",
+    "Add page settings": "إضافة إعدادات صفحة",
     "Subunits": "الوحدات الفرعية",
     "Add subunit": "إضافة وحدة فرعية",
     "Move department": "نقل الإدارة",

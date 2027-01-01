@@ -13,6 +13,7 @@ use Spatie\Translatable\HasTranslations;
 #[Fillable(['slug', 'title', 'summary', 'icon_path', 'sort_order', 'published', 'content'])]
 class ContentPage extends Model
 {
+    use Concerns\HasSeo;
     use HasTranslations;
 
     public const string MINISTRY_OVERVIEW = 'ministry-overview';

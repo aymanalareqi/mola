@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MinistryOverview\Schemas;
 
 use App\Enums\MinistryPage;
+use App\Filament\Forms\Components\SeoSection;
 use App\Filament\Forms\Components\SvgUpload;
 use App\Mason\MinistrySection;
 use App\Models\ContentPage;
@@ -56,6 +57,7 @@ class MinistryOverviewForm
                     ->bricks(Arr::except(MinistrySection::bricks(), ['empty']))
                     ->previewLayout('mason.preview')->columnSpanFull(),
             ]),
+            SeoSection::make(),
         ]);
     }
 

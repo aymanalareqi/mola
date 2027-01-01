@@ -14,6 +14,7 @@ use Spatie\Translatable\HasTranslations;
 #[Fillable(['slug', 'title', 'description', 'cover_path', 'status', 'published_at'])]
 class GalleryAlbum extends Model
 {
+    use Concerns\HasSeo;
     use HasTranslations;
 
     /** @var list<string> */

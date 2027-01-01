@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\LegalDocuments\Schemas;
 
 use App\Enums\LegalCatalog;
+use App\Filament\Forms\Components\SeoSection;
 use App\Filament\Resources\Organizations\OrganizationResource;
 use App\Filament\Resources\Organizations\Schemas\OrganizationForm;
 use App\Models\LegalDocument;
@@ -76,6 +77,7 @@ class LegalPublicationForm
                         ->visibility('private')->acceptedFileTypes(['application/pdf'])->maxSize(20480)->preventFilePathTampering(),
                 ]),
             ]),
+            SeoSection::make(),
         ]);
     }
 
