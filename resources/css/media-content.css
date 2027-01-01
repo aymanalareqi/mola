@@ -10,13 +10,67 @@
     & strong, & b { font-weight: 700; }
     & em, & i { font-style: italic; }
     & a[href] { color: var(--color-site-red, inherit); text-decoration: underline; text-underline-offset: 0.2em; }
-    & ul, & ol { padding-inline-start: 1.6em; }
-    & ul { list-style-type: disc; }
-    & ol { list-style-type: decimal; }
-    & li + li, & li > * + * { margin-block-start: 0.35em; }
+    & li > * + * { margin-block-start: 0.35em; }
     & blockquote {
         border-inline-start: 3px solid var(--color-site-gold, currentColor);
         padding-inline-start: 1em;
         font-weight: 500;
+    }
+}
+
+/* Keep native list-item counters, including nested lists and ol[start]. */
+:is(:is(.media-content, .fi-fo-rich-editor .tiptap) :is(ol, ul), .site-content-list) {
+    --marker-width: 2rem;
+    --marker-height: 2.625rem;
+    --marker-gap: 1rem;
+    list-style: none;
+    padding-inline-start: 0;
+
+    @variant md {
+        --marker-gap: 1.75rem;
+    }
+
+    & > li {
+        position: relative;
+        isolation: isolate;
+        min-block-size: var(--marker-height);
+        padding-inline-start: calc(var(--marker-width) + var(--marker-gap));
+        overflow-wrap: anywhere;
+    }
+
+    & > li + li { margin-block-start: 0.875rem; }
+
+    & > li::before, & > li::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        inline-size: var(--marker-width);
+        block-size: var(--marker-height);
+        pointer-events: none;
+    }
+
+    & > li::before {
+        z-index: -1;
+        border-radius: 9px;
+        background: #ede2cd;
+        transform: skewY(8deg);
+    }
+
+    &:dir(rtl) > li::before { transform: skewY(-8deg); }
+
+    &:is(ol) > li::after {
+        content: counter(list-item);
+        display: grid;
+        place-items: center;
+        color: var(--color-site-red, #c8102e);
+        font-size: 1.5rem;
+        font-weight: 500;
+        line-height: 1;
+        overflow-wrap: normal;
+    }
+
+    &:is(ul) > li::after {
+        background: radial-gradient(circle, var(--color-site-red, #c8102e) 4px, transparent 4.5px);
     }
 }

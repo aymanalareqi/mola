@@ -19,7 +19,7 @@
                     </section>
                     <section>
                         <h2 class="text-xl font-bold leading-8 text-site-night">{{ __('website.gazette.responsibilities') }}</h2>
-                        <ul class="list-disc space-y-1 ps-6">
+                        <ul class="site-content-list mt-4">
                             @foreach (['publication', 'documentation', 'preparation', 'archiving', 'access', 'awareness'] as $responsibility)
                                 <li>
                                     <strong>{{ __('website.gazette.responsibility.'.$responsibility) }}</strong>

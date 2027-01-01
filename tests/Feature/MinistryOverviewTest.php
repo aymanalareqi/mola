@@ -6,6 +6,7 @@ use App\Filament\Resources\MinistryOverview\Pages\CreateMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\EditMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\ListMinistryOverview;
 use App\Mason\Ministry\BiographySection;
+use App\Mason\Ministry\NumberedListSection;
 use App\Mason\Ministry\OrganizationSection;
 use App\Mason\Ministry\TextSection;
 use App\Mason\Ministry\ValuesSection;
@@ -673,3 +674,28 @@ it('keeps gallery and video blocks after the text inside the shared article', fu
         ], false);
     }
 })->with([['custom-media', 'custom-media'], ['minister-biography', 'biography']]);
+
+it('edits existing ministry mandates as lists and preserves the other language', function (): void {
+    $this->withoutVite();
+    Filament::setCurrentPanel('admin');
+    Filament::bootCurrentPanel();
+    $admin = Admin::create(['name' => 'Editor', 'email' => 'lists@example.test', 'password' => 'test-password']);
+    $admin->assignRole(Role::findOrCreate(Admin::SUPER_ADMIN_ROLE, Admin::GUARD));
+    $this->actingAs($admin, Admin::GUARD);
+    $page = ContentPage::create([
+        'slug' => MinistryPage::Mandates->value, 'title' => ['ar' => 'اختصاصات الوزارة'], 'published' => true,
+        'content' => [['type' => 'masonBrick', 'attrs' => ['id' => NumberedListSection::getId(), 'config' => [
+            'title' => ['ar' => 'الاختصاصات'],
+            'body' => ['ar' => "الأول\r\n\r\nالثاني", 'en' => "One\nTwo"],
+        ]]]],
+    ]);
+    $config = $page->masonContent()[0]['attrs']['config'];
+    expect($config['body']['ar'])->toBe('<ol><li><p>الأول</p></li><li><p>الثاني</p></li></ol>');
+    Livewire::test(EditMinistryOverview::class, ['record' => $page->getRouteKey()])
+        ->callAction(TestAction::make('handleBrick')->schemaComponent('content')->arguments([
+            'id' => NumberedListSection::getId(), 'mode' => 'edit', 'blockIndex' => 0, 'config' => $config,
+        ]), ['body.ar' => '<ul><li><p>نقطة</p></li></ul>'])
+        ->assertHasNoActionErrors()->call('save')->assertHasNoFormErrors();
+    $this->get('/ministry/mandates')->assertOk()->assertSee('<ul><li><p>نقطة</p></li></ul>', false);
+    $this->get('/en/ministry/mandates')->assertOk()->assertSee('<ol><li><p>One</p></li><li><p>Two</p></li></ol>', false);
+});

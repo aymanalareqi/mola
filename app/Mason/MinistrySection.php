@@ -105,7 +105,9 @@ abstract class MinistrySection extends Brick
         if (is_array($body) && is_string($id) && self::hasRichBody($id)) {
             foreach ($body as $locale => $value) {
                 if (is_string($value) && ! MediaContent::isRichText($value)) {
-                    $block['attrs']['config']['body'][$locale] = self::legacyParagraphs($value, $id === Ministry\BiographySection::getId());
+                    $block['attrs']['config']['body'][$locale] = $id === Ministry\NumberedListSection::getId()
+                        ? Ministry\NumberedListSection::fromLines($value)
+                        : self::legacyParagraphs($value, $id === Ministry\BiographySection::getId());
                 }
             }
         }
@@ -118,6 +120,7 @@ abstract class MinistrySection extends Brick
         return in_array($id, [
             Ministry\TextSection::getId(),
             Ministry\PortraitSection::getId(),
+            Ministry\NumberedListSection::getId(),
             Ministry\BiographySection::getId(),
         ], true);
     }
@@ -144,6 +147,9 @@ abstract class MinistrySection extends Brick
         $body = self::hasRichBody(static::getId())
             ? AppRichEditor::make('body')
             : Textarea::make('body')->rows(5);
+        if (static::LAYOUT === 'numbered') {
+            $body->toolbarButtons([['orderedList', 'bulletList'], ['bold', 'italic'], ['undo', 'redo']]);
+        }
         $itemBody = static::LAYOUT === 'biography'
             ? AppRichEditor::make('body')->basic()
             : Textarea::make('body');

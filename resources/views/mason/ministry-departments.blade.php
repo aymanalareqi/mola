@@ -25,7 +25,7 @@
                     <h3 class="text-lg font-bold wrap-break-word text-site-night">{{ $sector['title'] }}</h3>
                 </div>
                 @if ($sector['units'] !== [])
-                    <ul class="mt-4 grid list-disc gap-2 border-t border-site-border pt-4 ps-5 text-site-muted marker:text-site-red">
+                    <ul class="site-content-list mt-4 border-t border-site-border pt-4 text-site-muted">
                         @foreach ($sector['units'] as $unit)
                             <li class="wrap-break-word">{{ $unit }}</li>
                         @endforeach

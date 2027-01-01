@@ -94,14 +94,9 @@
                 </ul>
                 @break
             @case('numbered')
-                <ol class="grid gap-3.5">
-                    @foreach ($lines($body) as $line)
-                        <li class="flex items-start gap-4 text-lg leading-[1.8] font-medium text-site-ink md:gap-7 md:text-xl">
-                            <span class="relative isolate grid min-h-[42px] min-w-8 shrink-0 place-items-center text-2xl leading-none text-site-red before:absolute before:inset-0 before:-z-10 before:rounded-[9px] before:bg-[#ede2cd] rtl:before:skew-y-[-8deg] ltr:before:skew-y-[8deg]" aria-hidden="true">{{ $loop->iteration }}</span>
-                            <span class="min-w-0 wrap-break-word md:rtl:text-justify">{{ $line }}</span>
-                        </li>
-                    @endforeach
-                </ol>
+                <div class="ministry-prose text-lg leading-[1.8] font-medium text-site-ink md:text-xl">
+                    {{ MediaContent::render($body) }}
+                </div>
                 @break
             @case('departments')
                 @include('mason.ministry-departments')
