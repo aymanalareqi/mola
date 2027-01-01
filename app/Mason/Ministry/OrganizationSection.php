@@ -6,7 +6,6 @@ use App\Mason\MinistrySection;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
@@ -52,12 +51,69 @@ final class OrganizationSection extends MinistrySection
                 ->modalHeading(__('Delete this sector and its departments?')))
             ->schema([
                 self::nameField('title', __('Sector name'), live: true),
-                Repeater::make('units')->label(__('Departments in this sector'))->defaultItems(0)
-                    ->addActionLabel(__('Add department'))->partiallyRenderAfterActionsCalled(false)
-                    ->extraAttributes(['class' => 'organization-names'])
-                    ->compact()->table([TableColumn::make(__('Department name'))->hiddenHeaderLabel()])
-                    ->schema([self::nameField('name', __('Department name'), hiddenLabel: true)]),
+                self::departments(),
             ]);
+    }
+
+    private static function departments(bool $nested = false): Repeater
+    {
+        return Repeater::make($nested ? 'children' : 'units')
+            ->label($nested ? __('Subunits') : __('Departments in this sector'))
+            ->addActionLabel($nested ? __('Add subunit') : __('Add department'))
+            ->defaultItems(0)->collapsed()->compact()->truncateItemLabel(false)
+            ->itemLabel(fn (array $state) => self::localized($state['name'] ?? null) ?: __('Department name'))
+            ->partiallyRenderAfterActionsCalled(false)
+            ->extraItemActions($nested ? [] : [self::moveDepartment()])
+            ->deleteAction(fn (Action $action) => $action->requiresConfirmation())
+            ->schema(fn (): array => [
+                self::nameField('name', __('Department name'), live: true),
+                self::departments(true),
+            ]);
+    }
+
+    /** @return array<string, string> */
+    private static function sectorOptions(Repeater $component): array
+    {
+        $current = $component->getContainer()->getStatePath(false);
+        $tree = $component->getParentRepeater()->getParentRepeater();
+        $options = [];
+        foreach ($tree->getRawState() ?? [] as $officeId => $office) {
+            foreach ($office['sectors'] ?? [] as $sectorId => $sector) {
+                $name = self::localized($sector['title'] ?? null);
+                if ((string) $sectorId !== $current && filled($name)) {
+                    $options[$officeId.':'.$sectorId] = self::localized($office['name'] ?? null).' / '.$name;
+                }
+            }
+        }
+
+        return $options;
+    }
+
+    private static function moveDepartment(): Action
+    {
+        return Action::make('moveDepartment')->label(__('Move department'))->icon(Heroicon::OutlinedArrowsRightLeft)
+            ->tooltip(__('Move department'))->visible(fn (Repeater $component) => self::sectorOptions($component) !== [])
+            ->schema(fn (Repeater $component) => [
+                Select::make('sector')->label(__('Destination sector'))->required()->searchable()
+                    ->options(self::sectorOptions($component)),
+            ])
+            ->action(function (Repeater $component, array $arguments, array $data): void {
+                $sectors = $component->getParentRepeater();
+                $tree = $sectors->getParentRepeater();
+                $offices = $tree->getRawState();
+                $office = $sectors->getContainer()->getStatePath(false);
+                $sector = $component->getContainer()->getStatePath(false);
+                $item = $arguments['item'];
+                if (! isset(self::sectorOptions($component)[$data['sector']], $offices[$office]['sectors'][$sector]['units'][$item])) {
+                    return;
+                }
+
+                [$targetOffice, $targetSector] = explode(':', $data['sector'], 2);
+                $offices[$targetOffice]['sectors'][$targetSector]['units'][(string) str()->uuid()] = $offices[$office]['sectors'][$sector]['units'][$item];
+                unset($offices[$office]['sectors'][$sector]['units'][$item]);
+                $tree->rawState($offices);
+                $tree->callAfterStateUpdated();
+            });
     }
 
     private static function moveSector(): Action
@@ -102,9 +158,9 @@ final class OrganizationSection extends MinistrySection
         return $options;
     }
 
-    private static function nameField(string $key, string $label, bool $hiddenLabel = false, bool $live = false): Component
+    private static function nameField(string $key, string $label, bool $live = false): Component
     {
-        return TextInput::make($key)->label($label)->hiddenLabel($hiddenLabel)->placeholder($label)
+        return TextInput::make($key)->label($label)->placeholder($label)
             ->maxLength(255)->live(onBlur: true, condition: $live)
             ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'));
     }
@@ -158,19 +214,5 @@ final class OrganizationSection extends MinistrySection
         }
 
         return array_values($rows);
-    }
-
-    /** @return list<string> */
-    public static function localizedNames(mixed $rows): array
-    {
-        $names = [];
-        foreach (is_array($rows) ? $rows : [] as $row) {
-            $name = self::localized($row['name'] ?? null);
-            if (filled($name)) {
-                $names[] = $name;
-            }
-        }
-
-        return $names;
     }
 }

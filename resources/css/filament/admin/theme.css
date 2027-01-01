@@ -27,14 +27,3 @@
         @apply ps-1.5;
     }
 }
-
-/* Keep each name between its drag handle and delete button on small screens. */
-@container (width < 32rem) {
-    .fi-fo-table-repeater.organization-names > table > tbody > tr {
-        @apply flex items-center gap-2 p-2;
-
-        & > td:has(input) {
-            @apply min-w-0 flex-1;
-        }
-    }
-}

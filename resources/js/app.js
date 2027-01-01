@@ -5,6 +5,7 @@ import 'swiper/css';
 import 'swiper/css/effect-fade';
 
 import './card-motion';
+import './organization-chart';
 
 const carouselAutoplay = { delay: 5000, disableOnInteraction: false };
 

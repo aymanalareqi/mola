@@ -1,4 +1,8 @@
 {
+    "website.ministry.chart_search": "Search the organization chart",
+    "website.ministry.chart_expand": "Expand all",
+    "website.ministry.chart_collapse": "Collapse all",
+    "website.ministry.chart_empty": "No matching results",
     "website.decisions.search": "Search decisions…",
     "website.decisions.category": "Decision category",
     "website.decisions.date": "Issue date",

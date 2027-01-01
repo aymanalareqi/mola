@@ -1,4 +1,8 @@
 {
+    "website.ministry.chart_search": "ابحث في الهيكل التنظيمي",
+    "website.ministry.chart_expand": "توسيع الكل",
+    "website.ministry.chart_collapse": "طي الكل",
+    "website.ministry.chart_empty": "لا توجد نتائج مطابقة",
     "website.decisions.search": "ابحث في القرارات…",
     "website.decisions.category": "تصنيف القرار",
     "website.decisions.date": "تاريخ الإصدار",

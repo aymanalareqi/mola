@@ -398,3 +398,19 @@ html:has(.site-gazette-dialog:modal) {
         }
     }
 }
+
+[data-org-chart] {
+    & summary::-webkit-details-marker { display: none; }
+    & details[open] > summary > span:last-child[aria-hidden],
+    & [data-office][aria-expanded=true] > [aria-hidden] { transform: rotate(180deg); }
+    & h3:has([aria-expanded=false])::after { display: none; }
+    & [data-match] { background: #fcf0db; color: var(--color-site-red); border-radius: .25rem; }
+    & [hidden] { display: none; }
+    &[data-filtered] .organization-offices { display: block; }
+    &[data-filtered] .organization-office:not([hidden]) { display: block; }
+    &[data-filtered] ol { display: block; }
+    &[data-filtered] ol > li { padding-top: .75rem; }
+    &[data-filtered] ol::before, &[data-filtered] ol > li::before,
+    &[data-filtered] .organization-offices::before, &[data-filtered] .organization-office::before,
+    &[data-filtered] .organization-office::after, &[data-filtered] h3::before { display: none; }
+}

@@ -354,7 +354,7 @@ it('edits the legacy organizational chart as ordered bilingual offices, sectors 
 
     $sector = $config['leadership'][0]['sectors'][0];
     $sector['units'] = array_reverse($sector['units']);
-    $sector['units'][] = ['name' => ['ar' => 'العقود']];
+    $sector['units'][] = ['name' => ['ar' => 'العقود'], 'children' => [['name' => ['ar' => 'مراجعة العقود', 'en' => 'Contract review']]]];
     Livewire::test(EditMinistryOverview::class, ['record' => $page->id])
         ->callAction(TestAction::make('handleBrick')->schemaComponent('content')->arguments([
             'id' => OrganizationSection::getId(), 'mode' => 'edit', 'blockIndex' => 0, 'config' => $config,
@@ -394,6 +394,25 @@ it('edits the legacy organizational chart as ordered bilingual offices, sectors 
         ->and($moved[0]['sectors'][1])->toEqual($saved['leadership'][1]['sectors'][0]);
     $this->get('/en/ministry/organization')->assertOk()
         ->assertSeeTextInOrder(['Office', 'New sector', 'First sector', 'Opinions', 'Legislation', 'العقود', 'Council']);
+
+    $editor = Livewire::test(EditMinistryOverview::class, ['record' => $page->id])
+        ->mountAction(TestAction::make('handleBrick')->schemaComponent('content')->arguments([
+            'id' => OrganizationSection::getId(), 'mode' => 'edit', 'blockIndex' => 0,
+            'config' => $page->masonContent()[0]['attrs']['config'],
+        ]));
+    $offices = $editor->get('mountedActions.0.data.leadership');
+    $office = array_key_first($offices);
+    [$target, $source] = array_keys($offices[$office]['sectors']);
+    $unit = array_key_last($offices[$office]['sectors'][$source]['units']);
+    $editor->callAction(TestAction::make('moveDepartment')->schemaComponent("leadership.{$office}.sectors.{$source}.units")
+        ->arguments(['item' => $unit]), ['sector' => $office.':'.$target])
+        ->assertHasNoActionErrors()->callMountedAction()->assertHasNoActionErrors()
+        ->call('save')->assertHasNoFormErrors();
+
+    $sectors = $page->refresh()->masonContent()[0]['attrs']['config']['leadership'][0]['sectors'];
+    expect($sectors[1]['units'])->toHaveCount(2)
+        ->and($sectors[0]['units'][0]['children'][0]['name']['en'])->toBe('Contract review');
+    $this->get('/en/ministry/organization')->assertOk()->assertSeeTextInOrder(['New sector', 'Contract review', 'First sector']);
 });
 
 it('requires Arabic names when adding an organizational chart', function (): void {
