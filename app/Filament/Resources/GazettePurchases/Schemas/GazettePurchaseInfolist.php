@@ -24,12 +24,12 @@ class GazettePurchaseInfolist
                     TextEntry::make('reference')->label(__('Purchase reference'))->copyable(),
                     TextEntry::make('status')->label(__('Status'))->badge(),
                 ]),
-                Section::make(__('Transfer details'))->key('transferDetails')->columns(2)->schema([
+                Section::make(__('Payment details'))->key('transferDetails')->columns(2)->schema([
                     TextEntry::make('amount')->label(__('Price'))->state(fn (GazettePurchase $record): string => $record->amountLabel()),
-                    TextEntry::make('payment_method_name')->label(__('Payment method')),
-                    TextEntry::make('transfer_reference')->label(__('Transfer reference'))->copyable(),
-                    TextEntry::make('transfer_receipt_path')->label(__('Transfer receipt'))->formatStateUsing(fn (): string => __('Receipt attached'))
-                        ->placeholder(__('No transfer receipt attached')),
+                    TextEntry::make('payment_method_name')->label(__('Payment method'))->state(fn (GazettePurchase $record): string => $record->paymentLabel()),
+                    TextEntry::make('transfer_reference')->label(__('Payment reference'))->copyable()->visible(fn (GazettePurchase $record): bool => filled($record->transfer_reference)),
+                    TextEntry::make('transfer_receipt_path')->label(__('Bank deposit receipt'))->formatStateUsing(fn (): string => __('Receipt attached'))
+                        ->placeholder(__('No deposit receipt attached')),
                 ])->footerActions([self::downloadTransferReceipt()]),
             ]),
             Group::make()->schema([
@@ -47,7 +47,7 @@ class GazettePurchaseInfolist
 
     private static function downloadTransferReceipt(): Action
     {
-        return Action::make('downloadTransferReceipt')->label(__('Download transfer receipt'))->authorize('view')
+        return Action::make('downloadTransferReceipt')->label(__('Download deposit receipt'))->authorize('view')
             ->visible(fn (GazettePurchase $record): bool => filled($record->transfer_receipt_path))
             ->action(function (GazettePurchase $record): StreamedResponse {
                 Gate::forUser(Filament::auth()->user())->authorize('view', $record);

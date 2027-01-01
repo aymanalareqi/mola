@@ -20,14 +20,14 @@ class ViewGazettePurchase extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('approve')->label(__('Confirm transfer'))->authorize('update')
+            Action::make('approve')->label(__('Confirm payment'))->authorize('update')
                 ->visible(fn (GazettePurchase $record): bool => $record->status === GazettePurchaseStatus::Pending)
                 ->requiresConfirmation()
-                ->modalSubmitActionLabel(__('Confirm transfer'))
-                ->modalDescription(__('Confirm only after checking the received amount and transfer reference.'))
+                ->modalSubmitActionLabel(__('Confirm payment'))
+                ->modalDescription(__('Check the deposit receipt and the amount received before confirming payment.'))
                 ->action(function (GazettePurchase $record): void {
                     if ($record->issue->downloadablePath() === null) {
-                        Notification::make()->danger()->title(__('Upload the issue PDF before confirming the transfer.'))->send();
+                        Notification::make()->danger()->title(__('Upload the issue PDF before confirming payment.'))->send();
 
                         return;
                     }
@@ -37,10 +37,10 @@ class ViewGazettePurchase extends ViewRecord
                             $this->sendInvoice($record);
                         }
                     } catch (UniqueConstraintViolationException) {
-                        Notification::make()->danger()->title(__('This transfer reference has already been confirmed.'))->send();
+                        Notification::make()->danger()->title(__('This payment reference has already been confirmed.'))->send();
                     }
                 }),
-            Action::make('reject')->label(__('Reject transfer'))->authorize('update')->color('danger')
+            Action::make('reject')->label(__('Reject payment'))->authorize('update')->color('danger')
                 ->visible(fn (GazettePurchase $record): bool => $record->status === GazettePurchaseStatus::Pending)
                 ->requiresConfirmation()
                 ->action(fn (GazettePurchase $record) => $this->review($record, GazettePurchaseStatus::Rejected)),
@@ -58,9 +58,9 @@ class ViewGazettePurchase extends ViewRecord
         $updated = GazettePurchaseReview::decide($purchase, $admin, $decision);
         $purchase->refresh();
         if (! $updated) {
-            Notification::make()->warning()->title(__('This transfer has already been reviewed.'))->send();
+            Notification::make()->warning()->title(__('This payment has already been reviewed.'))->send();
         } elseif ($decision === GazettePurchaseStatus::Rejected) {
-            Notification::make()->success()->title(__('Transfer rejected'))->send();
+            Notification::make()->success()->title(__('Payment rejected'))->send();
         }
 
         return $updated;
@@ -71,7 +71,7 @@ class ViewGazettePurchase extends ViewRecord
         if (GazettePurchaseReview::sendInvoice($purchase)) {
             Notification::make()->success()->title(__('Invoice and download link sent'))->send();
         } else {
-            Notification::make()->warning()->title(__('Transfer confirmed. The invoice email can be retried.'))->send();
+            Notification::make()->warning()->title(__('Payment confirmed. The invoice email can be retried.'))->send();
         }
 
         $purchase->refresh();

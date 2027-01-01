@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['code', 'name', 'instructions', 'published', 'sort_order'])]
+#[Fillable(['code', 'name', 'instructions', 'published', 'sort_order', 'is_bank_deposit'])]
 class PaymentMethod extends Model
 {
     use HasTranslations;
@@ -26,7 +26,8 @@ class PaymentMethod extends Model
     #[Scope]
     protected function available(Builder $query): void
     {
-        $query->where('published', true)->whereNotNull('instructions->ar')->where('instructions->ar', '!=', '');
+        $query->where('is_bank_deposit', true)->where('code', '!=', 'money-transfer')
+            ->where('published', true)->whereNotNull('instructions->ar')->where('instructions->ar', '!=', '');
     }
 
     /** @return HasMany<GazettePurchase, $this> */
@@ -37,6 +38,6 @@ class PaymentMethod extends Model
 
     protected function casts(): array
     {
-        return ['published' => 'boolean'];
+        return ['published' => 'boolean', 'is_bank_deposit' => 'boolean'];
     }
 }

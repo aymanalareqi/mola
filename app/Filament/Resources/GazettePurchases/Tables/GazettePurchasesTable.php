@@ -16,7 +16,7 @@ class GazettePurchasesTable
         return $table->columns([
             TextColumn::make('issue_title')->label(__('Gazette issue'))->searchable(),
             TextColumn::make('buyer_email')->label(__('Email address'))->searchable(),
-            TextColumn::make('transfer_reference')->label(__('Transfer reference'))->searchable(),
+            TextColumn::make('transfer_reference')->label(__('Payment reference'))->searchable(),
             TextColumn::make('amount')->label(__('Price'))->state(fn (GazettePurchase $record): string => $record->amountLabel()),
             TextColumn::make('status')->label(__('Status'))->badge(),
             TextColumn::make('created_at')->label(__('Created at'))->dateTime()->sortable(),

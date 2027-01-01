@@ -14,9 +14,9 @@ enum GazettePurchaseStatus: string implements HasColor, HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Pending => __('Awaiting transfer review'),
-            self::Approved => __('Transfer confirmed'),
-            self::Rejected => __('Transfer rejected'),
+            self::Pending => __('Awaiting payment review'),
+            self::Approved => __('Payment confirmed'),
+            self::Rejected => __('Payment rejected'),
         };
     }
 

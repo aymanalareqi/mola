@@ -46,13 +46,13 @@ it('makes seeded sample issues purchasable in development and preserves edited d
     $url = '/en/gazette/sample-gazette-212';
     $this->get('/en/gazette?issue=sample-gazette-212')->assertOk()->assertSee('aria-controls="gazette-purchase-dialog-', false)
         ->assertSee('action="'.url($url.'/purchase').'"', false)->assertSeeText('1000.00 YER')
-        ->assertSeeText('DEMO-MONEY-001')->assertSeeText('DEMO-BANK-001');
+        ->assertSeeText('Deposit at Al Qutaibi Islamic Bank')->assertSeeText('Attach a sample receipt')->assertDontSeeText('Money transfer');
     $this->get($url.'/purchase')->assertRedirect('/en/gazette?issue=sample-gazette-212&purchase=1');
     $this->get('/uploads/gazette/issues/sample-gazette-212.pdf')->assertNotFound();
 
     $issue = GazetteIssue::where('slug', 'sample-gazette-212')->sole();
     $issue->update(['price' => '150.00', 'currency_code' => 'USD']);
-    $method = PaymentMethod::where('code', 'money-transfer')->sole();
+    $method = PaymentMethod::where('code', 'qutaybi')->sole();
     $method->update(['published' => false]);
 
     $this->seed(GazetteIssueSeeder::class);
@@ -62,8 +62,30 @@ it('makes seeded sample issues purchasable in development and preserves edited d
         ->and($method->refresh()->published)->toBeFalse();
 });
 
-it('offers both configurable transfer methods and preserves edited payment instructions when reseeded', function (): void {
-    expect(PaymentMethod::orderBy('sort_order')->pluck('code')->all())->toBe(['money-transfer', 'bank-transfer'])
+it('only accepts published deposit banks with instructions and excludes legacy payments', function (): void {
+    Storage::fake('local');
+    $this->seed(GazetteIssueSeeder::class);
+    $detail = '/gazette?issue=sample-gazette-212';
+    $this->get($detail)->assertOk()->assertSeeText('اختر وسيلة الدفع')
+        ->assertSeeText('إيداع بنك القطيبي')->assertSeeText('إيداع بنك عدن الإسلامي')
+        ->assertSee('name="payment_method_id" x-model', false);
+    $legacy = PaymentMethod::create([
+        'code' => 'money-transfer', 'name' => ['ar' => 'حوالة مالية'], 'published' => true,
+        'instructions' => ['ar' => 'تعليمات قديمة'], 'is_bank_deposit' => false,
+    ]);
+    PaymentMethod::where('code', 'aden-islamic')->sole()->update(['published' => false]);
+    $this->get($detail)->assertOk()->assertSeeText('اختر وسيلة الدفع')->assertSeeText('إيداع بنك القطيبي')
+        ->assertDontSeeText('إيداع بنك عدن الإسلامي')->assertDontSeeText('حوالة مالية');
+    $this->post('/gazette/sample-gazette-212/purchase', [
+        'buyer_name' => 'Buyer', 'buyer_email' => 'buyer@example.test', 'payment_method_id' => $legacy->id,
+        'transfer_receipt' => UploadedFile::fake()->create('receipt.pdf', 10, 'application/pdf'),
+        'quote' => '1000.00 YER',
+    ])->assertSessionHasErrorsIn('gazettePurchase', 'payment_method_id');
+    expect(GazettePurchase::count())->toBe(0);
+});
+
+it('offers bank deposits and preserves edited payment instructions when reseeded', function (): void {
+    expect(PaymentMethod::orderBy('sort_order')->pluck('code')->all())->toBe(['qutaybi', 'aden-islamic'])
         ->and(PaymentMethod::available()->count())->toBe(0);
 
     Filament::setCurrentPanel('admin');
@@ -75,19 +97,19 @@ it('offers both configurable transfer methods and preserves edited payment instr
         $admin->givePermissionTo(Permission::findOrCreate($action.':PaymentMethod', Admin::GUARD));
     }
 
-    $method = PaymentMethod::where('code', 'bank-transfer')->sole();
+    $method = PaymentMethod::where('code', 'qutaybi')->sole();
     $this->get('/admin/payment-methods')->assertOk();
     $page = Livewire::test(ManagePaymentMethods::class);
     $page->callAction(TestAction::make('edit')->table($method), ['published' => true])
         ->assertHasActionErrors(['instructions.ar' => 'required']);
     $page->setActionData(['instructions.ar' => '<p><br></p>'])
         ->callMountedAction()->assertHasActionErrors(['instructions.ar' => 'required']);
-    $page->setActionData(['instructions' => ['ar' => 'تعليمات حوالة تجريبية', 'en' => '<p>Test <strong>transfer</strong> instructions</p>']])
+    $page->setActionData(['instructions' => ['ar' => 'تعليمات إيداع تجريبية', 'en' => '<p>Test <strong>deposit</strong> instructions</p>']])
         ->callMountedAction()->assertHasNoActionErrors();
 
     $this->seed(PaymentMethodSeeder::class);
     expect($method->fresh()->published)->toBeTrue()
-        ->and($method->fresh()->getTranslation('instructions', 'en'))->toBe('<p>Test <strong>transfer</strong> instructions</p>')
+        ->and($method->fresh()->getTranslation('instructions', 'en'))->toBe('<p>Test <strong>deposit</strong> instructions</p>')
         ->and(PaymentMethod::count())->toBe(2);
 });
 
@@ -107,10 +129,10 @@ it('records the quoted price, requires authorized transfer approval and restrict
         'pdf_path' => 'gazette/issues/fixture.pdf',
         'published' => true,
     ]);
-    $method = PaymentMethod::where('code', 'bank-transfer')->sole();
+    $method = PaymentMethod::where('code', 'qutaybi')->sole();
     $method->update(['published' => true, 'instructions' => [
         'ar' => "تعليمات تجريبية\n<em>نص حرفي</em>",
-        'en' => '<p onclick="badClick()">Test <strong>transfer</strong> instructions</p><ol><li>First step</li></ol><script>badScript()</script>',
+        'en' => '<p onclick="badClick()">Test <strong>deposit</strong> instructions</p><ol><li>First step</li></ol><script>badScript()</script>',
     ]]);
     $detail = '/en/gazette?issue=purchase-example';
     $url = '/en/gazette/purchase-example/purchase';
@@ -119,13 +141,13 @@ it('records the quoted price, requires authorized transfer approval and restrict
 
     $this->get($url)->assertRedirect($detail.'&purchase=1');
     $this->get($detail)->assertOk()->assertSee('action="'.url($url).'"', false)
-        ->assertSee('enctype="multipart/form-data"', false)->assertSeeText('Bank deposit or money transfer receipt')
+        ->assertSee('enctype="multipart/form-data"', false)->assertSeeText('Bank deposit receipt')
         ->assertDontSee('name="transfer_reference"', false)
         ->assertSee('name="transfer_receipt" type="file" required', false)
-        ->assertSeeText('Bank transfer')->assertSee('<strong>transfer</strong>', false)
+        ->assertSeeText('Deposit at Al Qutaibi Islamic Bank')->assertSee('<strong>deposit</strong>', false)
         ->assertSee('<ol><li>First step</li></ol>', false)->assertDontSee('badScript')->assertDontSee('badClick')
         ->assertDontSeeText('Money transfer')->assertSeeText('1500.00 YER');
-    $this->get('/gazette?issue=purchase-example')->assertOk()->assertSee('<em>نص حرفي</em>')->assertSeeText('إرسال الطلب');
+    $this->get('/gazette?issue=purchase-example')->assertOk()->assertSee('<em>نص حرفي</em>')->assertSeeText('إرسال الطلب')->assertSeeText('إيصال الإيداع البنكي')->assertDontSeeText('حوال');
     $input = [
         'buyer_name' => 'Test buyer',
         'buyer_email' => 'buyer@example.test',
@@ -186,7 +208,7 @@ it('records the quoted price, requires authorized transfer approval and restrict
     $this->actingAs($admin, Admin::GUARD);
     $receiptAction = TestAction::make('downloadTransferReceipt')->schemaComponent('transferDetails', 'infolist');
     Livewire::test(ViewGazettePurchase::class, ['record' => $purchase->id])
-        ->assertSeeText(__('Transfer details'))
+        ->assertSeeText(__('Payment details'))
         ->assertSeeText(__('Receipt attached'))
         ->assertActionHidden('approve')
         ->callAction($receiptAction)
@@ -214,8 +236,8 @@ it('records the quoted price, requires authorized transfer approval and restrict
     $duplicate->transfer_reference = 'tr-001';
     $duplicate->save();
     Livewire::test(ViewGazettePurchase::class, ['record' => $duplicate->id])
-        ->assertSeeText(__('No transfer receipt attached'))
-        ->assertDontSeeText(__('Download transfer receipt'))
+        ->assertSeeText(__('No deposit receipt attached'))
+        ->assertDontSeeText(__('Download deposit receipt'))
         ->callAction('approve')->assertHasNoActionErrors();
     expect($duplicate->fresh()->status)->toBe(GazettePurchaseStatus::Pending);
     Mail::assertSentCount(1);
@@ -230,7 +252,7 @@ it('lets staff retry a failed invoice and keeps rejected transfers ineligible fo
         'issue_number' => '101', 'slug' => 'transfer-review', 'title' => ['ar' => 'عدد تجريبي'],
         'pdf_path' => 'gazette/issues/fixture.pdf',
     ]);
-    $method = PaymentMethod::where('code', 'money-transfer')->sole();
+    $method = PaymentMethod::where('code', 'qutaybi')->sole();
     $purchase = GazettePurchase::create([
         'reference' => (string) Str::uuid(),
         'gazette_issue_id' => $issue->id,

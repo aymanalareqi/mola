@@ -9,34 +9,42 @@ class PaymentMethodSeeder extends Seeder
 {
     public function run(bool $includeDemoInstructions = false): void
     {
-        $moneyTransfer = PaymentMethod::firstOrCreate(['code' => 'money-transfer'], [
-            'name' => ['ar' => 'حوالة مالية', 'en' => 'Money transfer'],
-            'sort_order' => 1,
-        ]);
+        $demo = [
+            'ar' => 'هذه بيانات تجريبية. لا تودع أي مبلغ. أرفق إيصالًا تجريبيًا لاختبار الطلب.',
+            'en' => 'Demo only. Do not deposit any money. Attach a sample receipt to test the request.',
+        ];
 
-        $bankTransfer = PaymentMethod::firstOrCreate(['code' => 'bank-transfer'], [
-            'name' => ['ar' => 'حوالة بنكية', 'en' => 'Bank transfer'],
-            'sort_order' => 2,
-        ]);
-
-        if ($includeDemoInstructions && app()->environment(['local', 'testing'])) {
-            $this->seedDemoInstructions($moneyTransfer, 'DEMO-MONEY-001');
-            $this->seedDemoInstructions($bankTransfer, 'DEMO-BANK-001');
-        }
-    }
-
-    private function seedDemoInstructions(PaymentMethod $method, string $reference): void
-    {
-        if ($method->published || $method->getTranslations('instructions') !== []) {
-            return;
+        $generic = PaymentMethod::where('code', 'bank-transfer')->first();
+        if ($generic && $generic->getTranslations('instructions') == $demo) {
+            $generic->update(['published' => false]);
         }
 
-        $method->update([
-            'instructions' => [
-                'ar' => "هذه وسيلة دفع تجريبية. لا ترسل أي مبلغ. أدخل مرجعًا تجريبيًا فريدًا مثل {$reference}.",
-                'en' => "This is a demo payment method. Do not send money. Enter a unique test reference such as {$reference}.",
-            ],
-            'published' => true,
-        ]);
+        foreach ([
+            ['qutaybi', 'إيداع بنك القطيبي', 'Deposit at Al Qutaibi Islamic Bank', 'بنك القطيبي الإسلامي', 'Al Qutaibi Islamic Bank', 1],
+            ['aden-islamic', 'إيداع بنك عدن الإسلامي', 'Deposit at Aden Islamic Bank', 'بنك عدن الإسلامي للتمويل الأصغر', 'Aden Islamic Microfinance Bank', 2],
+        ] as [$code, $ar, $en, $oldAr, $oldEn, $order]) {
+            $method = PaymentMethod::firstOrCreate(['code' => $code], [
+                'name' => ['ar' => $ar, 'en' => $en],
+                'is_bank_deposit' => true,
+                'sort_order' => $order,
+            ]);
+
+            if ($method->getTranslations('name') == ['ar' => $oldAr, 'en' => $oldEn]) {
+                $method->name = ['ar' => $ar, 'en' => $en];
+            }
+
+            if ($includeDemoInstructions && app()->environment(['local', 'testing'])
+                && ! $method->published && $method->getTranslations('instructions') === []) {
+                $method->instructions = [
+                    'ar' => $ar.' — '.$demo['ar'],
+                    'en' => $en.' — '.$demo['en'],
+                ];
+                $method->published = true;
+            }
+
+            if ($method->isDirty()) {
+                $method->save();
+            }
+        }
     }
 }

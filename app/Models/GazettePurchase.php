@@ -19,6 +19,15 @@ class GazettePurchase extends Model
         return $this->belongsTo(GazetteIssue::class, 'gazette_issue_id');
     }
 
+    public function paymentLabel(): string
+    {
+        return match ($this->payment_method_name) {
+            'حوالة بنكية', 'Bank transfer' => __('Bank deposit'),
+            'حوالة مالية', 'Money transfer' => __('Other payment method'),
+            default => $this->payment_method_name,
+        };
+    }
+
     public function amountLabel(): string
     {
         return $this->amount.' '.$this->currency_code;
