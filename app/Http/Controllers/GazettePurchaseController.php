@@ -6,6 +6,7 @@ use App\Enums\GazettePurchaseStatus;
 use App\Models\GazetteIssue;
 use App\Models\GazettePurchase;
 use App\Models\PaymentMethod;
+use App\Support\GazetteVerification;
 use App\Support\PublicUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,6 +52,10 @@ class GazettePurchaseController extends Controller
             if ($data['quote'] !== $issue->price.' '.$issue->currency_code) {
                 throw ValidationException::withMessages(['quote' => __('website.gazette.purchase.price_changed')]);
             }
+            if (! GazetteVerification::check($request)) {
+                throw ValidationException::withMessages(['verification' => __('website.gazette.purchase.verification_failed')]);
+            }
+
             $receiptPath = $data['transfer_receipt']->store('gazette/transfer-receipts', 'local');
             if ($receiptPath === false) {
                 throw ValidationException::withMessages(['transfer_receipt' => __('website.gazette.purchase.transfer_receipt_failed')]);

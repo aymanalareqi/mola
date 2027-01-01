@@ -1,3 +1,4 @@
+@use(App\Support\GazetteVerification)
 @use(App\Support\MediaContent)
 @use(App\Support\PublicUrl)
 @props(['issue', 'methods', 'open' => false])
@@ -92,8 +93,18 @@
                 <p id="transfer-receipt-help-{{ $issue->getKey() }}" class="text-sm text-site-muted">{{ __('website.gazette.purchase.transfer_receipt_help') }}</p>
                 @error('transfer_receipt', 'gazettePurchase') <p role="alert" class="text-sm text-site-red">{{ $message }}</p> @enderror
             </div>
+            @if (GazetteVerification::configured())
+                <div class="cf-turnstile mx-auto" data-sitekey="{{ config('services.turnstile.site_key') }}"
+                    data-language="{{ app()->getLocale() }}" data-size="compact" data-theme="light"></div>
+                @once
+                    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                @endonce
+                @error('verification', 'gazettePurchase') <p role="alert" class="text-sm text-site-red">{{ $message }}</p> @enderror
+            @else
+                <p role="alert" class="text-sm text-site-red">{{ __('website.gazette.purchase.verification_unavailable') }}</p>
+            @endif
             <div class="grid gap-3 sm:grid-cols-2">
-                <button type="submit" class="min-h-12 cursor-pointer rounded-[10px] bg-site-red px-4 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">{{ __('website.gazette.purchase.submit') }}</button>
+                <button type="submit" @disabled(! GazetteVerification::configured()) class="min-h-12 cursor-pointer rounded-[10px] bg-site-red px-4 font-semibold text-white hover:bg-site-red-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">{{ __('website.gazette.purchase.submit') }}</button>
                 <button type="button" x-on:click="$refs.purchase.close()" class="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[10px] border border-site-red px-4 font-semibold text-site-red hover:bg-site-red/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-red">{{ __('website.gazette.purchase.cancel') }}</button>
             </div>
         </form>

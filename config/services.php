@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
     'tawk' => [
         'chat_urls' => [
             'ar' => env('TAWK_CHAT_URL_AR', 'https://tawk.to/chat/6b2fca5c1aa28144443c3b21/1kapcnk15'),

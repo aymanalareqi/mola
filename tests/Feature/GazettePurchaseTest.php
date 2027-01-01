@@ -13,6 +13,7 @@ use Database\Seeders\PaymentMethodSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -93,6 +94,10 @@ it('offers both configurable transfer methods and preserves edited payment instr
 it('records the quoted price, requires authorized transfer approval and restricts PDF downloads to a valid signed link', function (): void {
     Storage::fake('local')->put('gazette/issues/fixture.pdf', '%PDF-1.4');
     Mail::fake();
+    config(['services.turnstile.site_key' => 'public-key', 'services.turnstile.secret_key' => 'private-key']);
+    Http::fake(['challenges.cloudflare.com/turnstile/v0/siteverify' => Http::sequence()
+        ->push(['success' => false])
+        ->push(['success' => true])]);
 
     $issue = GazetteIssue::create([
         'issue_number' => '100',
@@ -119,7 +124,7 @@ it('records the quoted price, requires authorized transfer approval and restrict
         ->assertSeeText('Bank transfer')->assertSee('<strong>transfer</strong>', false)
         ->assertSee('<ol><li>First step</li></ol>', false)->assertDontSee('badScript')->assertDontSee('badClick')
         ->assertDontSeeText('Money transfer')->assertSeeText('1500.00 YER');
-    $this->get('/gazette?issue=purchase-example')->assertOk()->assertSee('<em>نص حرفي</em>');
+    $this->get('/gazette?issue=purchase-example')->assertOk()->assertSee('<em>نص حرفي</em>')->assertSeeText('إرسال الطلب');
     $input = [
         'buyer_name' => 'Test buyer',
         'buyer_email' => 'buyer@example.test',
@@ -143,9 +148,17 @@ it('records the quoted price, requires authorized transfer approval and restrict
         ->assertRedirect($detail.'&purchase=1')->assertSessionHasErrorsIn('gazettePurchase', 'transfer_receipt');
     expect(GazettePurchase::count())->toBe(0);
 
+    $this->post($url, [...$input, 'transfer_receipt' => $receipt, 'cf-turnstile-response' => 'invalid'])
+        ->assertSessionHasErrorsIn('gazettePurchase', 'verification');
+    expect(GazettePurchase::count())->toBe(0);
+    $this->get($detail)->assertOk()->assertSeeText('Submit request')
+        ->assertSee('data-sitekey="public-key"', false)->assertDontSee('private-key');
+    $input['cf-turnstile-response'] = 'valid';
+
     $submittedPurchase = $this->post($url, [...$input, 'transfer_receipt' => $receipt])
         ->assertRedirect($detail)
         ->assertSessionHas('gazette_purchase_receipt.email', $input['buyer_email']);
+    Http::assertSent(fn ($request) => $request['secret'] === 'private-key' && $request['response'] === 'valid');
     $purchase = GazettePurchase::sole();
     Storage::disk('local')->assertExists($purchase->transfer_receipt_path);
     $this->get('/uploads/'.$purchase->transfer_receipt_path)->assertNotFound();
