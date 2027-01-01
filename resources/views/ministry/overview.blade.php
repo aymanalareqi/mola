@@ -34,10 +34,13 @@
             $content[$index] = $block;
         }
     }
-    $contentHtml = mason($content->concat($media)->values()->all(), MinistrySection::bricks(), [
+    $contentHtml = mason($content->values()->all(), MinistrySection::bricks(), [
         'articleLayout' => $articleLayout ?? ($singleText ? 'text' : null),
         'publicPage' => true,
     ])->toUnsafeHtml();
+    if ($hasMedia) {
+        $contentHtml .= view('ministry.attachments', ['media' => $media, 'title' => $page->title])->render();
+    }
 @endphp
 
 <x-site.layout :navigation="$navigation" :title="$page->title">

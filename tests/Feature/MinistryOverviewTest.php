@@ -708,15 +708,16 @@ it('keeps gallery and video blocks after the text inside the shared article', fu
         'title' => ['ar' => 'صفحة الاختبار', 'en' => 'Test page'],
         'published' => true,
         'content' => [
-            MinistrySection::block(['layout' => 'gallery', 'photos' => ['content-pages/preview.webp']]),
+            MinistrySection::block(['layout' => 'gallery', 'photos' => ['content-pages/preview.webp', 'content-pages/second.webp']]),
             MinistrySection::block(['layout' => 'text', 'body' => ['ar' => 'الفصل الأول', 'en' => 'First chapter']]),
             MinistrySection::block(['layout' => 'video', 'video_source' => 'upload', 'video' => 'content-pages/clip.mp4']),
+            MinistrySection::block(['layout' => 'video', 'video_source' => 'youtube', 'youtube_id' => 'M7lc1UVf-VE']),
             MinistrySection::block(['layout' => 'text', 'body' => ['ar' => 'الفصل الثاني', 'en' => 'Second chapter']]),
         ],
     ]);
     foreach (['' => ['الفصل الأول', 'الفصل الثاني'], '/en' => ['First chapter', 'Second chapter']] as $prefix => $text) {
         $this->get($prefix.'/ministry/'.$path)->assertOk()->assertSeeInOrder([
-            '<article', ...$text, 'content-pages/preview.webp', 'content-pages/clip.mp4',
+            '<article', ...$text, 'data-news-carousel', 'content-pages/preview.webp', 'openPhoto(', 'data-news-carousel', 'data-single-preview', 'content-pages/clip.mp4', 'youtube.com/embed/M7lc1UVf-VE',
             'https://t.me/share/url', '</article>',
         ], false);
     }
