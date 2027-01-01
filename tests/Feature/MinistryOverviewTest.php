@@ -588,7 +588,7 @@ it('creates, edits, orders and publishes custom bilingual pages alongside all si
         TestAction::make('handleBrick')->schemaComponent('content')->arguments([
             'id' => TextSection::getId(), 'mode' => 'insert',
         ]),
-        ['title' => ['ar' => 'النشأة', 'en' => 'Origins'], 'body' => ['ar' => 'بداية العمل', 'en' => 'The early years']],
+        ['title' => ['ar' => 'النشأة', 'en' => 'Origins'], 'body' => ['ar' => '<p><strong>بداية العمل</strong></p>', 'en' => '<p><em>The early years</em></p>']],
     )->assertHasNoActionErrors()->call('create')->assertHasNoFormErrors();
 
     $page = ContentPage::where('slug', 'our-history')->sole();
@@ -612,9 +612,9 @@ it('creates, edits, orders and publishes custom bilingual pages alongside all si
     expect($page->refresh()->sort_order)->toBe(1);
     $this->get('/admin/ministry-overview/'.$page->id)->assertOk()->assertSee('/ministry/our-history');
     $this->get('/ministry/our-history')->assertOk()->assertSeeText('تاريخ الوزارة')
-        ->assertSeeText('ملخص التاريخ')->assertSeeText('بداية العمل')->assertSee('/en/ministry/our-history');
+        ->assertSeeText('ملخص التاريخ')->assertSee('<strong>بداية العمل</strong>', false)->assertSee('/en/ministry/our-history');
     $this->get('/en/ministry/our-history')->assertOk()->assertSeeText('History summary')
-        ->assertSeeText('The early years')->assertSee(Storage::url($page->icon_path), false)
+        ->assertSee('<em>The early years</em>', false)->assertSee(Storage::url($page->icon_path), false)
         ->assertSeeTextInOrder(['Our journey', 'The Ministry']);
     $this->get('/en')->assertSee('href="'.url('/en/ministry/our-history').'"', false);
 

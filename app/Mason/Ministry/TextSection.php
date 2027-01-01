@@ -8,5 +8,5 @@ final class TextSection extends MinistrySection
 {
     protected const string LAYOUT = 'text';
 
-    protected const string LABEL = 'Text';
+    protected const string LABEL = 'Rich text';
 }
