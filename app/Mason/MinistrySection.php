@@ -11,10 +11,10 @@ use Awcodes\Mason\Brick;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Components\Component;
 
 abstract class MinistrySection extends Brick
 {
@@ -155,7 +155,9 @@ abstract class MinistrySection extends Brick
             : Textarea::make('body');
 
         return $action->schema([
-            static::titleField(),
+            in_array(static::LAYOUT, ['vision', 'mission'], true)
+                ? TextInput::make('title')->label(__('Title'))->maxLength(255)->translatable()->columnSpanFull()
+                : static::legacyTitle(),
             $body->label(__('Text'))->maxLength(20000)->translatable()->columnSpanFull()
                 ->visible(in_array(static::LAYOUT, ['text', 'vision', 'mission', 'portrait', 'numbered', 'biography'], true)),
             static::imageField()->visible(in_array(static::LAYOUT, ['vision', 'mission', 'portrait'], true)),
@@ -176,10 +178,10 @@ abstract class MinistrySection extends Brick
         ]);
     }
 
-    protected static function titleField(): Component
+    // Keep existing section captions when editing older pages.
+    protected static function legacyTitle(): Hidden
     {
-        return TextInput::make('title')->label(__('Title'))->maxLength(255)
-            ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'));
+        return Hidden::make('title')->dehydrated(fn ($state): bool => filled($state));
     }
 
     protected static function imageField(): FileUpload

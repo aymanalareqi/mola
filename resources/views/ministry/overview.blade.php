@@ -16,6 +16,24 @@
     ));
     $hasMedia = $media->isNotEmpty();
     $singleText = $hasMedia && $content->count() === 1 && data_get($content->first(), 'attrs.id') === \App\Mason\Ministry\TextSection::getId();
+    // Use the translated page heading once, even if the page has several blocks.
+    $primary = match ($kind) {
+        MinistryPage::Overview => 'text',
+        MinistryPage::Organization => 'organization',
+        MinistryPage::Departments => 'departments',
+        default => $articleLayout,
+    };
+    if ($primary && $content->isNotEmpty()) {
+        $index = $content->search(fn ($block) => data_get($block, 'attrs.id') === MinistrySection::bricks()[$primary]::getId());
+        if ($index === false && $kind !== MinistryPage::Overview) {
+            $index = $content->keys()->first();
+        }
+        if ($index !== false) {
+            $block = $content[$index];
+            $block['attrs']['config']['title'] = [app()->getLocale() => $page->title];
+            $content[$index] = $block;
+        }
+    }
     $contentHtml = mason($content->concat($media)->values()->all(), MinistrySection::bricks(), [
         'articleLayout' => $articleLayout ?? ($singleText ? 'text' : null),
         'publicPage' => true,
@@ -25,7 +43,7 @@
 <x-site.layout :navigation="$navigation" :title="$page->title">
     <div class="site-container py-9">
         <x-site.page-heading class="site-page-heading--ministry">
-            {{ $kind === null || $kind === MinistryPage::Overview ? $page->title : __('website.navigation.ministry') }}
+            {{ $page->title }}
             @if ($page->summary)
                 <x-slot:description>{{ $page->summary }}</x-slot:description>
             @endif

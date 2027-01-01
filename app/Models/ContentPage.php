@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MinistryPage;
+use App\Mason\Ministry\TextSection;
 use App\Mason\MinistrySection;
 use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -58,7 +59,20 @@ class ContentPage extends Model
             return [];
         }
 
-        return array_map(MinistrySection::normalizeBlock(...), $content['content'] ?? $content);
+        $blocks = array_map(MinistrySection::normalizeBlock(...), $content['content'] ?? $content);
+
+        // Older overview records include the introductory heading in the first text block.
+        if ($this->ministryPage() === MinistryPage::Overview) {
+            foreach ($blocks as $index => $block) {
+                if (data_get($block, 'attrs.id') === TextSection::getId()) {
+                    unset($blocks[$index]['attrs']['config']['title'], $blocks[$index]['attrs']['preview'], $blocks[$index]['attrs']['outlineLabel']);
+
+                    break;
+                }
+            }
+        }
+
+        return $blocks;
     }
 
     protected function casts(): array

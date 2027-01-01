@@ -5,6 +5,10 @@
 
 @php
     $title = MinistrySection::localized($settings['title'] ?? null);
+    $title = $title ?: match ($layout) {
+        'vision', 'mission', 'values', 'video', 'gallery' => __('website.ministry.'.$layout),
+        default => '',
+    };
     $body = MinistrySection::localized($settings['body'] ?? null);
     $items = is_array($settings['items'] ?? null) ? array_filter($settings['items'], 'is_array') : [];
     $mediaUrl = static fn (mixed $path): ?string => is_string($path) && str_starts_with($path, 'content-pages/') ? Storage::url($path) : null;
@@ -72,10 +76,9 @@
         'bg-white' => ! $inArticle && in_array($layout, ['organization', 'departments', 'numbered'], true),
         'bg-site-paper' => ! $inArticle && ! in_array($layout, ['organization', 'departments', 'numbered'], true),
     ])>
-        <h2 class="mb-8 flex items-center gap-3 border-b border-site-border pb-5 text-2xl font-semibold text-site-night">
-            <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
-            {{ $title }}
-        </h2>
+        @if (filled($title))
+            <x-site.ministry-section-heading>{{ $title }}</x-site.ministry-section-heading>
+        @endif
         @switch($layout)
             @case('values')
                 <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

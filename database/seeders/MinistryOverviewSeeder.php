@@ -48,7 +48,6 @@ class MinistryOverviewSeeder extends Seeder
         $blocks = [
             [
                 'layout' => 'text',
-                'title' => ['ar' => 'نبذة عن الوزارة', 'en' => 'About the Ministry'],
                 'body' => [
                     'ar' => <<<'AR'
 وزارة الشؤون القانونية إحدى وزارات حكومة الجمهورية اليمنية، وهي الجهة المختصة بالشأن القانوني والتشريعي للدولة، ومقرها العاصمة المؤقتة عدن.
@@ -119,7 +118,7 @@ EN,
 
         ContentPage::query()->firstOrCreate(['slug' => ContentPage::MINISTRY_OVERVIEW], [
             'id' => 1,
-            'title' => ['ar' => 'الوزارة', 'en' => 'The Ministry'],
+            'title' => ['ar' => 'عن الوزارة', 'en' => 'The Ministry'],
             'summary' => ['ar' => 'تعرّف على وزارة الشؤون القانونية', 'en' => 'Learn about the Ministry of Legal Affairs'],
             'published' => true,
             'sort_order' => 1,

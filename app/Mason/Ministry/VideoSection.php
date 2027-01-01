@@ -27,7 +27,7 @@ final class VideoSection extends MinistrySection
         $isYouTube = fn (Get $get): bool => $get('video_source') === 'youtube';
 
         return $action->schema([
-            self::titleField(),
+            self::legacyTitle(),
             self::imageField(),
             Select::make('video_source')->label(__('Video source'))->options([
                 'upload' => __('Upload a video'),

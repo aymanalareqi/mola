@@ -6,6 +6,7 @@ use App\Filament\Resources\MinistryOverview\Pages\CreateMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\EditMinistryOverview;
 use App\Filament\Resources\MinistryOverview\Pages\ListMinistryOverview;
 use App\Mason\Ministry\BiographySection;
+use App\Mason\Ministry\MissionSection;
 use App\Mason\Ministry\NumberedListSection;
 use App\Mason\Ministry\OrganizationSection;
 use App\Mason\Ministry\TextSection;
@@ -121,25 +122,34 @@ it('publishes the ordered bilingual overview and hides an unpublished page', fun
     $this->seed(MinistryPagesSeeder::class);
 
     $page = ContentPage::query()->where('slug', ContentPage::MINISTRY_OVERVIEW)->sole();
+    $legacy = $page->content;
+    expect($legacy[0]['attrs']['config'])->not->toHaveKey('title');
+    $legacy[0]['attrs']['config']['title'] = ['ar' => 'نبذة عن الوزارة', 'en' => 'About the Ministry'];
+    $legacy[0]['attrs']['preview'] = 'old-preview';
+    $page->update(['content' => $legacy]);
     $blocks = collect($page->masonContent());
+    expect($blocks[0]['attrs'])->not->toHaveKey('preview');
+    expect($blocks[0]['attrs']['config'])->not->toHaveKey('title');
     expect($blocks)->toHaveCount(5)
         ->and(data_get($blocks->firstWhere('attrs.id', ValuesSection::getId()), 'attrs.config.items'))->toHaveCount(4);
     $visionImage = data_get($blocks->firstWhere('attrs.id', VisionSection::getId()), 'attrs.config.image');
     Storage::assertExists($visionImage);
 
     $this->get('/ministry')->assertOk()
+        ->assertSeeInOrder(['<h2', 'عن الوزارة', '</h2>', 'ministry-prose'], false)
         ->assertSee('lang="ar" dir="rtl"', false)
         ->assertSeeTextInOrder([
-            'الوزارة', 'كلمة معالي الوزير', 'السيرة الذاتية للوزير',
+            'عن الوزارة', 'كلمة معالي الوزير', 'السيرة الذاتية للوزير',
             'اختصاصات الوزارة', 'الهيكل التنظيمي', 'القطاعات والإدارات',
         ])
-        ->assertSeeTextInOrder(['الوزارة', 'رؤيتنا', 'رسالتنا', 'قيمنا', 'سيادة القانون'])
+        ->assertSeeTextInOrder(['عن الوزارة', 'رؤيتنا', 'رسالتنا', 'قيمنا', 'سيادة القانون'])
         ->assertSee(Storage::url($visionImage), false)
         ->assertSee('href="'.url('/en/ministry').'"', false)
         ->assertDontSee('href="#section-', false)
         ->assertDontSee('<video', false);
 
     $this->get('/en/ministry')->assertOk()
+        ->assertSeeInOrder(['<h2', 'The Ministry', '</h2>', 'ministry-prose'], false)
         ->assertSee('lang="en" dir="ltr"', false)
         ->assertSeeTextInOrder([
             'The Ministry', 'Message from the Minister', 'Minister’s Biography',
@@ -151,6 +161,13 @@ it('publishes the ordered bilingual overview and hides an unpublished page', fun
 
     $this->get('/ar/ministry')->assertRedirect('/ministry');
     $this->get('/en')->assertOk()->assertSee('href="'.url('/en/ministry').'"', false);
+
+    $titles = ['ar' => 'تعريف الوزارة', 'en' => 'Ministry profile'];
+    $page->update(['title' => $titles]);
+    foreach ($titles as $locale => $title) {
+        $this->get($locale === 'ar' ? '/ministry' : '/en/ministry')->assertOk()
+            ->assertSeeInOrder(['<h1', $title, '</h1>', 'aria-current="page"', $title, '</a>', '<h2', $title, '</h2>'], false);
+    }
 
     $page->update(['published' => false]);
     $this->seed(MinistryOverviewSeeder::class);
@@ -207,7 +224,7 @@ it('edits overview content and uploads a translated section through Filament', f
                 'id' => VisionSection::getId(), 'mode' => 'insert',
             ]),
             [
-                'title' => ['ar' => 'رؤيتنا', 'en' => 'Our vision'],
+                'title' => ['ar' => 'رؤية الوزارة', 'en' => 'Our vision'],
                 'body' => ['ar' => 'نص الرؤية', 'en' => 'Vision text'],
                 'image' => UploadedFile::fake()->image('vision.jpg'),
             ],
@@ -233,18 +250,48 @@ it('edits overview content and uploads a translated section through Filament', f
             TestAction::make('handleBrick')->schemaComponent('content')->arguments([
                 'id' => VisionSection::getId(), 'mode' => 'edit', 'blockIndex' => 0, 'config' => $block,
             ]),
-            ['title.en' => 'Updated vision'],
+            ['title.en' => 'Ministry vision', 'body.en' => 'Updated vision'],
         )
         ->assertHasNoActionErrors()
         ->call('save')->assertHasNoFormErrors();
 
     $updatedBlock = $page->refresh()->content[0]['attrs']['config'];
-    expect($updatedBlock['title'])->toBe(['ar' => 'رؤيتنا', 'en' => 'Updated vision'])
-        ->and($updatedBlock['body'])->toBe($block['body'])
+    expect($updatedBlock['title'])->toEqual(['ar' => 'رؤية الوزارة', 'en' => 'Ministry vision'])
+        ->and($updatedBlock['body'])->toBe(['ar' => 'نص الرؤية', 'en' => 'Updated vision'])
         ->and($updatedBlock['image'])->toBe($block['image']);
 
     $this->get('/admin/ministry-overview/'.$page->getRouteKey())->assertOk()->assertSee('The Ministry');
-    $this->get('/en/ministry')->assertOk()->assertSeeText('Vision text');
+    $this->get('/en/ministry')->assertOk()->assertSeeTextInOrder(['Ministry vision', 'Updated vision']);
+
+    Livewire::test(EditMinistryOverview::class, ['record' => $page->id])
+        ->callAction(TestAction::make('handleBrick')->schemaComponent('content')->arguments([
+            'id' => MissionSection::getId(), 'mode' => 'insert',
+        ]), [
+            'title' => ['ar' => 'رسالة الوزارة', 'en' => 'Ministry mission'],
+            'body' => ['ar' => 'نص الرسالة', 'en' => 'Mission text'],
+        ])->assertHasNoActionErrors()->call('save')->assertHasNoFormErrors();
+
+    $this->get('/ministry')->assertOk()->assertSeeTextInOrder(['رؤية الوزارة', 'رسالة الوزارة', 'نص الرسالة']);
+    $this->get('/en/ministry')->assertOk()->assertSeeTextInOrder(['Ministry vision', 'Ministry mission', 'Mission text']);
+});
+
+it('seeds primary ministry blocks without duplicate titles and preserves page edits on reseeding', function (): void {
+    Storage::fake();
+    $this->seed(MinistryPagesSeeder::class);
+
+    foreach (MinistryPage::cases() as $kind) {
+        if ($kind === MinistryPage::Overview) {
+            continue;
+        }
+
+        $page = ContentPage::where('slug', $kind->value)->sole();
+        expect($page->content[0]['attrs']['config'])->not->toHaveKey('title');
+        $page->setTranslation('title', 'ar', 'عنوان محرر')->save();
+    }
+
+    $this->seed(MinistryPagesSeeder::class);
+    expect(ContentPage::where('slug', '!=', MinistryPage::Overview->value)->get())
+        ->toHaveCount(5)->each(fn ($page) => $page->title->toBe('عنوان محرر'));
 });
 
 it('publishes each Ministry route with its Mason content and active navigation', function (): void {
@@ -362,7 +409,6 @@ it('requires Arabic names when adding an organizational chart', function (): voi
         ->callAction(TestAction::make('handleBrick')->schemaComponent('content')->arguments([
             'id' => OrganizationSection::getId(), 'mode' => 'insert',
         ]), [
-            'title.ar' => 'الهيكل',
             'leadership' => [[
                 'name' => ['en' => 'Council'],
                 'sectors' => [['title' => ['en' => 'Sector'], 'units' => [['name' => ['en' => 'Office']]]]],
@@ -588,11 +634,14 @@ it('creates, edits, orders and publishes custom bilingual pages alongside all si
         TestAction::make('handleBrick')->schemaComponent('content')->arguments([
             'id' => TextSection::getId(), 'mode' => 'insert',
         ]),
-        ['title' => ['ar' => 'النشأة', 'en' => 'Origins'], 'body' => ['ar' => '<p><strong>بداية العمل</strong></p>', 'en' => '<p><em>The early years</em></p>']],
+        ['body' => ['ar' => '<p><strong>بداية العمل</strong></p>', 'en' => '<p><em>The early years</em></p>']],
     )->assertHasNoActionErrors()->call('create')->assertHasNoFormErrors();
 
     $page = ContentPage::where('slug', 'our-history')->sole();
     expect($page->published)->toBeFalse()->and($page->sort_order)->toBe(7);
+    $text = $page->masonContent()[0]['attrs']['config'];
+    expect($text)->not->toHaveKey('title');
+    expect(TextSection::toHtml($text))->not->toContain('<h2');
     Storage::assertExists($page->icon_path);
     $this->get('/ministry/our-history')->assertNotFound();
     $this->get('/en/ministry')->assertDontSee('our-history')->assertDontSeeText('Our history');
@@ -696,6 +745,7 @@ it('edits existing ministry mandates as lists and preserves the other language',
             'id' => NumberedListSection::getId(), 'mode' => 'edit', 'blockIndex' => 0, 'config' => $config,
         ]), ['body.ar' => '<ul><li><p>نقطة</p></li></ul>'])
         ->assertHasNoActionErrors()->call('save')->assertHasNoFormErrors();
-    $this->get('/ministry/mandates')->assertOk()->assertSee('<ul><li><p>نقطة</p></li></ul>', false);
+    expect($page->refresh()->masonContent()[0]['attrs']['config']['title'])->toBe($config['title']);
+    $this->get('/ministry/mandates')->assertOk()->assertSeeInOrder(['<h2', 'اختصاصات الوزارة', '</h2>', '<ul>'], false)->assertDontSeeText('الاختصاصات')->assertSee('<ul><li><p>نقطة</p></li></ul>', false);
     $this->get('/en/ministry/mandates')->assertOk()->assertSee('<ol><li><p>One</p></li><li><p>Two</p></li></ol>', false);
 });

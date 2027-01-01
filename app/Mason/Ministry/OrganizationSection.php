@@ -10,7 +10,6 @@ use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
-use Filament\Schemas\Components\Grid;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 
@@ -25,10 +24,7 @@ final class OrganizationSection extends MinistrySection
     public static function configureBrickAction(Action $action): Action
     {
         return $action->modalWidth(Width::ThreeExtraLarge)->stickyModalFooter()->schema([
-            Grid::make(2)->schema([
-                self::nameField('title', __('Chart title')),
-                self::nameField('head', __('Top position')),
-            ]),
+            self::nameField('head', __('Top position')),
             Repeater::make('leadership')->label(__('Offices reporting directly to the minister'))
                 ->extraAttributes(['class' => 'organization-tree'])
                 ->defaultItems(0)->collapsible()->truncateItemLabel(false)

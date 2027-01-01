@@ -7,10 +7,6 @@
         "blocks": [
             {
                 "layout": "portrait",
-                "title": {
-                    "ar": "كلمة معالي الوزير",
-                    "en": "Message from the Minister"
-                },
                 "image": "content-pages/ministry/minister.webp",
                 "body": {
                     "ar": "الحمد لله، والصلاة والسلام على رسول الله، وعلى آله وصحبه أجمعين.\n\nيسرّني أن أرحب بكم في الموقع الإلكتروني لوزارة الشؤون القانونية، الذي نأمل أن يكون نافذة معرفية ومؤسسية تسهم في تسهيل الوصول إلى التشريعات والمعلومات القانونية، وتعزيز التواصل مع الجهات الحكومية والباحثين والمهتمين بالشأن القانوني.\n\nإن ترسيخ سيادة القانون وتعزيز الشرعية الدستورية يمثلان ركيزة أساسية لبناء دولة المؤسسات، وصون الحقوق، وحماية المصالح العامة. ومن هذا المنطلق، تضطلع وزارة الشؤون القانونية بمسؤولياتها في إعداد وصياغة ومراجعة مشروعات التشريعات، وإبداء الرأي والفتوى القانونية، وتمثيل الدولة في قضاياها، والعمل على تطوير المنظومة التشريعية بما يواكب المتطلبات الوطنية.\n\nكما نؤكد أهمية الارتقاء بجودة الصياغة التشريعية، وتوحيد المصطلحات القانونية، وتعزيز التنسيق والتكامل بين الجهات الحكومية، إلى جانب الاهتمام بتأهيل الكوادر القانونية ونشر الوعي القانوني، بما يسهم في رفع كفاءة الأداء المؤسسي وحسن تطبيق القانون.\n\nونتطلع إلى أن يسهم هذا الموقع في إتاحة التشريعات والجريدة الرسمية والإصدارات القانونية بصورة منظمة وواضحة، وأن يشكل مرجعًا موثوقًا يدعم الباحثين والمختصين ويسهّل وصول المستفيدين إلى المعلومات والخدمات المتاحة.\n\nوختامًا، نجدد التأكيد على أهمية العمل المؤسسي والتعاون المشترك في خدمة العدالة وتعزيز سيادة القانون وحماية حقوق الدولة ومصالحها.\n\nنسأل الله العلي القدير أن يوفقنا جميعًا لما فيه خير وطننا وشعبنا.\n\nوالسلام عليكم ورحمة الله وبركاته.\n\nمعالي وزير الشؤون القانونية\nالجمهورية اليمنية",
@@ -27,10 +23,6 @@
         "blocks": [
             {
                 "layout": "biography",
-                "title": {
-                    "ar": "السيرة الذاتية للوزير",
-                    "en": "Minister’s Biography"
-                },
                 "body": {
                     "ar": "القاضي/ إشراق فضل عبدالله محمد ثابت المقطري\n\nقاضية وخبيرة قانونية في القانون الدولي وحقوق الإنسان.",
                     "en": "Judge Ishraq Fadhl Abdullah Mohammed Thabet Al-Maqtari.\n\nA judge, lawyer, trainer, and legal consultant with experience in national legislation, international humanitarian law, human rights, and international criminal law."
@@ -121,10 +113,6 @@
         "blocks": [
             {
                 "layout": "numbered",
-                "title": {
-                    "ar": "اختصاصات الوزارة",
-                    "en": "Ministry Responsibilities"
-                },
                 "body": {
                     "ar": "القيام بمهام ومسئوليات الانابة القانونية عن الدولة في جميع قضايا الدولة بكافة شخصياتها الاعتبارية العامة امام الجهات القضائية وهيئات التحكيم اليمنية والاجنبية.\nالفصل في الخلافات والمنازعات الناشئة بين الاجهزة والمؤسسات والشركات العامة والجهات الاخرى عن طريق الافتاء والتحكيم الحكومي وفقا لاحكام القانون.\nابداء المشورة القانونية لكافة اجهزة وهيئات الدولة ووحدات القطاع العام والمختلط بشان اي مسالة او نص او قاعدة قانونية وفقا لاحكام اللائحة الخاصة بذلك.\nاعداد وصياغة مشاريع التشريعات التي تتولى الحكومة اعدادها بالتنسيق مع الجهات المعنية تمهيدا لعرضها على مجلسي الوزراء والنواب بحسب الحال واستكمال اجراءات اصدارها.\nدراسة ومراجعة جميع مشاريع التشريعات المعدة من قبل الوزارات والمصالح والاجهزة الحكومية ووحدات القطاعين العام والمختلط من حيث الشكل والموضوع بما في ذلك مشاريع الاتفاقيات والمعاهدات والتي تكون الدولة او ايا من هذه الاجهزة طرفا فيها.\nدراسة ومراجعة جميع التشريعات والانظمة النافذة والعمل على تنقيحها وتطويرها بما يتمشى ومتطلبات برامج التنمية في جميع المجالات وذلك بالتنسيق مع الجهات المعنية.\nاجراء المسح الميداني والتقييم الدوري لمستوى الاداء في تطبيق القوانين واللوائح والانظمة النافذة ولمعرفة مدى ملاءمتها للتطبيق والاساليب والوسائل التي تكفل الاداء المتميز اقتراح التدابير والاجراءات الكفيلة بازالة مظاهر السلوك السلبي المتعلقة بهذا الجانب وتقديم تقارير بذلك الى رئيس مجلس الوزراء.",
                     "en": "Represent the state and its public legal entities in cases before Yemeni and foreign courts and arbitration bodies.\nResolve disputes between government bodies and public entities through legal opinions and government arbitration in accordance with the law.\nProvide legal advice to government bodies and public and mixed-sector entities.\nDraft government legislation in coordination with the relevant bodies and prepare it for submission to the Cabinet or Parliament.\nReview draft legislation, agreements, and treaties prepared by public and mixed-sector entities in form and substance.\nReview and develop legislation and regulations in force in coordination with the relevant bodies and in line with development needs.\nAssess the implementation of laws and regulations, recommend improvements, and report findings to the Prime Minister."
@@ -140,10 +128,6 @@
         "blocks": [
             {
                 "layout": "organization",
-                "title": {
-                    "ar": "الهيكل التنظيمي",
-                    "en": "Organizational Structure"
-                },
                 "body": {
                     "ar": "الوزير\nمجلس الوزارة\nمكتب الوزير",
                     "en": "Minister\nMinistry Council\nMinister’s Office"
@@ -201,10 +185,6 @@
         "blocks": [
             {
                 "layout": "departments",
-                "title": {
-                    "ar": "القطاعات والإدارات",
-                    "en": "Sectors and Departments"
-                },
                 "items": [
                     {
                         "title": {
