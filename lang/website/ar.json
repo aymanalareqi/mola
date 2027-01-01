@@ -11,7 +11,6 @@
     "website.gazette.purchase.transfer_receipt": "إيصال الإيداع البنكي أو الحوالة المالية",
     "website.gazette.purchase.transfer_receipt_help": "إلزامي. PDF أو JPG أو PNG، بحد أقصى 5 ميغابايت.",
     "website.gazette.purchase.transfer_receipt_failed": "تعذر حفظ الإيصال. أعد اختيار الملف وحاول مرة أخرى.",
-    "website.gazette.purchase.transfer_reference": "رقم الحوالة المرجعي",
     "website.gazette.purchase.submit": "إرسال الطلب",
     "website.gazette.purchase.verification_failed": "تعذّر التحقق. أعد المحاولة قبل إرسال الطلب.",
     "website.gazette.purchase.verification_unavailable": "خدمة التحقق غير متاحة حاليًا. يرجى المحاولة لاحقًا.",

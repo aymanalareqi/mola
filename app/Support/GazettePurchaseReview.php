@@ -19,7 +19,7 @@ class GazettePurchaseReview
         return GazettePurchase::query()->whereKey($purchase->id)->where('status', GazettePurchaseStatus::Pending)
             ->update([
                 'status' => $decision,
-                'confirmed_transfer_reference' => $decision === GazettePurchaseStatus::Approved
+                'confirmed_transfer_reference' => $decision === GazettePurchaseStatus::Approved && filled($purchase->transfer_reference)
                     ? Str::upper($purchase->transfer_reference) : null,
                 'reviewed_by' => $admin->id,
                 'reviewed_at' => now(),

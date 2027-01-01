@@ -34,14 +34,12 @@ class GazettePurchaseController extends Controller
                 'buyer_name' => ['required', 'string', 'max:150'],
                 'buyer_email' => ['required', 'email:rfc', 'max:255'],
                 'payment_method_id' => ['required', 'integer'],
-                'transfer_reference' => ['required', 'string', 'max:100'],
                 'transfer_receipt' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
                 'quote' => ['required', 'string', 'max:40'],
             ], attributes: [
                 'buyer_name' => __('website.gazette.purchase.name'),
                 'buyer_email' => __('website.contact.email'),
                 'payment_method_id' => __('website.gazette.purchase.method'),
-                'transfer_reference' => __('website.gazette.purchase.transfer_reference'),
                 'transfer_receipt' => __('website.gazette.purchase.transfer_receipt'),
             ]);
 
@@ -76,7 +74,6 @@ class GazettePurchaseController extends Controller
                 'payment_method_name' => $method->name,
                 'amount' => $issue->price,
                 'currency_code' => $issue->currency_code,
-                'transfer_reference' => $data['transfer_reference'],
                 'transfer_receipt_path' => $receiptPath,
             ]);
         } catch (Throwable $exception) {

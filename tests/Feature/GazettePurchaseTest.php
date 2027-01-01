@@ -120,6 +120,7 @@ it('records the quoted price, requires authorized transfer approval and restrict
     $this->get($url)->assertRedirect($detail.'&purchase=1');
     $this->get($detail)->assertOk()->assertSee('action="'.url($url).'"', false)
         ->assertSee('enctype="multipart/form-data"', false)->assertSeeText('Bank deposit or money transfer receipt')
+        ->assertDontSee('name="transfer_reference"', false)
         ->assertSee('name="transfer_receipt" type="file" required', false)
         ->assertSeeText('Bank transfer')->assertSee('<strong>transfer</strong>', false)
         ->assertSee('<ol><li>First step</li></ol>', false)->assertDontSee('badScript')->assertDontSee('badClick')
@@ -129,7 +130,6 @@ it('records the quoted price, requires authorized transfer approval and restrict
         'buyer_name' => 'Test buyer',
         'buyer_email' => 'buyer@example.test',
         'payment_method_id' => $method->id,
-        'transfer_reference' => 'TR-001',
         'quote' => '1500.00 YER',
     ];
     $this->post($url, $input)->assertRedirect($detail.'&purchase=1')
@@ -152,6 +152,7 @@ it('records the quoted price, requires authorized transfer approval and restrict
         ->assertSessionHasErrorsIn('gazettePurchase', 'verification');
     expect(GazettePurchase::count())->toBe(0);
     $this->get($detail)->assertOk()->assertSeeText('Submit request')
+        ->assertSee('data-size="flexible"', false)
         ->assertSee('data-sitekey="public-key"', false)->assertDontSee('private-key');
     $input['cf-turnstile-response'] = 'valid';
 
@@ -200,6 +201,13 @@ it('records the quoted price, requires authorized transfer approval and restrict
         ->and($mail->purchase->amountLabel())->toBe('1500.00 YER');
     $this->get($mail->downloadUrl)->assertDownload('gazette-'.$issue->id.'.pdf');
     $this->get('/uploads/gazette/issues/fixture.pdf')->assertNotFound();
+
+    expect($purchase->fresh()->confirmed_transfer_reference)->toBeNull();
+    $legacy = $purchase->fresh()->replicate();
+    $legacy->reference = (string) Str::uuid();
+    $legacy->transfer_reference = 'TR-001';
+    $legacy->confirmed_transfer_reference = 'TR-001';
+    $legacy->save();
 
     $duplicate = $purchase->replicate(['reference', 'status', 'confirmed_transfer_reference', 'reviewed_by', 'reviewed_at', 'invoice_sent_at', 'transfer_receipt_path']);
     $duplicate->reference = (string) Str::uuid();

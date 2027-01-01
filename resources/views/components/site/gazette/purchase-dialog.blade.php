@@ -80,12 +80,6 @@
                 </div>
             @endforeach
             <div class="grid gap-2">
-                <label for="transfer-reference-{{ $issue->getKey() }}" class="font-semibold">{{ __('website.gazette.purchase.transfer_reference') }} <span class="text-site-red" aria-hidden="true">*</span></label>
-                <input id="transfer-reference-{{ $issue->getKey() }}" name="transfer_reference" dir="auto" required maxlength="100" value="{{ $oldValue('transfer_reference') }}"
-                    class="min-h-12 rounded-[9px] border border-site-border px-4 focus-visible:outline-2 focus-visible:outline-site-red">
-                @error('transfer_reference', 'gazettePurchase') <p role="alert" class="text-sm text-site-red">{{ $message }}</p> @enderror
-            </div>
-            <div class="grid gap-2">
                 <label for="transfer-receipt-{{ $issue->getKey() }}" class="font-semibold">{{ __('website.gazette.purchase.transfer_receipt') }} <span class="text-site-red" aria-hidden="true">*</span></label>
                 <input id="transfer-receipt-{{ $issue->getKey() }}" name="transfer_receipt" type="file" required accept=".pdf,.jpg,.jpeg,.png"
                     aria-describedby="transfer-receipt-help-{{ $issue->getKey() }}"
@@ -94,8 +88,8 @@
                 @error('transfer_receipt', 'gazettePurchase') <p role="alert" class="text-sm text-site-red">{{ $message }}</p> @enderror
             </div>
             @if (GazetteVerification::configured())
-                <div class="cf-turnstile mx-auto" data-sitekey="{{ config('services.turnstile.site_key') }}"
-                    data-language="{{ app()->getLocale() }}" data-size="compact" data-theme="light"></div>
+                <div class="cf-turnstile w-full min-w-0" data-sitekey="{{ config('services.turnstile.site_key') }}"
+                    data-language="{{ app()->getLocale() }}" data-size="flexible" data-theme="light"></div>
                 @once
                     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
                 @endonce

@@ -11,7 +11,6 @@
     "website.gazette.purchase.transfer_receipt": "Bank deposit or money transfer receipt",
     "website.gazette.purchase.transfer_receipt_help": "Required. PDF, JPG, or PNG, up to 5 MB.",
     "website.gazette.purchase.transfer_receipt_failed": "The receipt could not be saved. Select the file again and retry.",
-    "website.gazette.purchase.transfer_reference": "Transfer reference",
     "website.gazette.purchase.submit": "Submit request",
     "website.gazette.purchase.verification_failed": "Verification failed. Please try again before submitting your request.",
     "website.gazette.purchase.verification_unavailable": "Verification is currently unavailable. Please try again later.",
