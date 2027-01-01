@@ -40,7 +40,7 @@ class LegalCatalogController extends Controller
         if ($search !== '') {
             $locale = app()->getLocale();
             $pattern = "%{$search}%";
-            $fields = $isInternationalInstrument ? ['title', 'summary', 'subject'] : ['title', 'summary'];
+            $fields = $catalog->searchFields();
 
             $documents->where(function (Builder $query) use ($locale, $pattern, $fields): void {
                 $query->whereLike('document_number', $pattern);
@@ -60,7 +60,7 @@ class LegalCatalogController extends Controller
         return view('legislation.catalog', [
             'navigationGroups' => LegislationCategory::navigationGroups(),
             'catalog' => $catalog,
-            'documents' => $documents->orderByDesc($yearColumn)->orderByDesc('id')->paginate(9)->appends([
+            'documents' => $documents->orderByDesc($catalog === LegalCatalog::Decisions ? 'issued_on' : $yearColumn)->orderByDesc('id')->paginate(9)->appends([
                 'q' => $search !== '' ? $search : null,
                 'category' => $category,
                 'type' => $isInternationalInstrument ? $type : null,

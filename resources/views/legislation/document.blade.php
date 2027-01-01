@@ -7,6 +7,8 @@
     $catalogLabel = __('website.'.$routePrefix);
     $indexUrl = PublicUrl::route($routePrefix.'.index');
     $isRegulation = $catalog === LegalCatalog::Regulations;
+    $isDecision = $catalog === LegalCatalog::Decisions;
+    $headingPrefix = $isDecision ? 'website.decisions' : ($catalog === LegalCatalog::Laws ? 'website.laws' : 'website.regulations');
     $isInternationalInstrument = $catalog->isInternationalInstrument();
     $details = [
         'website.laws.authority' => $document->issuingOrganization?->name,
@@ -16,6 +18,14 @@
             ? $document->documentType?->name
             : __('website.laws.law'),
     ];
+    if ($isDecision) {
+        $details = [
+            'website.laws.authority' => $document->issuingOrganization?->name,
+            'website.decisions.date' => $document->issued_on?->format('Y-m-d'),
+            'website.decisions.number' => $document->document_number,
+            'website.decisions.category' => $document->category?->name,
+        ];
+    }
     if ($isInternationalInstrument) {
         $details = array_filter([
             'website.laws.authority' => $document->issuingOrganization?->name,
@@ -33,6 +43,7 @@
         LegalCatalog::Regulations => 'website.regulations.details',
         LegalCatalog::Agreements => 'website.agreements.details',
         LegalCatalog::Treaties => 'website.treaties.details',
+        LegalCatalog::Decisions => 'website.decisions.details',
     });
 @endphp
 
@@ -62,12 +73,12 @@
                 'text-xl' => ! $isInternationalInstrument,
             ])>
                 <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
-                {{ __($catalog === LegalCatalog::Laws ? 'website.laws.information' : 'website.regulations.information') }}
+                {{ __($headingPrefix.'.information') }}
             </h2>
 
             <div class="mt-5 flex flex-wrap items-center justify-between gap-6">
                 <dl @class([
-                    'grid min-w-0 grid-cols-2 gap-x-8 gap-y-4',
+                    'grid min-w-0 grid-cols-2 gap-x-8 gap-y-4 wrap-break-word',
                     'w-full wrap-break-word sm:grid-cols-3 lg:w-auto lg:flex-1 xl:flex xl:flex-wrap xl:gap-x-11' => $isInternationalInstrument,
                     'sm:grid-cols-4 lg:gap-x-20' => ! $isInternationalInstrument,
                 ])>
@@ -80,6 +91,12 @@
                 </dl>
 
                 <div x-data class="flex max-w-full shrink-0 flex-wrap gap-2.5 print:hidden">
+                    @if ($isDecision && $document->officialSource())
+                        <a href="{{ $document->officialSource() }}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex min-h-12 items-center rounded-lg border border-site-red px-5 font-semibold text-site-red hover:bg-site-paper">
+                            {{ __('website.decisions.source') }}
+                        </a>
+                    @endif
                     <button type="button" x-on:click="window.print()"
                         @class([
                             'min-h-12 border border-site-night px-5 font-semibold text-site-night hover:bg-site-paper focus-visible:outline-2 focus-visible:outline-site-red',
@@ -113,8 +130,15 @@
                 'text-xl' => ! $isInternationalInstrument,
             ])>
                 <span class="h-7 w-1.25 shrink-0 rounded-sm bg-site-red" aria-hidden="true"></span>
-                {{ __($catalog === LegalCatalog::Laws ? 'website.laws.content' : 'website.regulations.content') }}
+                {{ __($headingPrefix.'.content') }}
             </h2>
+
+            @if ($isDecision)
+                @if ($document->summary)
+                    <p class="mt-5 rounded-lg bg-site-paper p-4 whitespace-pre-line wrap-break-word">{{ $document->summary }}</p>
+                @endif
+                <div class="mt-5 text-lg leading-9 whitespace-pre-wrap wrap-break-word">{{ $document->decision_text }}</div>
+            @endif
 
             @if (($isRegulation || ($isInternationalInstrument && $document->sections->isEmpty())) && $document->summary)
                 <p class="mt-5 leading-relaxed wrap-break-word whitespace-pre-line">{{ $document->summary }}</p>
@@ -170,7 +194,7 @@
                     </div>
                 </section>
             @empty
-                @if (! $isInternationalInstrument || blank($document->summary))
+                @if (! $isDecision && (! $isInternationalInstrument || blank($document->summary)))
                     <p class="py-5 text-site-muted">{{ __('website.legislation.empty') }}</p>
                 @endif
             @endforelse

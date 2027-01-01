@@ -91,6 +91,7 @@ it('manages the lookup in the legislation lookup group and protects linked docum
     'agreement categories' => [LegislationCategoryResource::class, ManageLegislationCategories::class, 'AgreementCategory', 'category_id', 'الاتفاقيات', LegalCatalog::Agreements],
     'agreement types' => [LegislationDocumentTypeResource::class, ManageLegislationDocumentTypes::class, 'AgreementType', 'document_type_id', 'الاتفاقيات', LegalCatalog::Agreements],
     'treaty categories' => [LegislationCategoryResource::class, ManageLegislationCategories::class, 'TreatyCategory', 'category_id', 'المعاهدات', LegalCatalog::Treaties],
+    'decision categories' => [LegislationCategoryResource::class, ManageLegislationCategories::class, 'DecisionCategory', 'category_id', 'قرارات خاصة باليمن', LegalCatalog::Decisions],
     'treaty types' => [LegislationDocumentTypeResource::class, ManageLegislationDocumentTypes::class, 'TreatyType', 'document_type_id', 'المعاهدات', LegalCatalog::Treaties],
 ]);
 

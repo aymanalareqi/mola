@@ -5,6 +5,7 @@ use App\Filament\Resources\Agreements\AgreementResource;
 use App\Filament\Resources\Agreements\Resources\AgreementChapters\AgreementChapterResource;
 use App\Filament\Resources\AwarenessMessages\AwarenessMessageResource;
 use App\Filament\Resources\ContactMessages\ContactMessageResource;
+use App\Filament\Resources\Decisions\DecisionResource;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\GalleryAlbums\GalleryAlbumResource;
 use App\Filament\Resources\GalleryVideos\GalleryVideoResource;
@@ -84,6 +85,7 @@ return [
             RegulationResource::class, RegulationChapterResource::class,
             AgreementResource::class, AgreementChapterResource::class,
             TreatyResource::class, TreatyChapterResource::class,
+            DecisionResource::class,
         ],
     ],
     'localization' => [

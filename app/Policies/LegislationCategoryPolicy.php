@@ -8,5 +8,6 @@ class LegislationCategoryPolicy extends LegislationLookupPolicy
         'laws' => ['LawCategory', 'law categories'],
         'agreements' => ['AgreementCategory', 'agreement categories'],
         'treaties' => ['TreatyCategory', 'treaty categories'],
+        'decisions' => ['DecisionCategory', 'decision categories'],
     ];
 }

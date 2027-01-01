@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             HomeIndicatorSeeder::class,
             SiteContactSeeder::class,
             AwarenessMessageSeeder::class,
+            DecisionCategorySeeder::class,
         ]);
 
         if (! $includeDemoContent) {
@@ -45,6 +46,7 @@ class DatabaseSeeder extends Seeder
             RegulationExampleSeeder::class,
             AgreementExampleSeeder::class,
             TreatyExampleSeeder::class,
+            DecisionExampleSeeder::class,
             HomeSlideSeeder::class,
             HomeQuickLinkSeeder::class,
             GazetteIssueSeeder::class,

@@ -7,7 +7,7 @@
         ['regulations', 'legislation/regulations', 'legislation.regulations.index', 'legislation.regulations.*'],
         ['agreements', 'legislation/agreements', 'legislation.agreements.index', 'legislation.agreements.*'],
         ['treaties', 'ministry/mandates', 'legislation.treaties.index', 'legislation.treaties.*'],
-        ['decisions', 'legislation/decisions', null],
+        ['decisions', 'legislation/decisions', 'legislation.decisions.index', 'legislation.decisions.*'],
     ];
 @endphp
 

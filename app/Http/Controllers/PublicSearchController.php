@@ -84,7 +84,7 @@ class PublicSearchController extends Controller
                     'catalog',
                     $search,
                     $locale,
-                    fields: $catalog->isInternationalInstrument() ? ['title', 'summary', 'subject'] : ['title', 'summary'],
+                    fields: $catalog->searchFields(),
                     number: 'document_number',
                     year: $catalog->isInternationalInstrument() ? 'signed_year' : 'issued_year',
                 ), LegalCatalog::cases()),

@@ -8,6 +8,7 @@ use App\Filament\Resources\Organizations\Schemas\OrganizationForm;
 use App\Models\LegalDocument;
 use App\Models\Organization;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -24,13 +25,16 @@ class LegalPublicationForm
     public static function configure(Schema $schema, LegalCatalog $catalog): Schema
     {
         $isRegulation = $catalog === LegalCatalog::Regulations;
+        $isDecision = $catalog === LegalCatalog::Decisions;
 
         return $schema->columns(['lg' => 3])->components([
-            Section::make($isRegulation ? __('Regulation information') : __('Law information'))->columnSpan(['lg' => 2])->columns(2)->schema([
+            Section::make($catalog->informationLabel())->columnSpan(['lg' => 2])->columns(2)->schema([
                 TextInput::make('title')->label(__('Title'))->maxLength(255)
                     ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'))->columnSpanFull(),
-                TextInput::make('document_number')->label($isRegulation ? __('Regulation number') : __('Law number'))->required()->maxLength(32),
-                TextInput::make('issued_year')->label(__('Issue year'))->required()->integer()->minValue(1)->maxValue(9999),
+                TextInput::make('document_number')->label($catalog->numberLabel())->required()->maxLength(32),
+                $isDecision
+                    ? DatePicker::make('issued_on')->label(__('Issue date'))->required()
+                    : TextInput::make('issued_year')->label(__('Issue year'))->required()->integer()->minValue(1)->maxValue(9999),
                 ...($isRegulation ? [
                     Select::make('implemented_law_id')->label(__('Implemented law'))
                         ->relationship('implementedLaw', 'title', modifyQueryUsing: self::scopeImplementedLaws(...))
@@ -40,10 +44,16 @@ class LegalPublicationForm
                         ->scopedExists(column: 'id', modifyQueryUsing: self::scopeImplementedLaws(...)),
                 ] : []),
                 Textarea::make('summary')->label(__('Summary'))->maxLength(1000)->rows(4)->translatable()->columnSpanFull(),
+                ...($isDecision ? [
+                    Textarea::make('decision_text')->label(__('Decision text'))->rows(12)
+                        ->translatable(configure: fn (Field $field, string $locale) => $field->required($locale === 'ar'))->columnSpanFull(),
+                    TextInput::make('source_url')->label(__('Official source'))->url()->rules(['url:http,https'])
+                        ->maxLength(2048)->extraInputAttributes(['dir' => 'ltr'])->columnSpanFull(),
+                ] : []),
             ]),
             Group::make()->schema([
                 Section::make(__('Classification information'))->compact()->schema([
-                    ClassificationSelect::make($catalog, $isRegulation ? __('Regulation type') : __('Law category'), editable: true),
+                    ClassificationSelect::make($catalog, $catalog->categoryLabel(), editable: true),
                     Select::make('issuing_organization_id')->label(__('Issuing authority'))
                         ->relationship('issuingOrganization', 'name')
                         ->getOptionLabelFromRecordUsing(fn (Organization $record): string => $record->name)

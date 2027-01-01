@@ -11,6 +11,7 @@ enum LegalCatalog: string
     case Regulations = 'regulations';
     case Agreements = 'agreements';
     case Treaties = 'treaties';
+    case Decisions = 'decisions';
 
     public function label(): string
     {
@@ -19,6 +20,50 @@ enum LegalCatalog: string
             self::Regulations => __('Regulations'),
             self::Agreements => __('Agreements'),
             self::Treaties => __('Treaties'),
+            self::Decisions => __('Decisions concerning Yemen'),
+        };
+    }
+
+    /** @return list<string> */
+    public function searchFields(): array
+    {
+        return match ($this) {
+            self::Agreements, self::Treaties => ['title', 'summary', 'subject'],
+            self::Decisions => ['title', 'summary', 'decision_text'],
+            default => ['title', 'summary'],
+        };
+    }
+
+    public function informationLabel(): string
+    {
+        return match ($this) {
+            self::Decisions => __('Decision information'),
+            self::Regulations => __('Regulation information'),
+            self::Laws => __('Law information'),
+            self::Agreements => __('Agreement information'),
+            self::Treaties => __('Treaty information'),
+        };
+    }
+
+    public function numberLabel(): string
+    {
+        return match ($this) {
+            self::Decisions => __('Decision number'),
+            self::Regulations => __('Regulation number'),
+            self::Laws => __('Law number'),
+            self::Agreements => __('Agreement number'),
+            self::Treaties => __('Treaty number'),
+        };
+    }
+
+    public function categoryLabel(): string
+    {
+        return match ($this) {
+            self::Decisions => __('Decision category'),
+            self::Regulations => __('Regulation type'),
+            self::Laws => __('Law category'),
+            self::Agreements => __('Agreement category'),
+            self::Treaties => __('Treaty category'),
         };
     }
 

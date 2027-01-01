@@ -38,6 +38,7 @@ final class SiteNavigation
                     'legislation.regulations.index' => 'website.legislation.regulations',
                     'legislation.agreements.index' => 'website.legislation.agreements',
                     'legislation.treaties.index' => 'website.legislation.treaties',
+                    'legislation.decisions.index' => 'website.legislation.decisions',
                 ],
             ],
             'website.navigation.publications' => [

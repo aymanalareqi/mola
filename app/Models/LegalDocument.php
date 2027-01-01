@@ -18,6 +18,7 @@ use Spatie\Translatable\HasTranslations;
     'slug', 'title', 'summary', 'pdf_path', 'published', 'catalog', 'category_id', 'document_type_id', 'document_number', 'issued_year',
     'issuing_organization_id', 'implemented_law_id',
     'signed_year', 'subject', 'ratification_status',
+    'issued_on', 'decision_text', 'source_url',
 ])]
 class LegalDocument extends Model
 {
@@ -26,7 +27,23 @@ class LegalDocument extends Model
     public const string CONSTITUTION = 'constitution';
 
     /** @var list<string> */
-    public array $translatable = ['title', 'summary', 'subject'];
+    public array $translatable = ['title', 'summary', 'subject', 'decision_text'];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $document): void {
+            if ($document->catalog === LegalCatalog::Decisions && $document->issued_on) {
+                $document->issued_year = $document->issued_on->year;
+            }
+        });
+    }
+
+    public function officialSource(): ?string
+    {
+        return is_string($this->source_url) && filter_var($this->source_url, FILTER_VALIDATE_URL)
+            && in_array(parse_url($this->source_url, PHP_URL_SCHEME), ['https', 'http'], true)
+            ? $this->source_url : null;
+    }
 
     public function getFallbackLocale(): string
     {
@@ -91,6 +108,7 @@ class LegalDocument extends Model
             'published' => 'boolean',
             'catalog' => LegalCatalog::class,
             'issued_year' => 'integer',
+            'issued_on' => 'date',
             'signed_year' => 'integer',
             'ratification_status' => RatificationStatus::class,
         ];

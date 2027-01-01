@@ -5,6 +5,9 @@
     $catalogLabel = __('website.'.$routePrefix);
     $indexUrl = PublicUrl::route($routePrefix.'.index');
     $isInternationalInstrument = $catalog->isInternationalInstrument();
+    $isDecision = $catalog === \App\Enums\LegalCatalog::Decisions;
+    $searchLabel = __($isDecision ? 'website.decisions.search' : 'website.laws.search');
+    $categoryLabel = __($isDecision ? 'website.decisions.category' : 'website.laws.category');
     $yearLabel = __($isInternationalInstrument ? 'website.agreements.year' : 'website.laws.year');
     $fieldClass = 'w-full min-w-0 border border-site-border bg-white focus-visible:outline-2 focus-visible:outline-site-red';
     $fieldClass .= $isInternationalInstrument ? ' h-[50px] rounded-[9px] px-4 text-base' : ' h-12 rounded-lg px-3 text-sm';
@@ -40,14 +43,14 @@
                             <input type="hidden" name="category" value="{{ $category }}">
                         @endif
                         <label class="min-w-0">
-                            <span class="sr-only">{{ __('website.laws.search') }}</span>
+                            <span class="sr-only">{{ $searchLabel }}</span>
                             <input type="search" name="q" value="{{ $search }}" maxlength="100"
-                                placeholder="{{ __('website.laws.search') }}" class="{{ $fieldClass }}">
+                                placeholder="{{ $searchLabel }}" class="{{ $fieldClass }}">
                         </label>
                         <label class="relative min-w-0">
-                            <span class="sr-only">{{ __('website.laws.category') }}</span>
+                            <span class="sr-only">{{ $categoryLabel }}</span>
                             <select name="{{ $isInternationalInstrument ? 'type' : 'category' }}" class="{{ $fieldClass }} appearance-none pe-9">
-                                <option value="">{{ __('website.laws.category') }}</option>
+                                <option value="">{{ $categoryLabel }}</option>
                                 @foreach ($types as $option)
                                     <option value="{{ $option->id }}" @selected($type === $option->id)>{{ $option->name }}</option>
                                 @endforeach
@@ -125,7 +128,7 @@
                                     <span>{{ __('website.laws.number_value', ['number' => $document->document_number]) }}</span>
                                     <span aria-hidden="true">•</span>
                                 @endif
-                                <span>{{ $document->{$yearColumn} }}</span>
+                                <span>{{ $isDecision ? $document->issued_on?->format('Y-m-d') : $document->{$yearColumn} }}</span>
                                 @if ($document->issuingOrganization)
                                     <span aria-hidden="true">•</span>
                                     <span>{{ $document->issuingOrganization->name }}</span>

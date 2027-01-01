@@ -20,19 +20,21 @@ class LegalPublicationsTable
 {
     public static function configure(Table $table, LegalCatalog $catalog): Table
     {
-        $isRegulation = $catalog === LegalCatalog::Regulations;
-        $categoryLabel = $isRegulation ? __('Regulation type') : __('Law category');
+        $isDecision = $catalog === LegalCatalog::Decisions;
+        $categoryLabel = $catalog->categoryLabel();
 
         return $table
             ->columns([
                 TextColumn::make('title')->label(__('Title'))->translatable()->searchable(),
-                TextColumn::make('document_number')->label($isRegulation ? __('Regulation number') : __('Law number'))->searchable(),
+                TextColumn::make('document_number')->label($catalog->numberLabel())->searchable(),
                 TextColumn::make($catalog->categoryRelationship().'.name')->label($categoryLabel)->badge(),
                 TextColumn::make('issuingOrganization.name')->label(__('Issuing authority')),
-                TextColumn::make('issued_year')->label(__('Issue year'))->sortable(),
+                $isDecision
+                    ? TextColumn::make('issued_on')->label(__('Issue date'))->date('Y-m-d')->sortable()
+                    : TextColumn::make('issued_year')->label(__('Issue year'))->sortable(),
                 IconColumn::make('published')->label(__('Published'))->boolean(),
             ])
-            ->defaultSort('issued_year', 'desc')
+            ->defaultSort($isDecision ? 'issued_on' : 'issued_year', 'desc')
             ->filters([
                 SelectFilter::make($catalog->categoryColumn())->label($categoryLabel)
                     ->relationship($catalog->categoryRelationship(), 'name', modifyQueryUsing: fn (Builder $query): Builder => $query->where('catalog', $catalog->value))
